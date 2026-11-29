@@ -418,6 +418,47 @@ window.STUDIO_DATA = {
           "h": 1200
         }
       ]
+    },
+    {
+      "id": "a-mx1sa76ncwaf",
+      "title": "秋季校园",
+      "date": "2026-11-29",
+      "desc": "秋季校园",
+      "cover": "/assets/photos/p-4d57590112ee.jpg",
+      "photos": [
+        {
+          "src": "/assets/photos/p-4d57590112ee.jpg",
+          "title": "",
+          "note": "",
+          "date": "2026-11-29",
+          "w": 1200,
+          "h": 900
+        },
+        {
+          "src": "/assets/photos/p-4e1d4d642ef7.jpg",
+          "title": "",
+          "note": "",
+          "date": "2026-11-29",
+          "w": 900,
+          "h": 1200
+        },
+        {
+          "src": "/assets/photos/p-5293dd1ed095.jpg",
+          "title": "",
+          "note": "",
+          "date": "2026-11-29",
+          "w": 1200,
+          "h": 900
+        },
+        {
+          "src": "/assets/photos/p-696aa7c93c8d.jpg",
+          "title": "",
+          "note": "",
+          "date": "2026-11-29",
+          "w": 1200,
+          "h": 900
+        }
+      ]
     }
   ],
   "moments": [
