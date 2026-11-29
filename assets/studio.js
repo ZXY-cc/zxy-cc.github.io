@@ -1709,7 +1709,47 @@
     for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return imageHash(bytes).then(function (hash) {
       var name = 'p-' + hash + '.' + ext;
-      return { path: 'assets/photos/' + name, url: '/assets/photos/' + name, b64: m[2] };
+      return { path: 'assets/photos/' + name, url: '/assets/photos/' + name, b64: m[2],
+        stem: 'p-' + hash };
+    });
+  }
+  /* 缩略图上传前先在浏览器里做出来：最宽 640、WebP q0.72，
+     与 scripts/make-thumbs.py 同一套参数。首页相册堆叠、相册网格、说说配图
+     都只认 assets/thumbs/<同名>.webp，缺了就会空白——所以必须跟原图一起提交。
+     浏览器不支持 WebP 编码（老 Safari）时返回 null，展示层再回落到原图。 */
+  function makeThumb(dataUri, stem) {
+    return new Promise(function (res) {
+      if (!window.Image || !window.document) return res(null);
+      var im = new window.Image();
+      var done = false;
+      var finish = function (v) { if (!done) { done = true; res(v); } };
+      im.onload = function () {
+        try {
+          var srcW = im.naturalWidth || 0, srcH = im.naturalHeight || 0;
+          if (!srcW || !srcH) return finish(null);
+          var nw = Math.min(640, srcW);
+          var nh = Math.max(1, Math.round(srcH * nw / srcW));
+          var cv = window.document.createElement('canvas');
+          cv.width = nw; cv.height = nh;
+          var ctx = cv.getContext('2d');
+          if (!ctx) return finish(null);
+          ctx.drawImage(im, 0, 0, nw, nh);
+          if (typeof cv.toBlob !== 'function') return finish(null);
+          cv.toBlob(function (blob) {
+            if (!blob || !/^image\/webp/i.test(blob.type || '')) return finish(null);
+            var fr = new window.FileReader();
+            fr.onload = function () {
+              var raw = String(fr.result || ''), cut = raw.indexOf('base64,');
+              finish(cut < 0 ? null : { path: 'assets/thumbs/' + stem + '.webp', b64: raw.slice(cut + 7) });
+            };
+            fr.onerror = function () { finish(null); };
+            fr.readAsDataURL(blob);
+          }, 'image/webp', 0.72);
+        } catch (e) { finish(null); }
+      };
+      im.onerror = function () { finish(null); };
+      window.setTimeout(function () { finish(null); }, 8000);
+      im.src = dataUri;
     });
   }
   function ghPut(path, b64, message, pat) {
@@ -1752,7 +1792,7 @@
     var found = [];
     walkImages(DATA, function (uri) { if (found.indexOf(uri) < 0) found.push(uri); });
     if (!found.length) return Promise.resolve(0);
-    syncStatus('正在把 ' + found.length + ' 张内嵌图片转为仓库文件…');
+    syncStatus('正在把 ' + found.length + ' 张内嵌图片转成仓库文件并生成缩略图…');
     var map = {};
     var dims = {}; /* 新图 url → { w, h }，写回照片对象供首页横竖分卡 */
     var chain = Promise.resolve();
@@ -1763,7 +1803,13 @@
             if (!node) return;
             map[uri] = node.url;
             if (dim) dims[node.url] = dim;
-            return ghPut(node.path, node.b64, message, pat);
+            return ghPut(node.path, node.b64, message, pat).then(function () {
+              /* 缩略图跟原图成对提交：先算尺寸再编码，失败就只传原图（展示层回落到原图） */
+              return makeThumb(uri, node.stem).then(function (th) {
+                if (!th) return;
+                return ghPut(th.path, th.b64, message, pat);
+              });
+            });
           });
         });
       });
@@ -2612,7 +2658,9 @@
     /* 正门：直接访问 #/vip 时清掉可能残留的体验标记 */
     render: function (el) { state.exp = false; render(el); },
     renderExperience: function (el) { state.exp = true; render(el); },
-    isOwner: isOwner
+    isOwner: isOwner,
+    /* 缩略图生成对外露一手：自检脚本要验证「上传时同批产出 640 宽 WebP」 */
+    makeThumb: makeThumb
   };
   syncNav();
   bindDoor();

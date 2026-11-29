@@ -205,7 +205,7 @@
       return '<article class="post-item reveal">' +
         metaHtml(p) +
         '<a class="post-title" href="#/post/' + encodeURIComponent(p.slug) + '">' + esc(p.title) + '</a>' +
-        '<p class="post-summary">' + esc(p.summary) + '</p>' +
+        '<p class="post-summary">' + esc(denseSummary(p.summary)) + '</p>' +
         tagsHtml(p.tags) + postStatsHtml(p) + '</article>';
     }).join('') + '</div>';
   }
@@ -483,7 +483,7 @@
       '<div class="photo-grid">' + photos.map(function (p, i) {
         var cap = p.note || '记录这一刻';
         return '<button class="photo-tile glass sheen reveal" type="button" data-photo="' + i + '" style="animation-delay:' + (i % 12) * 45 + 'ms">' +
-          '<img src="' + esc(thumbUrl(p.src)) + '" alt="' + esc(p.title || '') + '" loading="lazy" decoding="async">' +
+          '<img src="' + esc(thumbUrl(p.src)) + '" data-full="' + esc(p.src) + '" alt="' + esc(p.title || '') + '" loading="lazy" decoding="async">' +
           '<span class="photo-cap"><i>' +
           esc(cap) + (p.date ? ' <em>· ' + esc(String(p.date).slice(0, 10)) + '</em>' : '') +
           '</i></span>' +
@@ -513,7 +513,7 @@
     var L = window.ZBLikes;
     return '<div class="moment-list">' + list.map(function (m) {
         var imgs = (m.images || []).length ? '<div class="moment-imgs">' + m.images.map(function (src) {
-          return '<img src="' + esc(thumbUrl(src)) + '" alt="说说的配图" loading="lazy" decoding="async">';
+          return '<img src="' + esc(thumbUrl(src)) + '" data-full="' + esc(src) + '" alt="说说的配图" loading="lazy" decoding="async">';
         }).join('') + '</div>' : '';
         return '<article class="moment glass reveal">' +
           '<div class="moment-head">' + avatarImg('avatar avatar-sm') +
@@ -563,7 +563,7 @@
           '<div class="chatter-meta"><span class="x-badge">' + esc(c.mood || '碎片') + '</span>' +
           '<time>' + esc(String(c.date || '').slice(0, 10)) + '</time></div>' +
           '<a class="chatter-title" href="#/chatter/' + encodeURIComponent(c.id) + '">' + esc(c.title) + '</a>' +
-          '<p>' + esc(c.summary) + '</p>' +
+          '<p>' + esc(denseSummary(c.summary)) + '</p>' +
           '<div class="x-chips">' + orderedTags(c.tags || []).map(function (t) { return '<span>#' + esc(t) + '</span>'; }).join('') + '</div>' +
           '<div class="chatter-foot">' +
           (L ? L.html('chatter', c.id, c.likes) : '<span></span>') + '</div>' +
@@ -1187,10 +1187,33 @@
   /* 首页文章卡的「长摘要」：早期工坊只自动截 90 字，卡片会空出一大片。
      对被截断（以……结尾）或过短的摘要，直接从正文重新截 200 字，不必逐篇重存；
      站长手写的完整摘要照原样保留。纯函数，静态镜像与浏览器都能跑。 */
+  /* 摘要排版：折行位置不该在列表卡里留成「额外换行」。
+     1) 去掉 ::: 指令残片（:::cont[2]::: / ::: info / ::: cont ::: 之类）；
+     2) 所有空白（含 &nbsp; 与全角空格）压成一个空格；
+     3) 中文之间的空格是原文折行留下的，直接抹掉；中英文之间保留一个空格；
+     4) 网址不截断，交给 CSS 按字符折断换行（见 .post-summary / .x-card p）。 */
+  /* 先摘掉 ::: 指令残片再压空白：plain() 会先把 [2] 当链接文本吃掉、
+     留下一个孤零零的 "cont 2"，所以要在交给 plain 之前就把整段标记删掉。 */
+  function stripBlockMarks(text) {
+    return String(text == null ? '' : text)
+      .replace(/:::[ \t]*[A-Za-z][\w-]*(?:\{[^}]*\}|\[[^\]]*\])?[ \t]*:::?/g, ' ')
+      .replace(/:::/g, ' ');
+  }
+  function denseSummary(text) {
+    var t = stripBlockMarks(text)
+      .replace(/[\s\u00a0\u3000]+/g, ' ')
+      .trim();
+    var CJK = '[\u2018-\u201d\u3000-\u303f\u3400-\u9fff\uf900-\ufaff\uff01-\uff60]';
+    var re = new RegExp('(' + CJK + ') (?=' + CJK + ')', 'g');
+    var prev;
+    do { prev = t; t = t.replace(re, '$1'); } while (t !== prev);
+    return t;
+  }
   function homeSummary(p) {
     var s = String(p.summary || '');
     var raw = String(p.markdown || '');
     if (raw) {
+      raw = stripBlockMarks(raw);
       raw = (window.ZBMD && typeof window.ZBMD.plain === 'function')
         ? window.ZBMD.plain(raw)
         : raw.replace(/```[\s\S]*?```/g, ' ').replace(/<[^>]+>/g, ' ')
@@ -1202,7 +1225,7 @@
         .replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
     }
     if (raw && (/…$/.test(s) || s.length < 120)) s = raw;
-    s = String(s || '').replace(/\s+/g, ' ').trim();
+    s = denseSummary(s);
     if (s.length <= 200) return s;
     return s.slice(0, 198).replace(/[\s,，.。;；:：、!！?？'”’"]+$/, '') + '……';
   }
@@ -1252,6 +1275,30 @@
   }
   /* 相册页第一屏的封面先在内存里排上队：点进相册时图片已解码，
      背景层不会先空一帧再泛白。只预热每个相册最新一张，不抢带宽。 */
+  /* 缩略图缺失时不让图位空着：<img> 换成原图，堆叠层把 --shot 换成原图。
+     新上传的照片如果赶上缩略图还没进仓库（或浏览器不支持 WebP 编码没能生成），
+     照样能看见照片，不会出现空白卡片。 */
+  document.addEventListener('error', function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== 'IMG' || !t.getAttribute) return;
+    var full = t.getAttribute('data-full');
+    if (!full) return;
+    t.removeAttribute('data-full');
+    t.src = full;
+  }, true);
+  function fixStackThumbs(root) {
+    if (!window.Image) return;
+    Array.prototype.forEach.call((root || document).querySelectorAll('[data-stack-layer][data-thumb]'), function (el) {
+      var thumb = el.getAttribute('data-thumb'), full = el.getAttribute('data-full');
+      if (!thumb || !full || el.getAttribute('data-shot-fixed')) return;
+      el.setAttribute('data-shot-fixed', '1');
+      var im = new window.Image();
+      im.onerror = function () {
+        el.style.setProperty('--shot', 'url("' + shotUrl(full) + '")');
+      };
+      im.src = thumb;
+    });
+  }
   var preloadedThumbs = {};
   function preloadThumbs(list) {
     if (!window.Image) return;
@@ -1276,6 +1323,7 @@
       var cls = i === 0 ? 'stack-top' :
         (i === 1 ? 'stack-mid' : (i === 2 ? 'stack-back' : 'stack-deep'));
       return '<div class="' + cls + '" data-stack-layer data-idx="' + i + '" aria-hidden="true" ' +
+        'data-thumb="' + esc(thumbUrl(p.src)) + '" data-full="' + esc(p.src) + '" ' +
         'title="' + esc(alt) + '" style="--shot:url(&quot;' + esc(shotUrl(thumbUrl(p.src))) + '&quot;)"></div>';
     }).join('');
   }
@@ -1493,7 +1541,7 @@
           '</span>' +
           '<time>' + esc(String(p.date || '').slice(0, 10)) + '</time></div>' +
           '<h2 class="x-title"><a class="card-text" href="#/post/' + encodeURIComponent(p.slug) + '">' + esc(p.title) + '</a></h2>' +
-          '<p>' + esc(p.summary || '') + '</p>' +
+          '<p>' + esc(denseSummary(p.summary)) + '</p>' +
           '<div class="x-chips">' + orderedTags(p.tags || []).map(function (t) {
             return '<span>' + esc(t) + '</span>';
           }).join('') + '</div>' +
@@ -1561,6 +1609,7 @@
     /* 正文刚进 DOM：按真实渲染出来的标题重建 :::cont::: 目录，新增标题立刻进卡片 */
     if (window.ZBMD && window.ZBMD.refreshToc) window.ZBMD.refreshToc(app);
     initChangelogFrame();
+    fixStackThumbs(app);
     document.title = (subTitle ? subTitle + ' · ' : '') + TITLE;
     Array.prototype.forEach.call(document.querySelectorAll('.nav a'), function (a) {
       a.classList.toggle('active', a.getAttribute('data-nav') === active);

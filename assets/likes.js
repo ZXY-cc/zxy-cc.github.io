@@ -188,10 +188,22 @@
       window.localStorage.setItem(LIKE_KEY, JSON.stringify(l));
     } catch (e) { /* 隐私模式记不住，不影响本次点亮 */ }
   }
+  /* 自动化浏览（站长自己的截图 / 回归探针 / 抓取脚本）不算访客：
+     无头浏览器、带 webdriver 标记的会话、以及显式带 ?nocount=1 的地址一律不计入。
+     这条只挡「自己看自己」，不影响真实访客的正常计数。 */
+  function autoVisit() {
+    try {
+      if (navigator && navigator.webdriver) return true;
+      if (/headless|phantomjs|puppeteer|playwright/i.test(String(navigator.userAgent || ''))) return true;
+      if (/(?:^|[?&])nocount=1(?:&|$)/.test(String((window.location && window.location.search) || ''))) return true;
+    } catch (e) { /* 读不到就当普通访客 */ }
+    return false;
+  }
   /* 站长设备：设置页可显式排除本机，创作台解锁设备与预览态也一律不计入。
      静态阅读版没有创作台脚本，就直接认本机标记。这个判断只用于「不给自己刷浏览量」，不是安全边界。 */
   function ownerDevice() {
     try {
+      if (autoVisit()) return true;
       if (window.localStorage && window.localStorage.getItem(NO_COUNT_KEY) === '1') return true;
       if (window.STUDIO && typeof window.STUDIO.isOwner === 'function' && window.STUDIO.isOwner()) return true;
       var m = JSON.parse(window.localStorage.getItem(OWNER_KEY) || 'null');

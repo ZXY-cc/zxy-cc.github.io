@@ -677,8 +677,8 @@ h2{font-size:22px;margin:34px 0 14px}
 h3{font-size:17px;margin:24px 0 10px}
 p{margin:0 0 18px}
 strong{color:var(--ink)}
-code{background:#eef3ff;border-radius:5px;padding:1px 6px;font-size:13px}
-pre{background:#eef3ff;border-radius:10px;padding:16px;overflow:auto;font-size:13px;line-height:1.7}
+code{background:#eef3ff;border-radius:5px;padding:1px 6px;font-size:13px;font-family:ui-monospace,Consolas,"ZB PingFang","PingFang SC",sans-serif}
+pre{background:#eef3ff;border-radius:10px;padding:16px;overflow:auto;font-size:13px;line-height:1.7;font-family:ui-monospace,Consolas,"ZB PingFang","PingFang SC",sans-serif}
 blockquote{margin:20px 0;padding:12px 18px;border-left:3px solid var(--brand);background:#eef3ff;border-radius:0 10px 10px 0}
 table{width:100%;border-collapse:collapse;margin:22px 0;font-size:14px;background:rgba(255,255,255,.5)}
 th,td{border:1px solid var(--line);padding:9px 12px;text-align:center}

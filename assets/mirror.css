@@ -16,8 +16,8 @@ h2{font-size:22px;margin:34px 0 14px}
 h3{font-size:17px;margin:24px 0 10px}
 p{margin:0 0 18px}
 strong{color:var(--ink)}
-code{background:#eef3ff;border-radius:5px;padding:1px 6px;font-size:13px}
-pre{background:#eef3ff;border-radius:10px;padding:16px;overflow:auto;font-size:13px;line-height:1.7}
+code{background:#eef3ff;border-radius:5px;padding:1px 6px;font-size:13px;font-family:ui-monospace,Consolas,"ZB PingFang","PingFang SC",sans-serif}
+pre{background:#eef3ff;border-radius:10px;padding:16px;overflow:auto;font-size:13px;line-height:1.7;font-family:ui-monospace,Consolas,"ZB PingFang","PingFang SC",sans-serif}
 blockquote{margin:20px 0;padding:12px 18px;border-left:3px solid var(--brand);background:#eef3ff;border-radius:0 10px 10px 0}
 table{width:100%;border-collapse:collapse;margin:22px 0;font-size:14px;background:rgba(255,255,255,.5)}
 th,td{border:1px solid var(--line);padding:9px 12px;text-align:center}
@@ -115,8 +115,11 @@ nav.toc[hidden]{display:none}
 }
 :root {
   --font-cn: "ZB PingFang", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-  --font-code: "ZB Mono", "JetBrains Maple Mono", "Maple Mono NF CN", "Maple Mono SC CN", "Maple Mono SC", "JetBrains Mono", ui-monospace, Consolas, "Liberation Mono", monospace;
+  --font-code: "ZB Mono", "JetBrains Maple Mono", "Maple Mono NF CN", "Maple Mono SC CN", "Maple Mono SC", "JetBrains Mono", ui-monospace, Consolas, "Liberation Mono", var(--font-cn), monospace;
 }
+/* 代码字体的中文归属：栈里代码字体在前、var(--font-cn) 在最后。
+   代码字体自带上中文字形（Maple Mono NF CN / SC CN）时中文跟着代码字体走；
+   只有拉丁字形的（ZB Mono / JetBrains Mono / Consolas）中文自然回落到中文字体设置。 */
 /* 中文字体：默认苹方（本机有苹方就直接用，没有就用随站子集）；
    选「默认」交还系统中文栈，不再优先匹苹方 */
 :root[data-font-cn="pingfang"] {
@@ -132,7 +135,7 @@ nav.toc[hidden]{display:none}
   --font-code: "ZB Mono", ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", var(--font-cn), monospace;
 }
 :root[data-font-code="maple"] {
-  --font-code: "ZB Mono", "JetBrains Maple Mono", "Maple Mono NF CN", "Maple Mono SC CN", "Maple Mono SC", "JetBrains Mono", ui-monospace, Consolas, "Liberation Mono", monospace;
+  --font-code: "ZB Mono", "JetBrains Maple Mono", "Maple Mono NF CN", "Maple Mono SC CN", "Maple Mono SC", "JetBrains Mono", ui-monospace, Consolas, "Liberation Mono", var(--font-cn), monospace;
 }
 /* 英文字体：选了具体字体则放到栈最前（拉丁字形生效；自带中文的字体也会覆盖页面中文） */
 :root[data-font-en="consolas"] body {
@@ -146,7 +149,7 @@ nav.toc[hidden]{display:none}
   font-family: "ZB Mono", "JetBrains Mono", -apple-system, BlinkMacSystemFont, "Segoe UI", var(--font-cn);
 }
 /* 静态阅读版没有主样式表，这里补一条通用代码字体，让镜像页取到同一套变量 */
-code, pre, pre code { font-family: var(--font-code, "ZB Mono", monospace); }
+code, pre, pre code { font-family: var(--font-code, "ZB Mono", "JetBrains Maple Mono", "Maple Mono NF CN", "Maple Mono SC CN", ui-monospace, Consolas, var(--font-cn), monospace); }
 
 
 /* 公式排版：站点文章、工坊预览、无 JS 静态镜像共用这一段，
