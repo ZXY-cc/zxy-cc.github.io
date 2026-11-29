@@ -438,6 +438,15 @@ window.STUDIO_DATA = {
       "place": "",
       "images": [],
       "likes": 0
+    },
+    {
+      "id": "m-mx1dm4bsmkki",
+      "date": "2026-11-29",
+      "text": "从下周开始，每一周我会选取部分我Vibe Coding产品中的部分功能，从代码和底层探究其如何实现。这样子可以避免内容全是AI做的而我什么都没有学到的问题。",
+      "mood": "",
+      "place": "",
+      "images": [],
+      "likes": 0
     }
   ],
   "chatter": [
