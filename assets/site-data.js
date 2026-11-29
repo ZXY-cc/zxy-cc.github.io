@@ -110,23 +110,6 @@ window.STUDIO_DATA = {
   ],
   "albums": [
     {
-      "id": "a-mwcsyoffh3y5",
-      "title": "（测试横版）",
-      "date": "2026-11-12",
-      "desc": "测试用",
-      "cover": "/assets/photos/p-a8c78ca29358.jpg",
-      "photos": [
-        {
-          "src": "/assets/photos/p-a8c78ca29358.jpg",
-          "title": "测试",
-          "note": "横版测试照片 · 检查堆叠封面与卡片留白",
-          "date": "2026-11-12",
-          "w": 1200,
-          "h": 900
-        }
-      ]
-    },
-    {
       "id": "a-mwm0yntjxdbi",
       "title": "成都-蓉城 · LIVE🌸",
       "date": "2026-08-14",
