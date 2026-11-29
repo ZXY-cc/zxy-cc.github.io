@@ -1,0 +1,10 @@
+PingFang SC · 随站子集说明
+====================
+
+文件：pingfang-sc-400.woff2（常规）、pingfang-sc-600.woff2（半粗）
+用途：站点中文字体「PingFang SC」在未安装苹方的设备（Windows / Android / Linux）
+      上也能显示苹方字形；已装苹方的设备走 @font-face 的 local()，不下载这两个文件。
+来源：refinec/PingFangSC（该项目以 MIT 协议发布 woff2 版本）。
+处理：只保留 GB2312 常用汉字、ASCII 与常用中英标点（约 7000 字），
+      由 fonttools pyftsubset 生成；子集外的生僻字按字体栈逐字回落到系统中文。
+注意：苹方字形本身归 Apple 所有，此处仅作个人站点字体使用，请勿再分发或商用。

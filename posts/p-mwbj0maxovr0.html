@@ -14,11 +14,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://zxy-blog.top/assets/og-card.jpg">
 <meta property="article:published_time" content="2026-11-11">
-<link rel="stylesheet" href="../assets/interactions.css?v=v11.8.3-4a092ca912ba33b2">
+<link rel="stylesheet" href="../assets/interactions.css?v=v11.8.4-7c74e7f570f5b908">
 <style>
+@font-face{font-family:"ZB PingFang";src:local("PingFang SC"),local("PingFangSC-Regular"),url("/assets/fonts/pingfang-sc-400.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"ZB PingFang";src:local("PingFang SC Semibold"),local("PingFangSC-Semibold"),url("/assets/fonts/pingfang-sc-600.woff2") format("woff2");font-style:normal;font-weight:600 700;font-display:swap}
 :root{--ink:#39436a;--muted:#525d84;--line:#e5eaf7;--brand:#3f5c9c}
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(160deg,#dceafb,#eae6fb 46%,#fdeef5);color:var(--ink);font:15.5px/1.9 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+body{margin:0;background:linear-gradient(160deg,#dceafb,#eae6fb 46%,#fdeef5);color:var(--ink);font:15.5px/1.9 "ZB PingFang","PingFang SC",-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;min-height:100vh}
 .wrap{max-width:860px;margin:0 auto;padding:36px 22px 70px}
 .crumb{font-size:13px;color:var(--muted);margin:0 0 18px}
 .crumb a{color:var(--brand);text-decoration:none}
@@ -112,14 +114,30 @@ nav.toc[hidden]{display:none}
   src: url("/assets/fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2");
   font-style: normal; font-weight: 700; font-display: swap;
 }
+/* 中文：苹方（PingFang SC）随站自带一份常用字子集。
+   先 local() 认本机已装的苹方（macOS 与装过字体的机器一个字节都不下载），
+   认不到才下载 assets/fonts 里的 woff2；子集只收 GB2312 与常用标点，
+   生僻字按字体栈逐字回落到系统中文，不会变成方块。 */
+@font-face {
+  font-family: "ZB PingFang";
+  src: local("PingFang SC"), local("PingFangSC-Regular"),
+    url("/assets/fonts/pingfang-sc-400.woff2") format("woff2");
+  font-style: normal; font-weight: 400; font-display: swap;
+}
+@font-face {
+  font-family: "ZB PingFang";
+  src: local("PingFang SC Semibold"), local("PingFangSC-Semibold"),
+    url("/assets/fonts/pingfang-sc-600.woff2") format("woff2");
+  font-style: normal; font-weight: 600 700; font-display: swap;
+}
 :root {
-  --font-cn: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-cn: "ZB PingFang", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   --font-code: "ZB Mono", "JetBrains Maple Mono", "Maple Mono NF CN", "Maple Mono SC CN", "Maple Mono SC", "JetBrains Mono", ui-monospace, Consolas, "Liberation Mono", monospace;
 }
-/* 中文字体：默认 PingFang SC（缺字形时按栈回落）；选「默认」交还系统中文栈，
-   不再优先匹 PingFang，两者在 macOS 上观感有区别、在 Windows 上都落到雅黑 */
+/* 中文字体：默认苹方（本机有苹方就直接用，没有就用随站子集）；
+   选「默认」交还系统中文栈，不再优先匹苹方 */
 :root[data-font-cn="pingfang"] {
-  --font-cn: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-cn: "ZB PingFang", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
 }
 :root[data-font-cn="default"] {
   --font-cn: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
@@ -463,12 +481,12 @@ pre, pre > code, .article :not(pre) > code, .desk-preview :not(pre) > code {
 <p class="back"><a href="/#/post/p-mwbj0maxovr0">在站点中打开 →</a></p>
 <footer class="mirror-badge">静态页面 · 无追踪 · 轻量交互 · 有星光、有梦想</footer>
 </div>
-<script src="../assets/comments-data.js?v=v11.8.3-4a092ca912ba33b2"></script>
-<script src="../assets/comment-archive.js?v=v11.8.3-4a092ca912ba33b2"></script>
-<script src="../assets/interactions-config.js?v=v11.8.3-4a092ca912ba33b2"></script>
-<script src="../assets/interactions.js?v=v11.8.3-4a092ca912ba33b2"></script>
-<script src="../assets/issues-live.js?v=v11.8.3-4a092ca912ba33b2"></script>
-<script src="../assets/likes.js?v=v11.8.3-4a092ca912ba33b2"></script>
+<script src="../assets/comments-data.js?v=v11.8.4-7c74e7f570f5b908"></script>
+<script src="../assets/comment-archive.js?v=v11.8.4-7c74e7f570f5b908"></script>
+<script src="../assets/interactions-config.js?v=v11.8.4-7c74e7f570f5b908"></script>
+<script src="../assets/interactions.js?v=v11.8.4-7c74e7f570f5b908"></script>
+<script src="../assets/issues-live.js?v=v11.8.4-7c74e7f570f5b908"></script>
+<script src="../assets/likes.js?v=v11.8.4-7c74e7f570f5b908"></script>
 <script>window.ZBInteractions && window.ZBInteractions.mount("p-mwbj0maxovr0");
 window.ZBLive && window.ZBLive.mount("p-mwbj0maxovr0");
 window.ZBLikes && window.ZBLikes.mount();</script>

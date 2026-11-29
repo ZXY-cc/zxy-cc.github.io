@@ -1148,6 +1148,55 @@
       return w ? ln.slice(k) : ln;
     });
   }
+  /* 花括号缩进只认这些语言：它们用 {} 表达层级，按括号重排一定能读出正确层级。
+     Python 这类靠缩进表达层级的语言不在表里，拍平了也不动，免得越修越乱。 */
+  var C_LANGS = { c: 1, h: 1, cc: 1, cxx: 1, cpp: 1, 'c++': 1, hpp: 1, java: 1, js: 1, mjs: 1,
+    cjs: 1, jsx: 1, javascript: 1, ts: 1, tsx: 1, typescript: 1, cs: 1, 'c#': 1, go: 1,
+    golang: 1, rust: 1, rs: 1, kt: 1, kotlin: 1, swift: 1, php: 1, scala: 1, dart: 1,
+    groovy: 1, objc: 1, json: 1, proto: 1, glsl: 1 };
+  /* 围栏参数里的语言名：`cpp lnum l=1-2` → cpp */
+  function fenceLangName(meta) {
+    var m = String(meta || '').match(/^([A-Za-z][\w+#.-]*)/);
+    return m ? m[1].toLowerCase() : '';
+  }
+  /* 整段有没有缩进：只要有一行顶格以外的缩进就算「有」，保持原样不动 */
+  function isFlatBlock(lines) {
+    for (var i = 0; i < lines.length; i++) {
+      if (/^[ \t]/.test(lines[i]) && lines[i].trim()) return false;
+    }
+    return true;
+  }
+  /* C 系代码按花括号重排层级：只看行首的闭括号退层、行内净括号决定下一行的层级，
+     括号统计跳过字符串 / 字符 / 注释里的花括号，遇到 -> 之类的运算符不会误判。
+     只给「已经被拍平成顶格」的代码块用，正常带缩进的块一律走 normalizeIndent。 */
+  function autoIndentBraces(src, size) {
+    var n = (size === 2 || size === 8) ? size : 4;
+    var lines = String(src == null ? '' : src).replace(/\r\n?/g, '\n').split('\n');
+    var depth = 0, out = [];
+    for (var i = 0; i < lines.length; i++) {
+      var t = lines[i].trim();
+      if (!t) { out.push(''); continue; }
+      /* 行首闭括号先退层：} / }) / ]; 各自顶到自己那一层 */
+      var back = 0;
+      while (back < t.length && (t.charAt(back) === '}' || t.charAt(back) === ')' || t.charAt(back) === ']')) back++;
+      var lv = Math.max(0, depth - back);
+      out.push(new Array(lv * n + 1).join(' ') + t);
+      /* 本行净开括号：字符串与行注释里的不算 */
+      var open = 0, close = 0, q = '', esc = false;
+      for (var k = 0; k < t.length; k++) {
+        var c = t.charAt(k), nx = t.charAt(k + 1);
+        if (esc) { esc = false; continue; }
+        if (q) { if (c === '\\') esc = true; else if (c === q) q = ''; continue; }
+        if (c === '"' || c === '\'' || c === '`') { q = c; continue; }
+        if (c === '/' && nx === '/') break;
+        if (c === '/' && nx === '*') break;
+        if (c === '{') open++;
+        else if (c === '}') close++;
+      }
+      depth = Math.max(0, depth + open - close);
+    }
+    return out.join('\n');
+  }
   /* 缩进归一：把一段代码按「层」重排成设置的长度。
      「一层」的推断优先 4 空格（主流 IDE 默认）：所有缩进都是 4 的倍数按 4；
      否则都是 2 的倍数按 2；再退化取最小值。Tab 缩进按「个」计层、
@@ -1282,7 +1331,7 @@
     /* 复合代码块的两个状态：多语言组里「带语言的围栏行」既是上一段的收尾、
        又是下一段的开头，不能当成整块结束；声明式组（cpp …|python …）里
        第 N-1 个裸围栏同样只是分段。fenceLeft 记录本组还剩几段没走完。 */
-    var fenceLeft = 1, fenceDecl = false, fenceLang = false;
+    var fenceLeft = 1, fenceDecl = false, fenceLang = false, fenceCode = '';
     function collapse(s) {
       /* 双美元行内公式也要整段保护：表格行里的 $$O(n^2)$$ 不会被压掉空格 */
       return s.replace(/(`[^`\n]*`|\$\$[^$\n]+\$\$|\$[^$\n]+\$)|( {2,})/g, function (m, keep) {
@@ -1295,6 +1344,11 @@
     function flushFence() {
       if (!fenceBuf.length) { fenceBuf = []; return; }
       var buf = stripBaseIndent(fenceBuf, fenceBase);
+      /* 被拍平成顶格的 C 系代码（旧逻辑粘贴第二段语言时就是这么丢的缩进）：
+         先按括号把层级装回去，再走统一的缩进归一；本来就有缩进的块不进这一步。 */
+      if (indentN && C_LANGS[fenceCode] && isFlatBlock(buf)) {
+        buf = autoIndentBraces(buf.join('\n'), indentN).split('\n');
+      }
       if (indentN) buf = normalizeIndent(buf.join('\n'), indentN).split('\n');
       for (var j = 0; j < buf.length; j++) out.push(buf[j]);
       fenceBuf = [];
@@ -1314,6 +1368,7 @@
           if (seg) {
             flushFence();
             if (nf) fenceBase = leadWidth(nf.lead);
+            if (nf) fenceCode = fenceLangName(nf.meta) || fenceCode;
             out.push(ln.replace(/^[ \t\u3000]+/, ''));
             if (fenceDecl) fenceLeft--;
             blank = 0; continue;
@@ -1327,7 +1382,7 @@
         /* 竖线是声明式的分段描述：段数＝竖线分出的段数，其余按多语言组处理 */
         var pipeN = f.meta.indexOf('|') >= 0 ? f.meta.split('|').length : 0;
         fenceDecl = pipeN > 1; fenceLeft = fenceDecl ? pipeN : 1;
-        fenceLang = !!f.meta;
+        fenceLang = !!f.meta; fenceCode = fenceLangName(f.meta);
         out.push(ln.replace(/^[ \t\u3000]+/, ''));
         fenceBuf = []; blank = 0; continue;
       }
@@ -1364,6 +1419,26 @@
     return lines.join('\n').replace(/^\n+/, '').replace(/\n+$/, '');
   }
 
+  /* 光标是不是落在代码围栏里：工坊粘贴时用它判断要不要自动缩进。
+     与渲染器同一套规则——多语言组里「带语言的围栏行」是换段而不是收块，
+     所以第二段语言之后光标仍在围栏内（旧逻辑只数围栏行数，逢第二段就数成「外面」）。 */
+  function inFence(src, pos) {
+    var text = String(src == null ? '' : src);
+    var cut = (pos == null) ? text.length : Math.max(0, Math.min(text.length, pos));
+    var lines = text.slice(0, cut).split('\n');
+    var cur = null;
+    for (var i = 0; i < lines.length; i++) {
+      var m = lines[i].match(/^ {0,3}(`{3,}|~{3,})[ \t]*([^\n]*)$/);
+      if (!m) continue;
+      var meta = (m[2] || '').trim();
+      if (!cur) { cur = { ch: m[1][0], n: m[1].length, lang: !!meta }; continue; }
+      if (m[1][0] !== cur.ch || m[1].length < cur.n) continue;
+      if (meta && cur.lang && /^[A-Za-z]/.test(meta)) continue;   /* 换段：仍在围栏内 */
+      cur = null;
+    }
+    return !!cur;
+  }
+
   function plain(src) {
     return String(src == null ? '' : src)
       .replace(/```[\s\S]*?```/g, ' ')
@@ -1378,6 +1453,6 @@
 
   return { render: render, inline: inline, tex: texToHtml, plain: plain,
            tidy: tidy, normalizeIndent: normalizeIndent, linkInfo: linkInfo,
-           refreshToc: refreshToc,
-           highlight: highlightCode, highlightMulti: highlightMulti, langLabel: langLabel, version: '1.8.6' };
+           refreshToc: refreshToc, inFence: inFence,
+           highlight: highlightCode, highlightMulti: highlightMulti, langLabel: langLabel, version: '1.8.7' };
 });

@@ -660,9 +660,11 @@ console.log('  data/counts.json      (计数基线：' + countSnap.live + '/' + 
 /* ---------- 静态文章镜像：无 JS 可读、爬虫可索引 ----------
    ZB-MATH / ZB-FONT 段在文件开头统一抽取，这里直接复用。 */
 const MIRROR_CSS = `
+@font-face{font-family:"ZB PingFang";src:local("PingFang SC"),local("PingFangSC-Regular"),url("/assets/fonts/pingfang-sc-400.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"ZB PingFang";src:local("PingFang SC Semibold"),local("PingFangSC-Semibold"),url("/assets/fonts/pingfang-sc-600.woff2") format("woff2");font-style:normal;font-weight:600 700;font-display:swap}
 :root{--ink:#39436a;--muted:#525d84;--line:#e5eaf7;--brand:#3f5c9c}
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(160deg,#dceafb,#eae6fb 46%,#fdeef5);color:var(--ink);font:15.5px/1.9 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+body{margin:0;background:linear-gradient(160deg,#dceafb,#eae6fb 46%,#fdeef5);color:var(--ink);font:15.5px/1.9 "ZB PingFang","PingFang SC",-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;min-height:100vh}
 .wrap{max-width:860px;margin:0 auto;padding:36px 22px 70px}
 .crumb{font-size:13px;color:var(--muted);margin:0 0 18px}
 .crumb a{color:var(--brand);text-decoration:none}

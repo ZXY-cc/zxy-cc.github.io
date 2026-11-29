@@ -904,14 +904,30 @@ pre > code {
   src: url("/assets/fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2");
   font-style: normal; font-weight: 700; font-display: swap;
 }
+/* 中文：苹方（PingFang SC）随站自带一份常用字子集。
+   先 local() 认本机已装的苹方（macOS 与装过字体的机器一个字节都不下载），
+   认不到才下载 assets/fonts 里的 woff2；子集只收 GB2312 与常用标点，
+   生僻字按字体栈逐字回落到系统中文，不会变成方块。 */
+@font-face {
+  font-family: "ZB PingFang";
+  src: local("PingFang SC"), local("PingFangSC-Regular"),
+    url("/assets/fonts/pingfang-sc-400.woff2") format("woff2");
+  font-style: normal; font-weight: 400; font-display: swap;
+}
+@font-face {
+  font-family: "ZB PingFang";
+  src: local("PingFang SC Semibold"), local("PingFangSC-Semibold"),
+    url("/assets/fonts/pingfang-sc-600.woff2") format("woff2");
+  font-style: normal; font-weight: 600 700; font-display: swap;
+}
 :root {
-  --font-cn: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-cn: "ZB PingFang", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   --font-code: "ZB Mono", "JetBrains Maple Mono", "Maple Mono NF CN", "Maple Mono SC CN", "Maple Mono SC", "JetBrains Mono", ui-monospace, Consolas, "Liberation Mono", monospace;
 }
-/* 中文字体：默认 PingFang SC（缺字形时按栈回落）；选「默认」交还系统中文栈，
-   不再优先匹 PingFang，两者在 macOS 上观感有区别、在 Windows 上都落到雅黑 */
+/* 中文字体：默认苹方（本机有苹方就直接用，没有就用随站子集）；
+   选「默认」交还系统中文栈，不再优先匹苹方 */
 :root[data-font-cn="pingfang"] {
-  --font-cn: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-cn: "ZB PingFang", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
 }
 :root[data-font-cn="default"] {
   --font-cn: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
@@ -1613,6 +1629,9 @@ pre:hover .copy-btn, .copy-btn:focus-visible { opacity: 1; }
 .taglib-row.dragging { opacity: .42; }
 .taglib-row.drag-over { border-color: var(--accent-2); box-shadow: 0 0 0 2px var(--accent-soft); }
 .taglib-row.is-fixed { cursor: default; opacity: .86; }
+/* 标签检索把不匹配的行藏起来：.taglib-row 自己设了 display:flex，
+   要用同权重的 [hidden] 规则才压得住 */
+.taglib-row[hidden] { display: none; }
 .taglib-grip { flex: 0 0 auto; font-size: 16px; color: var(--muted); letter-spacing: -2px; }
 .taglib-name { flex: 1 1 auto; font-size: 14px; font-weight: 600; color: var(--ink-strong); }
 .taglib-fixed { flex: 0 0 auto; font-size: 11.5px; color: var(--muted); }
@@ -1859,12 +1878,14 @@ pre:hover .copy-btn, .copy-btn:focus-visible { opacity: 1; }
 .f-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 /* 宠物 SKILL：上传框与清空按钮同一行、底边对齐；说明文字放到按钮下方，
    不再像原来那样夹在两个按钮中间，窄屏自动折成两行 */
-.pet-skill-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; margin-top: 4px; }
-.pet-skill-row .file-zone { flex: 1 1 260px; min-height: 44px; margin: 0; }
-.pet-skill-row .soft-btn { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+.pet-skill-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
+.pet-skill-row .file-zone { flex: 1 1 170px; align-self: stretch; min-height: 44px; margin: 0; }
+.pet-skill-row .soft-btn { flex: 0 0 auto; align-self: stretch; display: inline-flex; align-items: center; justify-content: center;
   min-height: 44px; padding: 0 18px; }
 .pet-skill-row .soft-btn[hidden] { display: none; }
-.pet-skill-note { margin: 10px 0 0; }
+/* 说明文字跟上传按钮同一行：按上传区的中线垂直居中；
+   窄屏放不下时自然落到下一行，仍然贴着这一组控件，不会吊在框外 */
+.pet-skill-note { flex: 1 1 165px; min-width: 0; margin: 0; align-self: center; }
 .primary-btn { font: inherit; font-size: 13.5px; cursor: pointer; color: #ffffff;
   background: linear-gradient(120deg, var(--accent), var(--accent-2));
   border: 1px solid var(--glass-line); border-radius: 999px; padding: 8px 22px;

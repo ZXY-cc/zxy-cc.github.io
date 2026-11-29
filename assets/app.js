@@ -4471,9 +4471,19 @@
   var nekoLife = {
     t0: 0, raf: 0, last: 0, guard: 0,
     phase: Math.random() * 6.28, sway: 0.9, swayT: 0.9, swayAt: 0,
-    hd: { ax: 0, ay: 0, az: 0 }, hdT: { ax: 0, ay: 0, az: 0 }, hdAt: 0, hdBack: Infinity,
+    hd: { ax: 0, ay: 0, az: 0 }, hdAct: null, hdTiltAt: 0, hdOtherAt: 0,
     ears: [], earAt: 0
   };
+  /* 头部小动作的包络：0 → 1 → 0。前 30% 缓缓到位、中间只停 16%、
+     后面 54% 慢慢回正，不会有「歪到极限晾在那儿」的一段。 */
+  function nekoHeadEnv(p) {
+    var rise = 0.30, hold = 0.16, fall = 1 - rise - hold;
+    if (p < rise) { var a = p / rise; return a * a * (3 - 2 * a); }
+    if (p < rise + hold) return 1;
+    var b = 1 - (p - rise - hold) / fall;
+    if (b < 0) b = 0;
+    return b * b * (3 - 2 * b);
+  }
   /* 单帧推进：拆成独立函数，.rAF 循环与自检（ZB_NEKO.life.tick）共用同一套逻辑 */
   function nekoLifeTick(now) {
     var api = nekoApi();
@@ -4495,36 +4505,51 @@
     var tl = 0.075 + 0.022 * Math.sin(L.phase * 0.31 + 0.7);
     var tc = 0.16 + 0.025 * Math.sin(L.phase * 0.23);
 
-    /* ---- 头：歪 / 转 / 抬 / 低，停一两秒后回正 ---- */
+    /* ---- 头：偶尔歪一下 / 转一下，动作是一段完整的「起—停—回」，其余时间端端正正 ----
+       歪头按 D 排程：动作占 1 份，回正后空 2 份，也就是「不歪头的时间是歪头时间的两倍」；
+       转头 / 抬头 / 低头只在这段空隙里找一个位置塞一次，不会把歪头的节拍往后顶。
+       歪头左右同幅度、同概率（0.15~0.26，模型里 ×0.5 后约 7.5~13°），
+       比原来 0.24~0.38（约 10~19°）收了一圈，两边都不会歪到极限。 */
     if (dragging || now < L.guard) {
-      L.hdT.ax = 0; L.hdT.ay = 0; L.hdT.az = 0; L.hdBack = 0;
-    }
-    if (now > L.hdBack) { L.hdT.ax = 0; L.hdT.ay = 0; L.hdT.az = 0; L.hdBack = Infinity; }
-    if (!dragging && now > L.guard && now > L.hdAt) {
-      var pick = Math.random();
-      if (pick < 0.40) {                       /* 歪头：最像活人的一个动作 */
-        /* 只歪不转：az 提到 0.24~0.38（模型里 ×0.5 后约 7~11°），
-           ax 收小，避免同时扭头、把「歪头」看成「转过去」 */
-        L.hdT.az = (Math.random() < 0.5 ? -1 : 1) * (0.24 + Math.random() * 0.14);
-        L.hdT.ax = (Math.random() - 0.5) * 0.08;
-      } else if (pick < 0.72) {                /* 转头看旁边 */
-        L.hdT.ax = (Math.random() < 0.5 ? -1 : 1) * (0.28 + Math.random() * 0.20);
-        L.hdT.az = (Math.random() - 0.5) * 0.10;
-      } else if (pick < 0.86) {                /* 抬头 */
-        L.hdT.ay = 0.09 + Math.random() * 0.06;
-      } else {                                  /* 低头 */
-        L.hdT.ay = -(0.08 + Math.random() * 0.06);
+      L.hdAct = null;
+      L.hdTiltAt = now + 1200;
+      L.hdOtherAt = now + 3000;
+    } else if (!L.hdAct) {
+      var dur, tg = { ax: 0, ay: 0, az: 0 };
+      if (now >= L.hdTiltAt) {                  /* 歪头：只歪不转，最像活人的一个动作 */
+        dur = 1750 + Math.random() * 350;
+        tg.az = (Math.random() < 0.5 ? -1 : 1) * (0.15 + Math.random() * 0.11);
+        tg.ax = (Math.random() - 0.5) * 0.06;
+        L.hdTiltAt = now + dur * 3;
+        /* 这一轮的休息时间优先留给歪头，别的动作挪到再下一段空隙 */
+        L.hdOtherAt = Math.max(L.hdOtherAt, now + dur + 1600);
+      } else if (now >= L.hdOtherAt) {          /* 空隙里塞一个别的动作 */
+        var pick = Math.random();
+        if (pick < 0.58) {                      /* 转头看旁边 */
+          dur = 1400 + Math.random() * 400;
+          tg.ax = (Math.random() < 0.5 ? -1 : 1) * (0.26 + Math.random() * 0.18);
+          tg.az = (Math.random() - 0.5) * 0.08;
+        } else if (pick < 0.82) {               /* 抬头 */
+          dur = 1250 + Math.random() * 350;
+          tg.ay = 0.08 + Math.random() * 0.05;
+        } else {                                 /* 低头 */
+          dur = 1250 + Math.random() * 350;
+          tg.ay = -(0.07 + Math.random() * 0.05);
+        }
+        L.hdOtherAt = now + dur + 2400 + Math.random() * 2000;
       }
-      /* 保持 1.4~3.0 秒再回正；回正后空 0.7~2.2 秒再轮到下一个动作，
-         幅度够大才看得出「歪头 / 转头」，间隔也别长到像忘了动 */
-      var hold = 1400 + Math.random() * 1600;
-      L.hdBack = now + hold;
-      L.hdAt = now + hold + 700 + Math.random() * 1500;
+      if (dur) L.hdAct = { t: 0, dur: dur / 1000, ax: tg.ax, ay: tg.ay, az: tg.az };
     }
-    var kh = 1 - Math.pow(0.02, dt);
-    L.hd.ax += (L.hdT.ax - L.hd.ax) * kh;
-    L.hd.ay += (L.hdT.ay - L.hd.ay) * kh;
-    L.hd.az += (L.hdT.az - L.hd.az) * kh;
+    var he = 0, ha = L.hdAct;
+    if (ha) {
+      ha.t += dt;
+      if (ha.t >= ha.dur) { L.hdAct = null; ha = null; }
+      else he = nekoHeadEnv(ha.t / ha.dur);
+    }
+    /* 包络本身是平滑的，直接写当前值即可，不再叠一层指数缓动（否则回正会拖到很久） */
+    L.hd.ax = ha ? ha.ax * he : 0;
+    L.hd.ay = ha ? ha.ay * he : 0;
+    L.hd.az = ha ? ha.az * he : 0;
 
     /* ---- 耳朵：随机轻抽，快起慢落 ---- */
     if (!dragging && now > L.guard && now > L.earAt) {
@@ -4564,7 +4589,8 @@
     nekoLife.t0 = performance.now();
     nekoLife.last = nekoLife.t0;
     nekoLife.earAt = nekoLife.t0 + 2200 + Math.random() * 3200;
-    nekoLife.hdAt = nekoLife.t0 + 2400 + Math.random() * 2600;
+    nekoLife.hdTiltAt = nekoLife.t0 + 2400 + Math.random() * 2600;
+    nekoLife.hdOtherAt = nekoLife.t0 + 5200 + Math.random() * 2000;
     var tick = function (now) {
       nekoLife.raf = window.requestAnimationFrame(tick);
       nekoLifeTick(now);

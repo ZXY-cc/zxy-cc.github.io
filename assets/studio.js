@@ -59,7 +59,7 @@
   var KINDS = ['posts', 'moments', 'chatter', 'albums', 'projects', 'friends'];
   var DRAFT_KEY = 'zb-studio-draft';
   var TAGLIB_KEY = 'zb-studio-taglib';
-  var state = { tab: 'post', msg: '', busy: false, files: [], fileNotes: [], tagDraft: '', dragTag: -1,
+  var state = { tab: 'post', msg: '', busy: false, files: [], fileNotes: [], tagDraft: '', tagQ: '', dragTag: -1,
     mode: 'write', draft: null, saveTimer: null, editing: null, pat: '',
     manage: { q: '', time: '', tag: '' } };
   /* 自动同步队列：改动先落本机，防抖合并后串行写仓库；失败保留本机内容并重试 */
@@ -1225,6 +1225,23 @@
       '<div class="f-actions"><button class="soft-btn" type="button" data-act="clear-local">清空本机内容与草稿</button></div></div>';
   }
   /* 标签管理：增删标签库、拖拽调整顺序；A / B 是首页分区标签，恒排在最后不可删 */
+  /* 标签检索：输入关键词即时筛掉不匹配的行；只影响这一屏的显示，
+     标签库本身与顺序不动，清空输入就全部回来 */
+  function applyTaglibFilter() {
+    var q = String(state.tagQ || '').trim().toLowerCase();
+    var box = document.querySelector('.taglib-list');
+    if (!box) return;
+    var rows = box.querySelectorAll('.taglib-row'), shown = 0;
+    for (var i = 0; i < rows.length; i++) {
+      var nm = rows[i].querySelector('.taglib-name');
+      var txt = (nm ? nm.textContent : '').replace(/^#/, '').toLowerCase();
+      var hit = !q || txt.indexOf(q) >= 0;
+      rows[i].hidden = !hit;
+      if (hit) shown++;
+    }
+    var none = document.getElementById('taglib-q-none');
+    if (none) none.hidden = !q || shown > 0;
+  }
   function formTagLib() {
     var list = tagLib();
     return '<div class="studio-form glass"><h2>标签</h2>' +
@@ -1232,6 +1249,9 @@
       '写文章和写杂谈时可直接点选。按住一行拖动即可调整顺序。⭐ 是置顶标签（固定在最前，' +
       '带它的内容排在其它内容前面），A / B 两个分区标签恒排在最后；写文章时选 A 只进首页上半栏、' +
       '选 B 只进下半栏，都不选则只在「文章」页展示。</p>' +
+      '<span class="f-cell taglib-q"><label class="f-label" for="f-taglib-q">搜索标签</label>' +
+      '<input class="f-input" id="f-taglib-q" type="search" placeholder="输入关键词，快速筛选下面的标签" ' +
+      'value="' + esc(state.tagQ || '') + '"></span>' +
       '<div class="taglib-list">' + (list.length ? list.map(function (t, i) {
         var fixed = t === '⭐' || t === 'A' || t === 'B';
         var fixNote = t === '⭐' ? '置顶标签 · 固定在最前'
@@ -1244,6 +1264,7 @@
           (fixed ? '' : '<button class="mini-btn" type="button" data-act="taglib-del" data-i="' + i +
             '">删除</button>') + '</div>';
       }).join('') : '<p class="page-note">标签库还是空的，先添加一个。</p>') + '</div>' +
+      '<p class="page-note" id="taglib-q-none" hidden>没有匹配的标签。</p>' +
       '<span class="f-cell"><label class="f-label" for="f-taglib-new">新增标签</label>' +
       '<input class="f-input" id="f-taglib-new" type="text" placeholder="输入标签名，点下面添加" ' +
       'value="' + esc(state.tagDraft) + '"></span>' +
@@ -1322,8 +1343,9 @@
       '<label class="file-zone"><input class="f-file" id="f-pet-skill" data-pet-skill type="file" ' +
       'accept=".txt,.md,.markdown,text/plain,text/markdown"><span>选择 SKILL 文件上传</span></label>' +
       '<button class="soft-btn" type="button" data-act="pet-skill-clear"' +
-      (has ? '' : ' hidden') + '>清空追加规范</button></div>' +
+      (has ? '' : ' hidden') + '>清空追加规范</button>' +
       '<p class="f-hint pet-skill-note" id="pet-skill-note">' + esc(petNote('skill', c.skill)) + '</p>' +
+      '</div>' +
       '</div>' +
       '</div>';
   }
@@ -2357,6 +2379,10 @@
       /* 日期改动立刻写回草稿，避免「改了日期但保存仍是旧时间」 */
       syncFromForm();
       scheduleSave();
+    } else if (t.id === 'f-taglib-q') {
+      state.tagQ = t.value;
+      applyTaglibFilter();
+      return;
     } else if (t.id === 'f-taglib-new') {
       state.tagDraft = t.value;
     } else if (t.id.indexOf('f-file-note-') === 0) {
@@ -2433,8 +2459,9 @@
        整段换算成工坊设置的缩进长度；2 / 4 / 8 空格与 Tab 都按一层算。 */
     if (txt.indexOf('\n') < 0 || !window.ZBMD || !window.ZBMD.normalizeIndent) return;
     var st = t.selectionStart;
-    var opens = (t.value.slice(0, st).match(/^ {0,3}(?:`{3,}|~{3,})/gm) || []).length;
-    if (opens % 2 === 0) return;
+    /* 围栏判断交给渲染器同一套规则：带语言的围栏是「换段」不是收块，
+       多语言组的第二段、第三段同样算在围栏里，粘贴时也会自动换算缩进 */
+    if (window.ZBMD.inFence && !window.ZBMD.inFence(t.value, st)) return;
     if (e.preventDefault) e.preventDefault();
     var out = window.ZBMD.normalizeIndent(txt, readIndent());
     var s0 = t.selectionStart, s1 = t.selectionEnd, v = t.value;
@@ -2512,6 +2539,8 @@
     if (owner && !state.draft) state.draft = readDraft();
     if (expMode && !state.draft) state.draft = blankDraft();
     el.innerHTML = (owner || expMode) ? studioHtml(expMode) : lockHtml();
+    /* 标签页的搜索词在重绘后继续生效：新增 / 删除标签不会把筛选清掉 */
+    applyTaglibFilter();
     var nb = document.getElementById('new-album-box');
     var sel = document.getElementById('f-album');
     if (nb && sel && sel.value !== '__new__') nb.style.display = 'none';
