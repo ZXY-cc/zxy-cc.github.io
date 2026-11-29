@@ -478,26 +478,26 @@ res = tree[<span class="tk-nu">7</span>] + tree[<span class="tk-nu">6</span>] + 
 <span class="tk-ty">int</span> tree[<span class="tk-cls">MAX</span>];
 <span class="tk-ty">int</span> <span class="tk-fn">lowbit</span>(<span class="tk-ty">int</span> x) { <span class="tk-kw">return</span> x &amp; (-x); }
 <span class="tk-ty">void</span> <span class="tk-fn">add</span>(<span class="tk-ty">int</span> x, <span class="tk-ty">int</span> v) {
-<span class="tk-kw">for</span> (; x &lt;= <span class="tk-cls">MAX</span>; x += <span class="tk-fn">lowbit</span>(x))
-tree[x] += v;
+    <span class="tk-kw">for</span> (; x &lt;= <span class="tk-cls">MAX</span>; x += <span class="tk-fn">lowbit</span>(x))
+    tree[x] += v;
 }
 <span class="tk-ty">int</span> <span class="tk-fn">query</span>(<span class="tk-ty">int</span> x) {
-<span class="tk-ty">int</span> res = <span class="tk-nu">0</span>;
-<span class="tk-kw">for</span> (; x &gt; <span class="tk-nu">0</span>; x -= <span class="tk-fn">lowbit</span>(x))
-res += tree[x];
-<span class="tk-kw">return</span> res;
+    <span class="tk-ty">int</span> res = <span class="tk-nu">0</span>;
+    <span class="tk-kw">for</span> (; x &gt; <span class="tk-nu">0</span>; x -= <span class="tk-fn">lowbit</span>(x))
+    res += tree[x];
+    <span class="tk-kw">return</span> res;
 }
 <span class="tk-ty">int</span> <span class="tk-fn">main</span>() {
-cin &gt;&gt; n;
-<span class="tk-kw">for</span> (<span class="tk-ty">int</span> i = <span class="tk-nu">1</span>; i &lt;= n; i++)
-cin &gt;&gt; a[i];
-<span class="tk-kw">for</span> (<span class="tk-ty">int</span> i = <span class="tk-nu">1</span>; i &lt;= n; i++) {
-ans[i] = <span class="tk-fn">query</span>(a[i]);
-<span class="tk-fn">add</span>(a[i] + <span class="tk-nu">1</span>, <span class="tk-nu">1</span>);
-}
-<span class="tk-kw">for</span> (<span class="tk-ty">int</span> i = <span class="tk-nu">1</span>; i &lt;= n; i++)
-cout &lt;&lt; ans[i] &lt;&lt; <span class="tk-st">&#39; &#39;</span>;
-<span class="tk-kw">return</span> <span class="tk-nu">0</span>;
+    cin &gt;&gt; n;
+    <span class="tk-kw">for</span> (<span class="tk-ty">int</span> i = <span class="tk-nu">1</span>; i &lt;= n; i++)
+    cin &gt;&gt; a[i];
+    <span class="tk-kw">for</span> (<span class="tk-ty">int</span> i = <span class="tk-nu">1</span>; i &lt;= n; i++) {
+        ans[i] = <span class="tk-fn">query</span>(a[i]);
+        <span class="tk-fn">add</span>(a[i] + <span class="tk-nu">1</span>, <span class="tk-nu">1</span>);
+    }
+    <span class="tk-kw">for</span> (<span class="tk-ty">int</span> i = <span class="tk-nu">1</span>; i &lt;= n; i++)
+    cout &lt;&lt; ans[i] &lt;&lt; <span class="tk-st">&#39; &#39;</span>;
+    <span class="tk-kw">return</span> <span class="tk-nu">0</span>;
 }</code><button class="copy-btn" type="button">复制</button></pre></div>
 <hr>
 <h2 class="zb-vl" id="h--b改-奶龙比可爱ii-https-code-sipc115-com-probl"><a href="https://code.sipc115.com/problem/666" data-md-link="outer" target="_blank" rel="noopener noreferrer">B改 奶龙比可爱II</a></h2>
@@ -532,9 +532,9 @@ cout &lt;&lt; ans[i] &lt;&lt; <span class="tk-st">&#39; &#39;</span>;
 <p>树状数组需要离散化，所以推荐用归并排序。</p>
 <ul><li>这道题如果不限制只有相邻的才能交换呢？</li></ul>
 <p>事实上，如果允许任意交换两个位置的数（不再限于相邻），最少交换次数就变成了一个排列的<strong>循环分解</strong>问题。</p>
-<p>设总交换次数为<span class="zb-math zb-math-inline"><i class="zb-var">t</i></span>，则<strong><span class="zb-math zb-math-inline"><span class="zb-script"><span class="zb-base"><i class="zb-var">t</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">m</i><i class="zb-var">i</i><i class="zb-var">n</i></span></span></span><span class="zb-op">=</span><i class="zb-var">n</i><span class="zb-op">-</span><i class="zb-var">c</i></span></strong>，其中 <span class="zb-math zb-math-inline"><i class="zb-var">c</i></span> 是数组构成的置换中<strong>循环（环）的个数</strong>。</p>
+<p>设总交换次数为<span class="zb-math zb-math-inline"><i class="zb-var">t</i></span>，则<strong><span class="zb-math zb-math-inline"><span class="zb-script"><span class="zb-base"><i class="zb-var">t</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">m</i><i class="zb-var">i</i><i class="zb-var">n</i></span></span></span><span class="zb-op">=</span><i class="zb-var">n</i><span class="zb-op">-</span><i class="zb-var">c</i></span></strong>，其中<span class="zb-math zb-math-inline"><i class="zb-var">c</i></span>是数组构成的置换中<strong>循环（环）的个数</strong>。</p>
 <p>假设数组排序后每个元素都有一个&quot;目标位置&quot;。我们从某个位置出发，把该位置的元素送到它的目标位置，再把被挤走的元素送到它的目标位置……最终一定会回到起点，形成一个&quot;环&quot;。</p>
-<p>一个长度为 <span class="zb-math zb-math-inline"><i class="zb-var">L</i></span> 的环，只需要 <span class="zb-math zb-math-inline"><i class="zb-var">L</i><span class="zb-op">-</span><span class="zb-digit">1</span></span> 次交换就能全部归位。所以：</p>
+<p>一个长度为<span class="zb-math zb-math-inline"><i class="zb-var">L</i></span>的环，只需要<span class="zb-math zb-math-inline"><i class="zb-var">L</i><span class="zb-op">-</span><span class="zb-digit">1</span></span>次交换就能全部归位。所以：</p>
 <div class="zb-math zb-math-block"><i class="zb-var">t</i><span class="zb-op">=</span><span class="zb-bigop"><span class="zb-over"></span><span class="zb-op">∑</span><span class="zb-under"></span></span><span class="zb-textchar">(</span><span class="zb-script"><span class="zb-base"><i class="zb-var">L</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span><span class="zb-op">-</span><span class="zb-digit">1</span><span class="zb-textchar">)</span><span class="zb-op">=</span><i class="zb-var">n</i><span class="zb-op">-</span><i class="zb-var">c</i></div>
 <p>我们可以验证一下样例：</p>
 <p>原数组：<code>3 1 4 2 5</code>，排序后：<code>1 2 3 4 5</code></p>
@@ -543,9 +543,9 @@ cout &lt;&lt; ans[i] &lt;&lt; <span class="tk-st">&#39; &#39;</span>;
 <ul><li>从位置 0 出发：<strong>0 → 2 → 3 → 1 → 0</strong>，形成长度为 4 的环</li><li>位置 4：<strong>4 → 4</strong>，自环，长度为 1</li></ul>
 <p>共 <strong>2 个环</strong>，最少交换 = 5 - 2 = <strong>3 次</strong>。</p>
 <p>实际操作：</p>
-<ol><li>交换位置 0 和 2：<code>4 1 3 2 5</code></li><li>交换位置 0 和 3：<code>2 1 3 4 5</code></li><li>交换位置 0 和 1：<code>1 2 3 4 5</code> </li></ol>
+<ol><li>交换位置 0 和 2：<code>4 1 3 2 5</code></li><li>交换位置 0 和 3：<code>2 1 3 4 5</code></li><li>交换位置 0 和 1：<code>1 2 3 4 5</code></li></ol>
 <ul><li>有重复元素怎么办？</li></ul>
-<p>题目中 <span class="zb-math zb-math-inline"><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span></span> 可能重复（<span class="zb-math zb-math-inline"><span class="zb-digit">0</span><span class="zb-sym">≤</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span><span class="zb-sym">≤</span><span class="zb-digit">1</span><span class="zb-script"><span class="zb-base"><span class="zb-digit">0</span></span><span class="zb-scripts"><span class="zb-sup"><span class="zb-digit">9</span></span><span class="zb-sub"></span></span></span></span>）。对于相同值的元素，它们之间可以任意排列，因此我们要<strong>最大化环的数量</strong>。</p>
+<p>题目中<span class="zb-math zb-math-inline"><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span></span>可能重复（<span class="zb-math zb-math-inline"><span class="zb-digit">0</span><span class="zb-sym">≤</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span><span class="zb-sym">≤</span><span class="zb-digit">1</span><span class="zb-script"><span class="zb-base"><span class="zb-digit">0</span></span><span class="zb-scripts"><span class="zb-sup"><span class="zb-digit">9</span></span><span class="zb-sub"></span></span></span></span>）。对于相同值的元素，它们之间可以任意排列，因此我们要<strong>最大化环的数量</strong>。</p>
 <p>贪心策略：<strong>相同值的元素按照原来的相对顺序分配目标位置</strong>（即稳定排序）。这样相同值的元素尽量留在原位形成自环，环数最多，交换最少。</p>
 <div class="zb-code-tabs"><div class="zb-tab-bar"><button class="zb-tab on" type="button" data-zbtab="0">C</button><button class="zb-tab" type="button" data-zbtab="1">C++</button></div><pre class="zb-code" data-zbpre="0" data-lang="C" data-code-lang="c"><code><span class="tk-kw">#include</span> &lt;stdio.<span class="tk-pr">h</span>&gt;
 <span class="tk-kw">#include</span> &lt;stdlib.<span class="tk-pr">h</span>&gt;
@@ -562,36 +562,36 @@ cout &lt;&lt; ans[i] &lt;&lt; <span class="tk-st">&#39; &#39;</span>;
     <span class="tk-ty">struct</span> <span class="tk-cls">Num</span> *p1 = (<span class="tk-ty">struct</span> <span class="tk-cls">Num</span> *)x;
     <span class="tk-ty">struct</span> <span class="tk-cls">Num</span> *p2 = (<span class="tk-ty">struct</span> <span class="tk-cls">Num</span> *)y;
     <span class="tk-kw">if</span> (p1-&gt;val != p2-&gt;val)
-        <span class="tk-kw">return</span> p1-&gt;val - p2-&gt;val; <span class="tk-cm">// 优先按数值从小到大排</span>
+            <span class="tk-kw">return</span> p1-&gt;val - p2-&gt;val; <span class="tk-cm">// 优先按数值从小到大排</span>
     <span class="tk-kw">return</span> p1-&gt;pos - p2-&gt;pos;    <span class="tk-cm">// 数值相同时，按原位置顺序排</span>
 }
 <span class="tk-ty">int</span> <span class="tk-fn">main</span>() {
     <span class="tk-fn">scanf</span>(<span class="tk-st">&quot;%d&quot;</span>, &amp;n);
     <span class="tk-kw">for</span> (<span class="tk-ty">int</span> i = <span class="tk-nu">0</span>; i &lt; n; i++) {
-        <span class="tk-fn">scanf</span>(<span class="tk-st">&quot;%d&quot;</span>, &amp;a[i].<span class="tk-pr">val</span>);
-        a[i].<span class="tk-pr">pos</span> = i;
+            <span class="tk-fn">scanf</span>(<span class="tk-st">&quot;%d&quot;</span>, &amp;a[i].<span class="tk-pr">val</span>);
+            a[i].<span class="tk-pr">pos</span> = i;
     }
     <span class="tk-cm">// 排序（直接拷贝到另一个数组，保留原数组用于找环）</span>
     <span class="tk-kw">for</span> (<span class="tk-ty">int</span> i = <span class="tk-nu">0</span>; i &lt; n; i++)
-        _a[i] = a[i];
+            _a[i] = a[i];
     <span class="tk-fn">qsort</span>(_a, n, <span class="tk-fn">sizeof</span>(<span class="tk-ty">struct</span> <span class="tk-cls">Num</span>), cmp);
     <span class="tk-cm">// 建立映射：原来在第 i 个位置的数，排序后应该去 target_pos[i]</span>
     <span class="tk-kw">for</span> (<span class="tk-ty">int</span> i = <span class="tk-nu">0</span>; i &lt; n; i++)
-        target[_a[i].<span class="tk-pr">pos</span>] = i;
+            target[_a[i].<span class="tk-pr">pos</span>] = i;
     <span class="tk-cm">// 找环</span>
     <span class="tk-ty">int</span> cnt = <span class="tk-nu">0</span>; <span class="tk-cm">// 环的个数</span>
     <span class="tk-kw">for</span> (<span class="tk-ty">int</span> i = <span class="tk-nu">0</span>; i &lt; n; i++)
-        visited[i] = <span class="tk-nu">0</span>; <span class="tk-cm">// 初始都标记为没走过</span>
+            visited[i] = <span class="tk-nu">0</span>; <span class="tk-cm">// 初始都标记为没走过</span>
     <span class="tk-kw">for</span> (<span class="tk-ty">int</span> i = <span class="tk-nu">0</span>; i &lt; n; i++) {
-        <span class="tk-kw">if</span> (!visited[i]) {
-            cnt++; <span class="tk-cm">// 发现一个新环</span>
-            <span class="tk-ty">int</span> cur = i;
-            <span class="tk-cm">// 沿着环一直走，直到走回已经标记过的位置</span>
-            <span class="tk-kw">while</span> (!visited[cur]) {
-                visited[cur] = <span class="tk-nu">1</span>;  <span class="tk-cm">// 标记当前位置已走过</span>
-                cur = target[cur]; <span class="tk-cm">// 走到它应该去的下一个位置</span>
+            <span class="tk-kw">if</span> (!visited[i]) {
+                cnt++; <span class="tk-cm">// 发现一个新环</span>
+                <span class="tk-ty">int</span> cur = i;
+                <span class="tk-cm">// 沿着环一直走，直到走回已经标记过的位置</span>
+                <span class="tk-kw">while</span> (!visited[cur]) {
+                        visited[cur] = <span class="tk-nu">1</span>;  <span class="tk-cm">// 标记当前位置已走过</span>
+                        cur = target[cur]; <span class="tk-cm">// 走到它应该去的下一个位置</span>
             }
-        }
+            }
     }
     <span class="tk-fn">printf</span>(<span class="tk-st">&quot;%d\n&quot;</span>, n - cnt);
     <span class="tk-kw">for</span> (<span class="tk-ty">int</span> i = <span class="tk-nu">0</span>; i &lt; n; i++)
@@ -647,22 +647,22 @@ cout &lt;&lt; ans[i] &lt;&lt; <span class="tk-st">&#39; &#39;</span>;
 <hr>
 <h2 class="zb-vl" id="h--e-二进制王国-https-code-sipc115-com-problem-"><a href="https://code.sipc115.com/problem/664" data-md-link="outer" target="_blank" rel="noopener noreferrer">E 二进制王国</a></h2>
 <ul><li>为什么可以秒呢？<del>虽然我每秒</del></li></ul>
-<p>设序列为 <span class="zb-math zb-math-inline"><i class="zb-var">A</i><span class="zb-op">=</span><span class="zb-text">{</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><span class="zb-digit">1</span></span></span></span><span class="zb-textchar">,</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><span class="zb-digit">2</span></span></span></span><span class="zb-textchar">,</span><span class="zb-textchar">…</span><span class="zb-textchar">,</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">n</i></span></span></span><span class="zb-text">}</span></span>，定义</p>
+<p>设序列为<span class="zb-math zb-math-inline"><i class="zb-var">A</i><span class="zb-op">=</span><span class="zb-text">{</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><span class="zb-digit">1</span></span></span></span><span class="zb-textchar">,</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><span class="zb-digit">2</span></span></span></span><span class="zb-textchar">,</span><span class="zb-textchar">…</span><span class="zb-textchar">,</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">n</i></span></span></span><span class="zb-text">}</span></span>，定义</p>
 <div class="zb-math zb-math-block"><i class="zb-var">S</i><span class="zb-op">=</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><span class="zb-digit">1</span></span></span></span><span class="zb-sym">⊕</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><span class="zb-digit">2</span></span></span></span><span class="zb-sym">⊕</span><span class="zb-sym">⋯</span><span class="zb-sym">⊕</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">n</i></span></span></span></div>
 <p>为原序列的异或和。记</p>
 <div class="zb-math zb-math-block"><span class="zb-script"><span class="zb-base"><i class="zb-var">P</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span><span class="zb-op">=</span><span class="zb-bigop"><span class="zb-over"></span><span class="zb-op">⊕</span><span class="zb-under"><i class="zb-var">j</i><span class="zb-sym">≠</span><i class="zb-var">i</i></span></span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">j</i></span></span></span><span class="zb-op">=</span><i class="zb-var">S</i><span class="zb-sym">⊕</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span></div>
-<p>为去掉 <span class="zb-math zb-math-inline"><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span></span> 后其余 <span class="zb-math zb-math-inline"><i class="zb-var">n</i><span class="zb-op">-</span><span class="zb-digit">1</span></span> 个数的异或和（利用 <span class="zb-math zb-math-inline"><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span><span class="zb-sym">⊕</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span><span class="zb-op">=</span><span class="zb-digit">0</span></span> 得到右式）。</p>
-<p>把第 <span class="zb-math zb-math-inline"><i class="zb-var">i</i></span> 个数由 <span class="zb-math zb-math-inline"><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span></span> 改为 <span class="zb-math zb-math-inline"><i class="zb-var">x</i></span>，要求新异或和为 <span class="zb-math zb-math-inline"><span class="zb-digit">0</span></span>：</p>
+<p>为去掉<span class="zb-math zb-math-inline"><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span></span>后其余<span class="zb-math zb-math-inline"><i class="zb-var">n</i><span class="zb-op">-</span><span class="zb-digit">1</span></span>个数的异或和（利用<span class="zb-math zb-math-inline"><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span><span class="zb-sym">⊕</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span><span class="zb-op">=</span><span class="zb-digit">0</span></span>得到右式）。</p>
+<p>把第<span class="zb-math zb-math-inline"><i class="zb-var">i</i></span>个数由<span class="zb-math zb-math-inline"><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span></span>改为<span class="zb-math zb-math-inline"><i class="zb-var">x</i></span>，要求新异或和为<span class="zb-math zb-math-inline"><span class="zb-digit">0</span></span>：</p>
 <div class="zb-math zb-math-block"><span class="zb-script"><span class="zb-base"><i class="zb-var">P</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span><span class="zb-sym">⊕</span><i class="zb-var">x</i><span class="zb-op">=</span><span class="zb-digit">0</span></div>
 <p>由异或的自反性，解唯一：</p>
 <div class="zb-math zb-math-block"><i class="zb-var">x</i><span class="zb-op">=</span><span class="zb-script"><span class="zb-base"><i class="zb-var">P</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span><span class="zb-op">=</span><i class="zb-var">S</i><span class="zb-sym">⊕</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span></div>
 <p>&quot;魔法必须真的用上&quot;即要求修改后的值不等于原值：</p>
 <div class="zb-math zb-math-block"><i class="zb-var">x</i><span class="zb-sym">≠</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span></div>
-<p>代入 <span class="zb-math zb-math-inline"><i class="zb-var">x</i><span class="zb-op">=</span><i class="zb-var">S</i><span class="zb-sym">⊕</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span></span>：</p>
+<p>代入<span class="zb-math zb-math-inline"><i class="zb-var">x</i><span class="zb-op">=</span><i class="zb-var">S</i><span class="zb-sym">⊕</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span></span>：</p>
 <div class="zb-math zb-math-block"><i class="zb-var">S</i><span class="zb-sym">⊕</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span><span class="zb-sym">≠</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span><span class="zb-sym">⇔</span><i class="zb-var">S</i><span class="zb-sym">≠</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span><span class="zb-sym">⊕</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span><span class="zb-sym">⇔</span><i class="zb-var">S</i><span class="zb-sym">≠</span><span class="zb-digit">0</span></div>
-<p>注意该条件与 <span class="zb-math zb-math-inline"><i class="zb-var">i</i></span> 的选取<strong>无关</strong>。</p>
+<p>注意该条件与<span class="zb-math zb-math-inline"><i class="zb-var">i</i></span>的选取<strong>无关</strong>。</p>
 <p>最终得到结论：</p>
-<table><thead><tr><th style="text-align:left">条件</th><th style="text-align:left">目标值 <span class="zb-math zb-math-inline"><i class="zb-var">x</i><span class="zb-op">=</span><i class="zb-var">S</i><span class="zb-sym">⊕</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span></span></th><th style="text-align:left">可行性</th></tr></thead><tbody><tr><td style="text-align:left"><span class="zb-math zb-math-inline"><i class="zb-var">S</i><span class="zb-sym">≠</span><span class="zb-digit">0</span></span></td><td style="text-align:left">必有 <span class="zb-math zb-math-inline"><i class="zb-var">x</i><span class="zb-sym">≠</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span></span></td><td style="text-align:left">可行，任取 <span class="zb-math zb-math-inline"><i class="zb-var">i</i></span> 均可</td></tr><tr><td style="text-align:left"><span class="zb-math zb-math-inline"><i class="zb-var">S</i><span class="zb-op">=</span><span class="zb-digit">0</span></span></td><td style="text-align:left">必有 <span class="zb-math zb-math-inline"><i class="zb-var">x</i><span class="zb-op">=</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span></span></td><td style="text-align:left">不可行，改后无异于未改</td></tr></tbody></table></div>
+<table><thead><tr><th style="text-align:left">条件</th><th style="text-align:left">目标值 <span class="zb-math zb-math-inline"><i class="zb-var">x</i><span class="zb-op">=</span><i class="zb-var">S</i><span class="zb-sym">⊕</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span></span></th><th style="text-align:left">可行性</th></tr></thead><tbody><tr><td style="text-align:left"><span class="zb-math zb-math-inline"><i class="zb-var">S</i><span class="zb-sym">≠</span><span class="zb-digit">0</span></span></td><td style="text-align:left">必有 <span class="zb-math zb-math-inline"><i class="zb-var">x</i><span class="zb-sym">≠</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span></span></td><td style="text-align:left">可行，任取 <span class="zb-math zb-math-inline"><i class="zb-var">i</i></span>均可</td></tr><tr><td style="text-align:left"><span class="zb-math zb-math-inline"><i class="zb-var">S</i><span class="zb-op">=</span><span class="zb-digit">0</span></span></td><td style="text-align:left">必有 <span class="zb-math zb-math-inline"><i class="zb-var">x</i><span class="zb-op">=</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span></span></td><td style="text-align:left">不可行，改后无异于未改</td></tr></tbody></table></div>
 <section class="interactions" aria-label="互动区">
 <div class="interactions-head"><span class="interactions-star" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M 44.3 14.0 Q 50.0 6.0 55.7 14.0 L 61.1 21.5 Q 65.9 28.2 73.7 30.6 L 82.5 33.4 Q 91.8 36.4 86.0 44.3 L 80.5 51.8 Q 75.7 58.3 75.7 66.5 L 75.8 75.8 Q 75.9 85.6 66.6 82.5 L 57.8 79.6 Q 50.0 77.0 42.2 79.6 L 33.4 82.5 Q 24.1 85.6 24.2 75.8 L 24.3 66.5 Q 24.3 58.3 19.5 51.8 L 14.0 44.3 Q 8.2 36.4 17.5 33.4 L 26.3 30.6 Q 34.1 28.2 38.9 21.5 Z"/></svg></span><div>
 <h2>留言</h2><p>留言直接显示在这里，写在页面上、用 GitHub 账号确认发布；👍 点赞、在 Issue 下回复，留言会长期存档到本站仓库；无广告、无追踪。</p></div></div>
