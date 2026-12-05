@@ -20,6 +20,7 @@ window.STUDIO_DATA = {
     "VibeCoding",
     "AI拟人",
     "长期记忆",
+    "Pytorch",
     "A",
     "B"
   ],
