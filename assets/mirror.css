@@ -232,10 +232,14 @@ th .zb-math, td .zb-math, .zb-mcell .zb-math {
 .zb-radical { font-size: 1.25em; line-height: 1; }
 .zb-radicand { border-top: 1px solid currentColor; padding: .06em .18em 0 .06em; }
 .zb-root-deg { font-size: .62em; align-self: flex-start; margin-right: -.25em; }
-.zb-script { display: inline-flex; align-items: stretch; vertical-align: middle; }
-.zb-base { display: inline-flex; align-items: center; }
+/* 上下标：基座必须坐在正文基线上。旧写法 vertical-align:middle 会把基座整体抬高半个行盒，
+   于是同一行里 32_{H} × 32_{W} 的 × 看着比 32 低一截（上下标越靠前越明显）。
+   现在基座走 baseline，脚本列只用相对位移抬降，既不牵动基座基线、也不额外撑高行盒。 */
+.zb-script { display: inline-block; vertical-align: baseline; }
+.zb-base { display: inline-block; vertical-align: baseline; }
 .zb-scripts { display: inline-flex; flex-direction: column; justify-content: center;
-  font-size: .68em; line-height: 1.05; margin-left: .05em; }
+  font-size: .68em; line-height: 1.05; margin-left: .05em;
+  vertical-align: baseline; position: relative; top: -.44em; }
 .zb-sup, .zb-sub { display: block; min-height: .7em; }
 .zb-bigop { display: inline-flex; flex-direction: column; align-items: center;
   vertical-align: middle; margin: 0 .16em; line-height: 1.05; }

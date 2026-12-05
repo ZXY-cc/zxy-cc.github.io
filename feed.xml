@@ -5,8 +5,16 @@
   <id>https://zxy-blog.top/</id>
   <link rel="self" href="https://zxy-blog.top/feed.xml"/>
   <link href="https://zxy-blog.top/"/>
-  <updated>2026-11-29T00:00:00Z</updated>
+  <updated>2026-12-05T00:00:00Z</updated>
   <author><name>星梦Staream</name></author>
+  <entry>
+    <title>博客版本日志</title>
+    <id>https://zxy-blog.top/posts/blog-changelog.html</id>
+    <link rel="alternate" href="https://zxy-blog.top/posts/blog-changelog.html"/>
+    <link rel="alternate" type="text/html" href="https://zxy-blog.top/#/post/blog-changelog"/>
+    <updated>2026-12-05T00:00:00Z</updated>
+    <summary>每次更新都记在这里：改了什么、什么时候改的。</summary>
+  </entry>
   <entry>
     <title>Pt1.深度学习概念与知识框架</title>
     <id>https://zxy-blog.top/posts/p-mxadelowqiqi.html</id>
@@ -22,14 +30,6 @@
     <link rel="alternate" type="text/html" href="https://zxy-blog.top/#/post/p-mxadj0elhx71"/>
     <updated>2026-12-05T00:00:00Z</updated>
     <summary>:::cont 2 ::: 0. 导读：本节的知识位置 上一节建立了概念地图，这一节开始落地。所有网络——无论 ANN、CNN 还是 RNN——底层处理的都是 张量 ，所以张量是整门课的&quot;第一块砖&quot;。 :::succ 本节学习目标（PPT 原文） {open} 1. 掌握张量创建方法 2. 知道线性和随机张量的创建方法 3. 知道 0 和 1 张量的创建方法 4. 知道张量元素类型的转换方法……</summary>
-  </entry>
-  <entry>
-    <title>博客版本日志</title>
-    <id>https://zxy-blog.top/posts/blog-changelog.html</id>
-    <link rel="alternate" href="https://zxy-blog.top/posts/blog-changelog.html"/>
-    <link rel="alternate" type="text/html" href="https://zxy-blog.top/#/post/blog-changelog"/>
-    <updated>2026-11-29T00:00:00Z</updated>
-    <summary>每次更新都记在这里：改了什么、什么时候改的。</summary>
   </entry>
   <entry>
     <title>末期考核的题解与拓展思考</title>

@@ -661,26 +661,113 @@
               : '格式已整理：去掉 ' + (before.length - after.length) +
                 ' 个多余字符、去掉公式两侧空格并统一代码块缩进。');
   }
-  /* 工具栏：前面是 Markdown，后面是 LaTeX；点击往光标处插入对应源码 */
-  var MD_TOOLS = [
-    ['H1', '# ', '', '一级标题'], ['H2', '## ', '', '二级标题'], ['H3', '### ', '', '三级标题'],
-    ['▌', '##| ', '', '蓝粉渐变竖线标题（##| 标题）', true],
-    ['▌▌', '\n:::vl\n', '\n:::\n', '蓝粉渐变竖线区块（:::vl … :::）'],
-    ['B', '**', '**', '加粗'], ['I', '*', '*', '斜体'], ['S', '~~', '~~', '删除线'],
-    ['`', '`', '`', '行内代码'], ['{ }', '\n```c\n', '\n```\n', '代码块'],
-    ['❝', '> ', '', '引用'], ['•', '- ', '', '无序列表'], ['1.', '1. ', '', '有序列表'],
-    ['☑', '- [ ] ', '', '任务项'],
-    ['▦', '\n| 列一 | 列二 |\n| :---: | :---: |\n| 内容 | 内容 |\n', '', '表格'],
-    ['↗', '[', '](https://)', '链接'], ['▣', '![说明](', ')', '图片'],
-    ['—', '\n---\n', '', '分隔线'],
-    ['$', '$', '$', '行内公式'], ['$$', '\n$$\n', '\n$$\n', '块级公式'],
-    ['a/b', '\\frac{', '}{b}', '分式'], ['√', '\\sqrt{', '}', '根号'],
-    ['∑', '\\sum_{i=1}^{n} ', '', '求和'], ['α', '\\alpha ', '', '希腊字母']
+  /* ---------- 工具栏：Markdown + 本站拓展 + LaTeX ----------
+     两行：上行是 Markdown 与本站拓展（洛谷容器指令），下行是 LaTeX。
+     组与组之间用一条细线隔开，按钮上直接画它插进去的东西——分式是上下两层、
+     根号带根号线、上标是 x²、三线表是两道粗线——不写文字也一眼知道点了会得到什么。 */
+  function mdIco(d) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  }
+  var MD_ICON = {
+    vl: mdIco('<path d="M5.2 4.4v15.2"/><path d="M9.6 7.4h9.8M9.6 12h9.8M9.6 16.6h6.6"/>'),
+    table: mdIco('<rect x="3.6" y="5.2" width="16.8" height="13.6" rx="2.2"/>' +
+      '<path d="M3.6 9.8h16.8M3.6 14.4h16.8M9.2 5.2v13.6M14.8 5.2v13.6"/>'),
+    truck: mdIco('<path d="M3.8 6.5h16.4M3.8 9.7h16.4"/><path d="M3.8 14.9h16.4M3.8 18.2h16.4"/>'),
+    link: mdIco('<path d="M10.2 13.9a4.2 4.2 0 0 0 5.9 0l2.2-2.2a4.2 4.2 0 0 0-5.9-5.9l-1.4 1.3"/>' +
+      '<path d="M13.8 10.1a4.2 4.2 0 0 0-5.9 0l-2.2 2.2a4.2 4.2 0 0 0 5.9 5.9l1.3-1.3"/>'),
+    image: mdIco('<rect x="3.6" y="5.2" width="16.8" height="13.6" rx="2.4"/>' +
+      '<circle cx="8.7" cy="10.3" r="1.4"/><path d="M3.9 17.5l5-4.9 3.4 3.2 3-2.6 4.8 4.3"/>'),
+    toc: mdIco('<path d="M4.6 7.2h.02M9 7.2h10.4M4.6 12h.02M9 12h10.4M4.6 16.8h.02M9 16.8h10.4"/>'),
+    epig: mdIco('<path d="M9.8 7.6C7.6 8.1 6.2 9.7 6.2 12c0 1.5.9 2.4 2.1 2.4 1.1 0 1.9-.8 1.9-1.9s-.7-1.8-1.7-1.8"/>' +
+      '<path d="M17.9 7.6c-2.2.5-3.6 2.1-3.6 4.4 0 1.5.9 2.4 2.1 2.4 1.1 0 1.9-.8 1.9-1.9s-.7-1.8-1.7-1.8"/>'),
+    fold: mdIco('<rect x="3.6" y="5.6" width="16.8" height="12.8" rx="2.4"/>' +
+      '<path d="M10.3 9.6l3 2.4-3 2.4"/><path d="M7 12h.02"/>'),
+    align: mdIco('<path d="M4.4 6.8h15.2M7.4 12h9.2M5.6 17.2h12.8"/>'),
+    matrix: mdIco('<path d="M8.2 5.6H5.4v12.8h2.8M15.8 5.6h2.8v12.8h-2.8"/>' +
+      '<circle cx="10.4" cy="9.4" r="1" fill="currentColor" stroke="none"/>' +
+      '<circle cx="13.6" cy="9.4" r="1" fill="currentColor" stroke="none"/>' +
+      '<circle cx="10.4" cy="14.6" r="1" fill="currentColor" stroke="none"/>' +
+      '<circle cx="13.6" cy="14.6" r="1" fill="currentColor" stroke="none"/>'),
+    cases: mdIco('<path d="M8.6 4.6c-2.2 0-3.4 1.2-3.4 3.4v8c0 2.2 1.2 3.4 3.4 3.4"/>' +
+      '<path d="M10.6 8.6h7.6M10.6 12h5.4M10.6 15.4h7.6"/>'),
+    codeblock: mdIco('<rect x="3.8" y="5.4" width="16.4" height="13.2" rx="2.2"/>' +
+      '<path d="M9.8 10.2l-1.5 1.8 1.5 1.8M14.2 10.2l1.5 1.8-1.5 1.8"/>')
+  };
+  /* 公式图标用站点自带数学字体，跟正文公式同一副面孔 */
+  function m(s) { return '<span class="md-m">' + s + '</span>'; }
+  var MD_FRAC_ICO = '<span class="md-frac"><i>a</i><i class="md-frac-bar"></i><i>b</i></span>';
+  /* 尖顶标注（向量 / 帽子）：上一行是箭头或帽子，下一行是字母 */
+  function mdAcc(top, base) {
+    return '<span class="md-acc"><i>' + top + '</i><i>' + base + '</i></span>';
+  }
+  /* 组：同一组的按钮紧挨，组间一条细线。结构 = [图标, 插入前, 插入后, 说明, 行首] */
+  var TOOL_ROWS = [
+    { cap: 'Markdown', groups: [
+      [['H1', '# ', '', '一级标题', 1], ['H2', '## ', '', '二级标题', 1], ['H3', '### ', '', '三级标题', 1],
+        ['<span class="md-vlbar" aria-hidden="true"></span><b class="md-lv">H</b>', '##| ', '', '渐变竖线标题（##| 标题）', 1]],
+      [['<b>B</b>', '**', '**', '加粗'], ['<i>I</i>', '*', '*', '斜体'], ['<s>S</s>', '~~', '~~', '删除线'],
+        ['<span class="md-code">&lt;/&gt;</span>', '`', '`', '行内代码'],
+        [MD_ICON.codeblock, '\n```c\n', '\n```\n', '代码块（可写语言与 lnum / l=…）']],
+      [['<span class="md-quote">❝</span>', '> ', '', '引用'], ['•', '- ', '', '无序列表'],
+        ['1.', '1. ', '', '有序列表'], ['☑', '- [ ] ', '', '任务项']],
+      [[MD_ICON.table, '\n| 列一 | 列二 |\n| :---: | :---: |\n| 内容 | 内容 |\n', '', '表格（^ 上并、< 左并）'],
+        [MD_ICON.link, '[', '](https://)', '链接'], [MD_ICON.image, '![说明](/assets/photos/', ' =640x)', '图片（可写 =宽x高）'],
+        ['<span class="md-rule"></span>', '\n---\n', '', '分隔线']]
+    ] },
+    { cap: '拓展', groups: [
+      [[MD_ICON.toc, '\n:::cont:::\n', '', '目录卡片（:::cont::: / :::cont[2,3]{1}:::）'],
+        [MD_ICON.vl, '\n:::|\n', '\n:::\n', '渐变竖线区块（:::| … :::，{1} 带底色）'],
+        [MD_ICON.epig, '\n:::epig[——星梦Staream]\n', '\n:::\n', '引言与署名（:::epig[署名] … :::）'],
+        [MD_ICON.fold, '\n:::succ[提示标题]{open}\n', '\n:::\n', '四色折叠框（info / succ / warn / err）'],
+        [MD_ICON.align, '\n:::align{c}\n', '\n:::\n', '对齐容器（:::align{c} 居中 / {r} 靠右）'],
+        [MD_ICON.truck, '\n:::truck\n| 测试点 | 说明 |\n| :-: | :-: |\n| 1 | 样例 |\n:::\n', '', '三线表（:::truck … :::）']]
+    ] },
+    { cap: '公式', groups: [
+      [['<span class="md-m-s">$</span>', '$', '$', '行内公式 $…$'],
+        ['<span class="md-m-s">$$</span>', '\n$$\n', '\n$$\n', '块级公式 $$…$$'],
+        [MD_FRAC_ICO, '\\frac{', '}{b}', '分式'],
+        [m('√') + '<i class="md-deg">n</i>', '\\sqrt[n]{', '}', 'n 次根'], [m('√'), '\\sqrt{', '}', '根号'],
+        [m('x<sup>2</sup>'), '^{', '}', '上标'], [m('x<sub>i</sub>'), '_{', '}', '下标']],
+      [[m('∑'), '\\sum_{i=1}^{n} ', '', '求和（带上下限）'], [m('∏'), '\\prod_{i=1}^{n} ', '', '连乘'],
+        [m('∫'), '\\int_{a}^{b} ', '', '定积分'], [m('lim'), '\\lim_{x \\to 0} ', '', '极限'],
+        [m('∞'), '\\infty ', '', '无穷']],
+      [[MD_ICON.matrix, '\n$$\n\\begin{pmatrix}\n a & b \\\\\n c & d\n\\end{pmatrix}\n$$\n', '', '矩阵'],
+        [MD_ICON.cases, '\n$$\n\\begin{cases}\n x, & x > 0 \\\\\n 0, & x \\le 0\n\\end{cases}\n$$\n', '', '分段函数'],
+        ['<span class="md-bin"><b>(</b><span class="md-bin-in"><i>n</i><i>k</i></span><b>)</b></span>', '\\binom{n}{k}', '', '组合数'],
+        [mdAcc('→', 'x'), '\\vec{', '}', '向量'], [mdAcc('^', 'x'), '\\hat{', '}', '估计量 / 帽子']]
+    ] },
+    { cap: '符号', groups: [
+      [[m('α'), '\\alpha ', '', '希腊字母 α'], [m('β'), '\\beta ', '', '希腊字母 β'],
+        [m('θ'), '\\theta ', '', '希腊字母 θ'], [m('λ'), '\\lambda ', '', '希腊字母 λ'],
+        [m('π'), '\\pi ', '', '希腊字母 π'], [m('Δ'), '\\Delta ', '', '希腊字母 Δ']],
+      [[m('≤'), '\\le ', '', '小于等于'], [m('≥'), '\\ge ', '', '大于等于'],
+        [m('≠'), '\\ne ', '', '不等于'], [m('≈'), '\\approx ', '', '约等于'],
+        [m('→'), '\\to ', '', '箭头 →'], [m('∈'), '\\in ', '', '属于']]
+    ] }
   ];
+  /* 点一下就知道插哪一段：把组里的结构摊平成一张表，按钮只记下标 */
+  var MD_TOOLS = [];
+  TOOL_ROWS.forEach(function (row) {
+    row.groups.forEach(function (g) {
+      g.forEach(function (t) {
+        MD_TOOLS.push({ i: t[0], b: t[1], a: t[2], t: t[3], s: !!t[4] });
+      });
+    });
+  });
+  var mdToolN = 0;
   function toolHtml() {
-    return MD_TOOLS.map(function (t, i) {
-      return '<button class="md-tool" type="button" data-md="' + i + '" title="' + esc(t[3]) +
-        '" aria-label="' + esc(t[3]) + '">' + esc(t[0]) + '</button>';
+    mdToolN = 0;
+    return TOOL_ROWS.map(function (row) {
+      return '<div class="md-row"><span class="md-cap">' + row.cap + '</span>' +
+        row.groups.map(function (g, gi) {
+          var set = '<span class="md-set">' + g.map(function (t) {
+            var n = mdToolN++;
+            return '<button class="md-tool" type="button" data-md="' + n + '" title="' + esc(t[3]) +
+              '" aria-label="' + esc(t[3]) + '">' + t[0] + '</button>';
+          }).join('') + '</span>';
+          return gi ? '<span class="md-sep" aria-hidden="true"></span>' + set : set;
+        }).join('') + '</div>';
     }).join('');
   }
   function download(name, text) {
@@ -2076,7 +2163,7 @@
     var mdBtn = t.closest('[data-md]');
     if (mdBtn) {
       var tool = MD_TOOLS[Number(mdBtn.getAttribute('data-md'))];
-      if (tool) insertMd(tool[1], tool[2], '', tool[4]);
+      if (tool) insertMd(tool.b, tool.a, '', tool.s);
       return;
     }
     var modeBtn = t.closest('[data-mode-btn]');

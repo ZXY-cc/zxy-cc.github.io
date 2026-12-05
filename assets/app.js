@@ -3423,6 +3423,79 @@
       });
     }).join('');
   }
+  /* 链接按钮内嵌进正文：模型爱把《标题》写在句子中间、把真正的链接挂到末尾，
+     同一篇文章于是被说两遍，按钮还只能在最后。这里把按钮挪到第一次提到标题的位置
+     （顺手吃掉包住标题的《》），句子里只写了《标题》没给链接的也补一个能点的按钮。 */
+  function nekoChipSwap(tn, at, len, node) {
+    var txt = tn.nodeValue, before = txt.slice(0, at), after = txt.slice(at + len);
+    /* 《》「」是中文行文里给标题加的框，按钮本身就是标题，不用再套一层 */
+    before = before.replace(/[《「]$/, '');
+    after = after.replace(/^[》」]/, '');
+    var frag = document.createDocumentFragment();
+    if (before) frag.appendChild(document.createTextNode(before));
+    frag.appendChild(node);
+    if (after) frag.appendChild(document.createTextNode(after));
+    tn.parentNode.insertBefore(frag, tn);
+    tn.parentNode.removeChild(tn);
+  }
+  /* 正文里的纯文字节点：链接、代码、行内代码里的字不动，免得把示例拆坏 */
+  function nekoTextNodes(host) {
+    var out = [], n, tw = document.createTreeWalker(host, NodeFilter.SHOW_TEXT, null);
+    while ((n = tw.nextNode())) {
+      if (!n.nodeValue || !n.nodeValue.trim()) continue;
+      var p = n.parentNode, skip = false;
+      while (p && p !== host) {
+        var tg = p.tagName;
+        if (tg === 'A' || tg === 'CODE' || tg === 'PRE' || tg === 'KBD') { skip = true; break; }
+        p = p.parentNode;
+      }
+      if (!skip) out.push(n);
+    }
+    return out;
+  }
+  function nekoInlineChips(host, max) {
+    if (!host || !host.querySelectorAll) return { moved: 0, filled: 0 };
+    var chips = Array.prototype.slice.call(host.querySelectorAll('a.neko-chip'));
+    var moved = 0, filled = 0, i, k, tn, nodes;
+    function place(chip, name) {
+      nodes = nekoTextNodes(host);
+      for (k = 0; k < nodes.length; k++) {
+        tn = nodes[k];
+        var at = tn.nodeValue.indexOf(name);
+        if (at < 0) continue;
+        nekoChipSwap(tn, at, name.length, chip);
+        return true;
+      }
+      return false;
+    }
+    for (i = 0; i < chips.length; i++) {
+      var name = String(chips[i].textContent || '').replace(/^\s+|\s+$/g, '');
+      if (name.length < 2) continue;
+      if (place(chips[i], name)) moved++;
+    }
+    /* 补：句子里只写了《标题》、模型没给链接的，按知识库把标题直接变成按钮 */
+    var cap = typeof max === 'number' ? max : 3;
+    for (var round = 0; round < cap; round++) {
+      nodes = nekoTextNodes(host);
+      var hit = false;
+      for (k = 0; k < nodes.length && !hit; k++) {
+        tn = nodes[k];
+        var m = /《([^》\n]{2,60})》/.exec(tn.nodeValue);
+        if (!m) continue;
+        var post = nekoFindPost(m[1]);
+        if (!post) continue;
+        var a = document.createElement('a');
+        a.className = 'neko-chip neko-chip-inline';
+        a.textContent = post.title;
+        a.setAttribute('href', '#/post/' + encodeURIComponent(post.slug));
+        a.setAttribute('data-neko-go', '#/post/' + encodeURIComponent(post.slug));
+        nekoChipSwap(tn, m.index, m[0].length, a);
+        filled++; hit = true;
+      }
+      if (!hit) break;
+    }
+    return { moved: moved, filled: filled };
+  }
   function nekoMarkdown(t) {
     var q = nekoBubbleParts();
     if (!q) return;
@@ -3447,6 +3520,7 @@
         a.setAttribute('rel', 'noopener noreferrer');
       }
     });
+    nekoInlineChips(q.text);
   }
   function nekoBubbleText(v, md) {
     var q = nekoBubbleParts();
@@ -4462,6 +4536,7 @@
   try {
     window.ZB_NEKO = { kb: nekoKb, search: nekoSearch, acts: nekoActs, digest: nekoSiteDigest,
       prompt: nekoSystemPrompt, ask: nekoAsk, tidy: nekoTidyReply, rich: nekoRich,
+      chips: nekoInlineChips,
       fit: nekoBubbleFit, live: nekoBubbleLive, dismiss: nekoBubbleDismiss,
       link: nekoLinkResolve, guideAsk: nekoGuideAsk, pageItems: nekoPageItems, kind: nekoPageKind,
       push: nekoBubblePush, finish: nekoBubbleFinish,

@@ -2278,17 +2278,57 @@ pre:hover .copy-btn, .copy-btn:focus-visible { opacity: 1; }
    与其它分页同一套「玻璃卡片」美术框架与 1080px 定宽比例：
    标题、工具栏、正文编辑区与属性字段都在 .studio-form 卡片里纵向排布。 */
 .post-title { font-size: 17px; font-weight: 650; color: var(--ink-strong); }
-.post-form .desk-toolbar { margin: 4px 0 12px; padding: 8px 12px;
+.post-form .desk-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin: 4px 0 12px; padding: 8px 12px;
   border: 1px solid var(--glass-line); border-radius: 13px; background: var(--glass-strong); }
-.md-tools { display: flex; flex-wrap: wrap; gap: 3px; flex: 1 1 auto; min-width: 0; }
-.md-tool { font: inherit; font-size: 12.5px; line-height: 1; min-width: 30px; height: 29px;
-  padding: 0 7px; cursor: pointer; border-radius: 9px; color: var(--muted);
-  background: transparent; border: 1px solid transparent; transition: color .2s ease, background .2s ease; }
+/* 两行工具：上行 Markdown 与本站拓展、下行 LaTeX；组间一条细线，组内按钮紧挨 */
+.md-tools { display: flex; flex-direction: column; gap: 3px; flex: 1 1 100%; min-width: 0; }
+.md-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; min-width: 0; }
+.md-cap { flex: 0 0 auto; min-width: 58px; font-size: 10.5px; letter-spacing: .04em;
+  color: var(--faint); user-select: none; }
+.md-set { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.md-sep { flex: 0 0 auto; width: 1px; height: 15px; margin: 0 4px;
+  background: var(--glass-line); }
+.md-tool { font: inherit; font-size: 12.5px; line-height: 1; min-width: 29px; height: 28px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 1px;
+  padding: 0 6px; cursor: pointer; border-radius: 8px; color: var(--muted);
+  background: transparent; border: 1px solid transparent;
+  transition: color .2s ease, background .2s ease, border-color .2s ease, transform .16s ease; }
+.md-tool svg { width: 16px; height: 16px; display: block; }
 .md-tool:hover { color: var(--ink-strong); background: var(--glass-sheen), var(--glass-strong);
   border-color: var(--glass-line); }
 .md-tool:active { transform: translateY(1px); }
+.md-lv { font-weight: 700; font-size: 13.5px; letter-spacing: 0; color: var(--ink-strong); }
+/* 渐变竖线标题的小图标：就是它的蓝→粉竖线 */
+.md-vlbar { display: inline-block; width: 3px; height: 14px; border-radius: 2px;
+  background: linear-gradient(180deg, #7897dc, #ab8bd4, #e096bd); }
+.md-code { font-family: var(--font-code, ui-monospace, monospace); font-size: 11px; letter-spacing: -.03em; }
+.md-quote { font-size: 15px; line-height: 1; }
+.md-rule { display: inline-block; width: 14px; height: 1px; background: currentColor; }
+/* 公式图标：与正文公式同一套数学字体，分式就画成真的上下两层 */
+.md-m { font-family: "ZB Computer Modern", "Cambria Math", "Times New Roman", Georgia, serif;
+  font-size: 14.5px; line-height: 1; font-style: normal; }
+.md-m sub, .md-m sup { font-size: .62em; line-height: 0; }
+.md-m-s { font-family: "ZB Computer Modern", "Cambria Math", "Times New Roman", Georgia, serif;
+  font-size: 14px; letter-spacing: -.02em; }
+.md-frac { display: inline-flex; flex-direction: column; align-items: center;
+  font-family: "ZB Computer Modern", "Cambria Math", "Times New Roman", Georgia, serif;
+  font-size: 10.5px; line-height: 1; }
+.md-frac i { font-style: italic; }
+.md-frac-bar { display: block; width: 13px; height: 1px; margin: 1.5px 0; background: currentColor; }
+.md-deg { position: relative; top: -.55em; left: -.12em; font-size: .62em; font-style: normal; }
+.md-acc { display: inline-flex; flex-direction: column; align-items: center;
+  font-family: "ZB Computer Modern", "Cambria Math", "Times New Roman", Georgia, serif;
+  font-size: 11px; line-height: .92; font-style: italic; }
+.md-acc i { font-style: normal; font-size: .8em; line-height: 1; }
+.md-acc i + i { font-style: italic; }
+.md-bin { display: inline-flex; align-items: center; font-style: normal;
+  font-family: "ZB Computer Modern", "Cambria Math", "Times New Roman", Georgia, serif; }
+.md-bin b { font-weight: 400; font-size: 15px; line-height: .9; }
+.md-bin-in { display: inline-flex; flex-direction: column; align-items: center; margin: 0 1px;
+  font-size: 9px; line-height: 1.1; font-style: italic; }
 .tidy-btn { flex: 0 0 auto; border-color: var(--glass-line); color: var(--accent-text); white-space: nowrap; }
-.mode-switch { display: flex; gap: 2px; flex: 0 0 auto; padding: 3px; border-radius: 999px;
+.mode-switch { display: flex; gap: 2px; flex: 0 0 auto; margin-left: auto; padding: 3px; border-radius: 999px;
   background: var(--code-bg); border: 1px solid var(--glass-line); }
 .mode-switch button { font: inherit; font-size: 11.5px; cursor: pointer; padding: 4px 11px;
   border-radius: 999px; border: none; background: transparent; color: var(--muted); }
@@ -2471,10 +2511,14 @@ th .zb-math, td .zb-math, .zb-mcell .zb-math {
 .zb-radical { font-size: 1.25em; line-height: 1; }
 .zb-radicand { border-top: 1px solid currentColor; padding: .06em .18em 0 .06em; }
 .zb-root-deg { font-size: .62em; align-self: flex-start; margin-right: -.25em; }
-.zb-script { display: inline-flex; align-items: stretch; vertical-align: middle; }
-.zb-base { display: inline-flex; align-items: center; }
+/* 上下标：基座必须坐在正文基线上。旧写法 vertical-align:middle 会把基座整体抬高半个行盒，
+   于是同一行里 32_{H} × 32_{W} 的 × 看着比 32 低一截（上下标越靠前越明显）。
+   现在基座走 baseline，脚本列只用相对位移抬降，既不牵动基座基线、也不额外撑高行盒。 */
+.zb-script { display: inline-block; vertical-align: baseline; }
+.zb-base { display: inline-block; vertical-align: baseline; }
 .zb-scripts { display: inline-flex; flex-direction: column; justify-content: center;
-  font-size: .68em; line-height: 1.05; margin-left: .05em; }
+  font-size: .68em; line-height: 1.05; margin-left: .05em;
+  vertical-align: baseline; position: relative; top: -.44em; }
 .zb-sup, .zb-sub { display: block; min-height: .7em; }
 .zb-bigop { display: inline-flex; flex-direction: column; align-items: center;
   vertical-align: middle; margin: 0 .16em; line-height: 1.05; }
@@ -2752,7 +2796,7 @@ pre, pre > code, .article :not(pre) > code, .desk-preview :not(pre) > code {
 .neko-chip:active { transform: scale(.96); }
 /* 正文里长出来的链接按钮（模型列相册时常自己拼链接）：跟卡片同款，收小一号贴着字排 */
 .neko-bubble-text .neko-chip-inline {
-  display: inline-block; margin: 2px 3px 0 0; padding: 3px 8px;
+  display: inline-block; margin: 1px 3px 1px 0; padding: 3px 8px;
   font-size: 11.5px; border-radius: 9px; vertical-align: baseline;
   text-decoration: none; color: var(--accent-text);
   /* 气泡整体 pointer-events:none，这里不单独放开的话按钮看得见点不动 */
