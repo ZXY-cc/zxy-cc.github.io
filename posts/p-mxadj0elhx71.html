@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pt2.PyTorch张量基础：创建、类型与常用API · 星梦Staream</title>
+<title>Pt2.张量基础：创建、类型与常用API · 星梦Staream</title>
 <meta name="description" content=":::cont 2 ::: 0. 导读：本节的知识位置 上一节建立了概念地图，这一节开始落地。所有网络——无论 ANN、CNN 还是 RNN——底层处理的都是 张量 ，所以张量是整门课的&quot;第一块砖&quot;。 :::succ 本节学习目标（PPT 原文） {open} 1. 掌握张量创建方法 2. 知道线性和随机张量的创建方法 3. 知道 0 和 1 张量的创建方法 4. 知道张量元素类型的转换方法……">
 <link rel="canonical" href="https://zxy-blog.top/posts/p-mxadj0elhx71.html">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Pt2.PyTorch张量基础：创建、类型与常用API · 星梦Staream">
+<meta property="og:title" content="Pt2.张量基础：创建、类型与常用API · 星梦Staream">
 <meta property="og:description" content=":::cont 2 ::: 0. 导读：本节的知识位置 上一节建立了概念地图，这一节开始落地。所有网络——无论 ANN、CNN 还是 RNN——底层处理的都是 张量 ，所以张量是整门课的&quot;第一块砖&quot;。 :::succ 本节学习目标（PPT 原文） {open} 1. 掌握张量创建方法 2. 知道线性和随机张量的创建方法 3. 知道 0 和 1 张量的创建方法 4. 知道张量元素类型的转换方法……">
 <meta property="og:url" content="https://zxy-blog.top/posts/p-mxadj0elhx71.html">
 <meta property="og:image" content="https://zxy-blog.top/assets/og-card.jpg">
@@ -338,7 +338,7 @@ pre, pre > code, .article :not(pre) > code, .desk-preview :not(pre) > code {
 <div class="wrap">
 <p class="crumb"><a href="/">星梦Staream</a> / 静态阅读版</p>
 <article>
-<h1>Pt2.PyTorch张量基础：创建、类型与常用API</h1>
+<h1>Pt2.张量基础：创建、类型与常用API</h1>
 <p class="meta" data-view-post="p-mxadj0elhx71">2026-12-05 · A / 笔记 / Pytorch · <span class="mirror-likes"><span data-like-stat="post:p-mxadj0elhx71">0</span> 次点赞</span> · <span class="mirror-views"><span data-view="p-mxadj0elhx71">0</span> 次浏览（不含站长）</span></p>
 <div class="body"><nav class="toc" data-toc-levels="2" aria-label="本页目录"><div class="toc-title">本 页 目 录</div><div class="toc-list"><a class="toc-item" href="#h-0-导读-本节的知识位置">0. 导读：本节的知识位置</a><a class="toc-item" href="#h-1-pytorch-框架">1. PyTorch 框架</a><a class="toc-item" href="#h-2-张量的基本概念">2. 张量的基本概念</a><a class="toc-item" href="#h-3-创建方式一-从数据创建">3. 创建方式一：从数据创建</a><a class="toc-item" href="#h-4-创建方式二-从形状创建">4. 创建方式二：从形状创建</a><a class="toc-item" href="#h-5-创建方式三-指定具体类型">5. 创建方式三：指定具体类型</a><a class="toc-item" href="#h-6-全-0-全-1-与指定值张量">6. 全 0、全 1 与指定值张量</a><a class="toc-item" href="#h-7-线性张量与随机张量">7. 线性张量与随机张量</a><a class="toc-item" href="#h-8-张量元素类型转换">8. 张量元素类型转换</a><a class="toc-item" href="#h-9-api-总表与掌握优先级">9. API 总表与掌握优先级</a><a class="toc-item" href="#h-10-易错点汇总">10. 易错点汇总</a><a class="toc-item" href="#h-11-自测">11. 自测</a><a class="toc-item" href="#h-附录-完整示例代码">附录：完整示例代码</a></div></nav>
 <h2 id="h-0-导读-本节的知识位置">0. 导读：本节的知识位置</h2>
