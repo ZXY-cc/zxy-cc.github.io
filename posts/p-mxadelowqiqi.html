@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pt1.深度学习概念与知识框架 · 星梦Staream</title>
+<meta name="description" content=":::cont 2 ::: 0. 导读：这一节在整门课中的位置 :::succ 一句话概括 {open} 机器学习在 图像 和 文本 两类数据上能力较弱，于是分别发展出 CNN 与 RNN ；两者共同的底层是 ANN ，共同的数学载体是 张量 ，共同的实现工具是 PyTorch 。 课程给出的学习路径是一条单向的依赖链： :::info 为什么要先学 ANN CNN 与 RNN 的结构不同，但……">
+<link rel="canonical" href="https://zxy-blog.top/posts/p-mxadelowqiqi.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Pt1.深度学习概念与知识框架 · 星梦Staream">
+<meta property="og:description" content=":::cont 2 ::: 0. 导读：这一节在整门课中的位置 :::succ 一句话概括 {open} 机器学习在 图像 和 文本 两类数据上能力较弱，于是分别发展出 CNN 与 RNN ；两者共同的底层是 ANN ，共同的数学载体是 张量 ，共同的实现工具是 PyTorch 。 课程给出的学习路径是一条单向的依赖链： :::info 为什么要先学 ANN CNN 与 RNN 的结构不同，但……">
+<meta property="og:url" content="https://zxy-blog.top/posts/p-mxadelowqiqi.html">
+<meta property="og:image" content="https://zxy-blog.top/assets/og-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://zxy-blog.top/assets/og-card.jpg">
+<meta property="article:published_time" content="2026-12-05">
+<link rel="stylesheet" href="../assets/interactions.css?v=v11.8.5-92db838fc8e0d9d0">
+<style>
+@font-face{font-family:"ZB PingFang";src:local("PingFang SC"),local("PingFangSC-Regular"),url("/assets/fonts/pingfang-sc-400.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"ZB PingFang";src:local("PingFang SC Semibold"),local("PingFangSC-Semibold"),url("/assets/fonts/pingfang-sc-600.woff2") format("woff2");font-style:normal;font-weight:600 700;font-display:swap}
+:root{--ink:#39436a;--muted:#525d84;--line:#e5eaf7;--brand:#3f5c9c}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#dceafb,#eae6fb 46%,#fdeef5);color:var(--ink);font:15.5px/1.9 "ZB PingFang","PingFang SC",-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;min-height:100vh}
+.wrap{max-width:860px;margin:0 auto;padding:36px 22px 70px}
+.crumb{font-size:13px;color:var(--muted);margin:0 0 18px}
+.crumb a{color:var(--brand);text-decoration:none}
+article{background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:16px;padding:32px 36px;box-shadow:0 10px 30px rgba(112,138,190,.10)}
+h1{font-size:27px;margin:0 0 8px;letter-spacing:.5px}
+.meta{color:var(--muted);font-size:13px;margin:0 0 26px}
+h2{font-size:22px;margin:34px 0 14px}
+.zb-vl{border-left:3px solid transparent;border-image:linear-gradient(180deg,#7897dc,#ab8bd4,#e096bd) 1;padding-left:13px}
+.zb-vl>:first-child{margin-top:0}.zb-vl>:last-child{margin-bottom:0}
+h3{font-size:17px;margin:24px 0 10px}
+p{margin:0 0 18px}
+strong{color:var(--ink)}
+code{background:#eef3ff;border-radius:5px;padding:1px 6px;font-size:13px;font-family:ui-monospace,Consolas,"ZB PingFang","PingFang SC",sans-serif}
+pre{background:#eef3ff;border-radius:10px;padding:16px;overflow:auto;font-size:13px;line-height:1.7;font-family:ui-monospace,Consolas,"ZB PingFang","PingFang SC",sans-serif}
+blockquote{margin:20px 0;padding:12px 18px;border-left:3px solid var(--brand);background:#eef3ff;border-radius:0 10px 10px 0}
+table{width:100%;border-collapse:collapse;margin:22px 0;font-size:14px;background:rgba(255,255,255,.5)}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:center}
+th{background:#eef3ff}
+ul,ol{padding-left:22px}
+a{color:var(--brand)}
+/* :::truck 三线表：底线画在表格级（rowspan 宿主格停在倒数第二行时右下角也有横线） */
+.zb-tuack{border:none;border-bottom:2px solid #2c3e5c;background:transparent;border-radius:0;overflow:visible}
+.zb-tuack th,.zb-tuack td{border:none;border-bottom:0;background:transparent}
+.zb-tuack thead th{border-top:2px solid #2c3e5c;border-bottom:1.5px solid #2c3e5c;background:transparent}
+/* 新拓展语法：多语言代码标签组、lnum 行号列、l=a-b 行高亮在静态阅读版同样完整；
+   pre.zb-code 改成 flex 后要显式写回 [hidden]，否则被隐藏的语言块仍会显示 */
+pre[hidden]{display:none}
+pre.zb-code{position:relative;display:flex;align-items:stretch;gap:0;padding:16px 0}
+/* 与 pre.zb-code 同处一屏，用更高特异性把被隐藏语言块压回 display:none */
+pre.zb-code[hidden]{display:none}
+pre.zb-code>code{flex:1 1 auto;padding:0 18px;background:none;border-radius:0;white-space:pre}
+.zb-code .zb-lang{position:absolute;right:12px;bottom:6px;font-size:10px;color:var(--muted);pointer-events:none}
+.line-numbers{flex:0 0 auto;padding:0 14px 0 18px;white-space:pre;text-align:right;color:var(--muted);border-right:1px solid var(--line);user-select:none}
+.zb-cline{display:block}
+.zb-cline-hl{background:#e5eeff;box-shadow:inset 2px 0 0 var(--brand)}
+pre code .zb-fmeta{color:var(--muted);opacity:.75}
+/* 折叠框（succ/warn/err）：竖线连通、内容与标题左缘对齐 */
+.zb-fold{margin:14px 0;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.5);overflow:hidden}
+.zb-fold summary.zb-fold-head{display:flex;align-items:center;gap:9px;cursor:pointer;padding:10px 18px;font-weight:650;color:var(--ink);border-left:3px solid var(--fold-color,var(--brand));list-style:none;user-select:none}
+.zb-fold-head::-webkit-details-marker{display:none}
+.zb-fold-head::before{content:'';width:10px;height:12px;flex:0 0 auto;background:var(--fold-color,var(--brand));-webkit-mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'><path d='M2.5 1.9 Q1.1 1.5 1.1 2.9 L1.1 9.1 Q1.1 10.5 2.5 10.1 L8.6 6.9 Q10 6 8.6 5.1 Z'/></svg>") center/contain no-repeat;mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'><path d='M2.5 1.9 Q1.1 1.5 1.1 2.9 L1.1 9.1 Q1.1 10.5 2.5 10.1 L8.6 6.9 Q10 6 8.6 5.1 Z'/></svg>") center/contain no-repeat;transition:transform .25s ease}
+.zb-fold[open]>.zb-fold-head::before{transform:rotate(90deg)}
+.zb-fold::details-content{interpolate-size:allow-keywords;height:0;overflow:hidden;opacity:0;transition:height .34s cubic-bezier(.22,.68,.28,1),opacity .3s ease,content-visibility .34s allow-discrete}
+.zb-fold[open]::details-content{height:auto;opacity:1}
+.zb-fold-body{padding:2px 18px 12px;border-left:3px solid var(--fold-color,var(--brand))}
+.zb-fold-body>:first-child{margin-top:6px}
+.zb-fold-body>:last-child{margin-bottom:0}
+.zb-fold-info{--fold-color:#4c7dd0}
+.zb-fold-success{--fold-color:#2f9e5f}
+.zb-fold-warning{--fold-color:#d08a1d}
+.zb-fold-error{--fold-color:#c94f4f}
+.zb-code-tabs{margin:14px 0}
+.zb-tab-bar{display:flex;flex-wrap:wrap;gap:2px;padding:0 10px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:rgba(255,255,255,.62)}
+.zb-tab{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:7px 14px 8px;color:var(--muted);background:none;border:0;border-bottom:2px solid transparent}
+.zb-tab.on{color:var(--brand);border-bottom-color:var(--brand)}
+.zb-code-tabs pre{margin-top:0;border-top-left-radius:0;border-top-right-radius:0}
+/* :::cont::: 目录：与前台自动「本页目录」同款玻璃卡片（静态阅读版无 style.css，这里自带一套） */
+.toc{margin:24px 0 32px;padding:17px 22px;border-radius:16px;background:rgba(255,255,255,.82);border:1px solid var(--line);box-shadow:0 10px 30px rgba(112,138,190,.10)}
+nav.toc[hidden]{display:none}
+.toc-title{font-size:12.5px;color:var(--muted);letter-spacing:1px;margin-bottom:8px}
+.toc-list{display:flex;flex-wrap:wrap;gap:6px 16px}
+.toc-empty{font-size:12.5px;color:var(--muted)}
+.toc-item{display:inline-block;border:0;background:none;padding:2px 0;cursor:pointer;color:var(--brand);font:inherit;font-size:13px;text-align:left;text-decoration:none}
+.toc-item::before{content:'★';display:inline-block;vertical-align:middle;width:10px;height:10px;margin-right:7px;font-size:9px;line-height:1;color:#e9b45c;opacity:.75}
+.toc-item:hover{text-decoration:underline}
+.back{margin:24px 0 0;font-size:14px}
+.mirror-badge{margin:26px 0 0;padding-top:12px;border-top:1px dashed var(--line);color:var(--muted);font-size:12.5px;letter-spacing:.4px;text-align:center}
+@media (max-width:640px){.wrap{padding:20px 12px 48px}article{padding:22px 18px}h1{font-size:23px}}
+/* 点赞蓄势膨胀 + 数字滚动容器（likes.js 同款） */
+.like{position:relative}
+@keyframes like-pop{0%{transform:scale(1)}26%{transform:scale(.72)}56%{transform:scale(1.55)}74%{transform:scale(.9)}100%{transform:scale(1)}}
+@keyframes like-ring{0%{transform:scale(.55);opacity:.75}100%{transform:scale(2.2);opacity:0}}
+.like.like-pop{animation:like-pop .6s cubic-bezier(.32,.72,.3,1);z-index:2}
+.like.like-pop::after{content:'';position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid #e891ad;animation:like-ring .55s ease-out .1s both;pointer-events:none}
+.zb-roll{display:inline-flex;overflow:hidden;height:1em;line-height:1;vertical-align:baseline}
+.zb-dig{display:block;flex:none}
+.zb-col{display:block;will-change:transform}
+.zb-col span{display:block;height:1em}
+
+/* 字体设置：设置页写入 data-font-en / data-font-cn / data-font-code / data-font-tex。
+   随站点自带 SIL OFL 的等宽字形（许可见 assets/fonts/JetBrainsMono-OFL.txt）：
+   手机、平板与没装本机字体的设备加载同一份 woff2，不再整页回落到默认字体；
+   拉丁字形由随站字体提供，中文回落到系统中文栈。 */
+@font-face {
+  font-family: "ZB Mono";
+  src: url("/assets/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+  font-style: normal; font-weight: 400; font-display: swap;
+}
+@font-face {
+  font-family: "ZB Mono";
+  src: url("/assets/fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2");
+  font-style: normal; font-weight: 700; font-display: swap;
+}
+/* 中文：苹方（PingFang SC）随站自带一份常用字子集。
+   先 local() 认本机已装的苹方（macOS 与装过字体的机器一个字节都不下载），
+   认不到才下载 assets/fonts 里的 woff2；子集只收 GB2312 与常用标点，
+   生僻字按字体栈逐字回落到系统中文，不会变成方块。 */
+@font-face {
+  font-family: "ZB PingFang";
+  src: local("PingFang SC"), local("PingFangSC-Regular"),
+    url("/assets/fonts/pingfang-sc-400.woff2") format("woff2");
+  font-style: normal; font-weight: 400; font-display: swap;
+}
+@font-face {
+  font-family: "ZB PingFang";
+  src: local("PingFang SC Semibold"), local("PingFangSC-Semibold"),
+    url("/assets/fonts/pingfang-sc-600.woff2") format("woff2");
+  font-style: normal; font-weight: 600 700; font-display: swap;
+}
+:root {
+  --font-cn: "ZB PingFang", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-code: "ZB Mono", "JetBrains Maple Mono", "Maple Mono NF CN", "Maple Mono SC CN", "Maple Mono SC", "JetBrains Mono", ui-monospace, Consolas, "Liberation Mono", var(--font-cn), monospace;
+}
+/* 代码字体的中文归属：栈里代码字体在前、var(--font-cn) 在最后。
+   代码字体自带上中文字形（Maple Mono NF CN / SC CN）时中文跟着代码字体走；
+   只有拉丁字形的（ZB Mono / JetBrains Mono / Consolas）中文自然回落到中文字体设置。 */
+/* 中文字体：默认苹方（本机有苹方就直接用，没有就用随站子集）；
+   选「默认」交还系统中文栈，不再优先匹苹方 */
+:root[data-font-cn="pingfang"] {
+  --font-cn: "ZB PingFang", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+:root[data-font-cn="default"] {
+  --font-cn: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+:root[data-font-code="default"] {
+  --font-code: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", var(--font-cn), monospace;
+}
+:root[data-font-code="consolas"] {
+  --font-code: "ZB Mono", ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", var(--font-cn), monospace;
+}
+:root[data-font-code="maple"] {
+  --font-code: "ZB Mono", "JetBrains Maple Mono", "Maple Mono NF CN", "Maple Mono SC CN", "Maple Mono SC", "JetBrains Mono", ui-monospace, Consolas, "Liberation Mono", var(--font-cn), monospace;
+}
+/* 英文字体：选了具体字体则放到栈最前（拉丁字形生效；自带中文的字体也会覆盖页面中文） */
+:root[data-font-en="consolas"] body {
+  font-family: "ZB Mono", Consolas, -apple-system, BlinkMacSystemFont, "Segoe UI", var(--font-cn);
+}
+:root[data-font-en="maple"] body {
+  font-family: "ZB Mono", "JetBrains Maple Mono", "Maple Mono NF CN", "Maple Mono SC CN", "Maple Mono SC", -apple-system, BlinkMacSystemFont, "Segoe UI", var(--font-cn);
+}
+/* JetBrains Mono 只有英文字形：拉丁字形生效，中文自然回落到 var(--font-cn) */
+:root[data-font-en="jbmono"] body {
+  font-family: "ZB Mono", "JetBrains Mono", -apple-system, BlinkMacSystemFont, "Segoe UI", var(--font-cn);
+}
+/* 静态阅读版没有主样式表，这里补一条通用代码字体，让镜像页取到同一套变量 */
+code, pre, pre code { font-family: var(--font-code, "ZB Mono", "JetBrains Maple Mono", "Maple Mono NF CN", "Maple Mono SC CN", ui-monospace, Consolas, var(--font-cn), monospace); }
+
+
+/* 公式排版：站点文章、工坊预览、无 JS 静态镜像共用这一段，
+   build.mjs 会原样抽进 posts/*.html 的内联样式。 */
+/* Computer Modern Unicode（SIL OFL 1.1，随站点自带，许可见 assets/fonts/OFL.txt）。
+   用根相对路径，主站样式表与 posts/ 下的静态页内联样式都能取到同一份字体。 */
+@font-face {
+  font-family: "ZB Computer Modern";
+  src: url("/assets/fonts/cmu-serif-500-roman.woff2") format("woff2");
+  font-style: normal; font-weight: 400; font-display: swap;
+}
+@font-face {
+  font-family: "ZB Computer Modern";
+  src: url("/assets/fonts/cmu-serif-500-italic.woff2") format("woff2");
+  font-style: italic; font-weight: 400; font-display: swap;
+}
+.zb-math { font-family: "ZB Computer Modern", "Computer Modern Serif", "CMU Serif",
+  "Latin Modern Roman", "Cambria Math", "Times New Roman", Georgia,
+  var(--font-cn, "PingFang SC", "Microsoft YaHei", sans-serif), serif;
+  line-height: 1.55; color: var(--ink-strong, #39436a); }
+/* 设置页选「默认」时回到系统数学字体；静态镜像无该属性，始终用 Computer Modern */
+:root[data-font-tex="default"] .zb-math { font-family: "Cambria Math", "Times New Roman",
+  Georgia, var(--font-cn, "PingFang SC", "Microsoft YaHei", sans-serif), serif; }
+/* 表格单元格里的公式（含 $$…$$ 写法）显式钉住同一套字体栈：
+   单元格有自己的小字号与通用排版，不能让公式回落到正文默认字体。 */
+th .zb-math, td .zb-math, .zb-mcell .zb-math {
+  font-family: "ZB Computer Modern", "Computer Modern Serif", "CMU Serif",
+  "Latin Modern Roman", "Cambria Math", "Times New Roman", Georgia,
+  var(--font-cn, "PingFang SC", "Microsoft YaHei", sans-serif), serif;
+  font-size: 1.08em;
+}
+:root[data-font-tex="default"] th .zb-math,
+:root[data-font-tex="default"] td .zb-math,
+:root[data-font-tex="default"] .zb-mcell .zb-math {
+  font-family: "Cambria Math", "Times New Roman", Georgia,
+  var(--font-cn, "PingFang SC", "Microsoft YaHei", sans-serif), serif;
+}
+.zb-math-inline { display: inline; }
+/* KaTeX 字体族（SIL OFL 1.1，随站点自带，来源与许可见 assets/fonts/KaTeX-FONTS-LICENSE.txt）：
+   设置页选「KaTeX（洛谷同款）」时公式用这一族渲染。 */
+@font-face { font-family: "KaTeX_AMS"; src: url("/assets/fonts/KaTeX_AMS-Regular.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_Caligraphic"; src: url("/assets/fonts/KaTeX_Caligraphic-Regular.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_Caligraphic"; src: url("/assets/fonts/KaTeX_Caligraphic-Bold.woff2") format("woff2"); font-style: normal; font-weight: 700; font-display: swap; }
+@font-face { font-family: "KaTeX_Fraktur"; src: url("/assets/fonts/KaTeX_Fraktur-Regular.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_Main"; src: url("/assets/fonts/KaTeX_Main-Regular.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_Main"; src: url("/assets/fonts/KaTeX_Main-Bold.woff2") format("woff2"); font-style: normal; font-weight: 700; font-display: swap; }
+@font-face { font-family: "KaTeX_Main"; src: url("/assets/fonts/KaTeX_Main-Italic.woff2") format("woff2"); font-style: italic; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_Main"; src: url("/assets/fonts/KaTeX_Main-BoldItalic.woff2") format("woff2"); font-style: italic; font-weight: 700; font-display: swap; }
+@font-face { font-family: "KaTeX_Math"; src: url("/assets/fonts/KaTeX_Math-Italic.woff2") format("woff2"); font-style: italic; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_Math"; src: url("/assets/fonts/KaTeX_Math-BoldItalic.woff2") format("woff2"); font-style: italic; font-weight: 700; font-display: swap; }
+@font-face { font-family: "KaTeX_SansSerif"; src: url("/assets/fonts/KaTeX_SansSerif-Regular.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_SansSerif"; src: url("/assets/fonts/KaTeX_SansSerif-Bold.woff2") format("woff2"); font-style: normal; font-weight: 700; font-display: swap; }
+@font-face { font-family: "KaTeX_SansSerif"; src: url("/assets/fonts/KaTeX_SansSerif-Italic.woff2") format("woff2"); font-style: italic; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_Script"; src: url("/assets/fonts/KaTeX_Script-Regular.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_Size1"; src: url("/assets/fonts/KaTeX_Size1-Regular.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_Size2"; src: url("/assets/fonts/KaTeX_Size2-Regular.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_Size3"; src: url("/assets/fonts/KaTeX_Size3-Regular.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_Size4"; src: url("/assets/fonts/KaTeX_Size4-Regular.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_Typewriter"; src: url("/assets/fonts/KaTeX_Typewriter-Regular.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+:root[data-font-tex="katex"] .zb-math { font-family: "KaTeX_Main", "KaTeX_Math", "Cambria Math", "Times New Roman", Georgia, serif; }
+:root[data-font-tex="katex"] .zb-math .zb-var { font-family: "KaTeX_Math", "KaTeX_Main"; }
+:root[data-font-tex="katex"] th .zb-math, :root[data-font-tex="katex"] td .zb-math,
+:root[data-font-tex="katex"] .zb-mcell .zb-math { font-family: "KaTeX_Main", "KaTeX_Math", "Cambria Math", "Times New Roman", Georgia, serif; }
+:root[data-font-tex="katex"] .zb-bb { font-family: "KaTeX_AMS", "KaTeX_Main"; font-weight: 400; }
+:root[data-font-tex="katex"] .zb-cal { font-family: "KaTeX_Caligraphic", "Segoe Script", cursive; }
+:root[data-font-tex="katex"] .zb-math .zb-bold { font-family: "KaTeX_Main"; font-weight: 700; }
+.zb-math-block { display: block; margin: 22px 0; padding: 15px 18px; overflow-x: auto;
+  text-align: center; font-size: 18px; border-radius: 14px;
+  border: 1px solid var(--glass-line, rgba(255, 255, 255, .72));
+  background: var(--code-bg, rgba(255, 255, 255, .30)); }
+.zb-var { font-style: italic; }
+.zb-digit, .zb-num, .zb-text, .zb-textchar, .zb-func, .zb-sym { font-style: normal; }
+.zb-op { margin: 0 .1em; }
+.zb-frac { display: inline-flex; flex-direction: column; align-items: center;
+  vertical-align: middle; margin: 0 .18em; font-size: .92em; line-height: 1.2; }
+.zb-frac > .zb-num { display: block; padding: 0 .3em .08em; border-bottom: 1px solid currentColor; }
+.zb-frac > .zb-den { display: block; padding: .08em .3em 0; }
+.zb-binom .zb-frac > .zb-num { border-bottom: none; }
+.zb-sqrt { display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 .1em; }
+.zb-radical { font-size: 1.25em; line-height: 1; }
+.zb-radicand { border-top: 1px solid currentColor; padding: .06em .18em 0 .06em; }
+.zb-root-deg { font-size: .62em; align-self: flex-start; margin-right: -.25em; }
+.zb-script { display: inline-flex; align-items: stretch; vertical-align: middle; }
+.zb-base { display: inline-flex; align-items: center; }
+.zb-scripts { display: inline-flex; flex-direction: column; justify-content: center;
+  font-size: .68em; line-height: 1.05; margin-left: .05em; }
+.zb-sup, .zb-sub { display: block; min-height: .7em; }
+.zb-bigop { display: inline-flex; flex-direction: column; align-items: center;
+  vertical-align: middle; margin: 0 .16em; line-height: 1.05; }
+.zb-bigop > .zb-op { font-size: 1.7em; }
+.zb-bigop .zb-over, .zb-bigop .zb-under { font-size: .66em; }
+.zb-bb { font-weight: 700; }
+.zb-bold { font-weight: 700; }
+.zb-cal { font-family: "Segoe Script", "Brush Script MT", cursive; }
+.zb-quad { display: inline-block; width: 1em; }
+.zb-qquad { display: inline-block; width: 2em; }
+.zb-thinspace { display: inline-block; width: .17em; }
+.zb-nbsp { display: inline-block; width: .3em; }
+.zb-delim { font-size: 1.12em; }
+.zb-unknown { font-style: normal; color: #b0456b; }
+.zb-group { display: inline; }
+.zb-accent { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; }
+.zb-accent-mark { font-size: .7em; height: .55em; }
+.zb-accent-underline { flex-direction: column-reverse; }
+.zb-aligned { display: inline-flex; flex-direction: column; align-items: center; gap: .35em; }
+.zb-line, .zb-cell { display: inline-flex; }
+.zb-mtable { display: inline-flex; flex-direction: column; }
+.zb-mrow { display: inline-flex; }
+.zb-mcell { padding: .1em .4em; text-align: center; }
+.zb-matrix { display: inline-flex; align-items: center; vertical-align: middle; }
+.zb-matrix-pmatrix::before, .zb-matrix-pmatrix::after { font-size: 1.8em; }
+.zb-matrix-pmatrix::before { content: '('; }
+.zb-matrix-pmatrix::after { content: ')'; }
+.zb-matrix-bmatrix::before { content: '['; font-size: 1.8em; }
+.zb-matrix-bmatrix::after { content: ']'; font-size: 1.8em; }
+.zb-matrix-cases::before { content: '\7B'; font-size: 2em; }
+.zb-break { display: block; height: 0; }
+.zb-alignmark { display: inline-block; width: .5em; }
+.zb-task { margin-right: 7px; color: var(--accent-text, #3f5c9c); }
+.zb-task.done { color: var(--accent-3-text, #934268); }
+.zb-code .zb-lang { position: absolute; right: 12px; bottom: 7px; font-size: 10px;
+  letter-spacing: .8px; color: var(--faint, #64708f); pointer-events: none; }
+/* 多语言代码标签组：块组上方一排语言名（C / C++ / Python…），当前项渐变下划线高亮；
+   标签内的代码块不再重复显示右下角语言角标 */
+.zb-code-tabs { margin: 14px 0; }
+.zb-tab-bar { display: flex; flex-wrap: wrap; gap: 2px; padding: 0 10px;
+  border: 1px solid var(--glass-line, rgba(120,140,180,.28)); border-bottom: none;
+  border-radius: 14px 14px 0 0; background: var(--glass-strong, rgba(255,255,255,.5)); }
+.zb-tab { font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  padding: 7px 14px 8px; color: var(--muted, #64708f); background: transparent; border: none;
+  border-bottom: 2px solid transparent; transition: color .25s ease, border-color .25s ease; }
+.zb-tab:hover { color: var(--ink-strong, #2c3a5e); }
+.zb-tab.on { color: var(--accent-text, #3f5c9c); border-bottom-color: var(--accent, #7ea6e0); }
+.zb-code-tabs .zb-code { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+:root[data-theme="night"] .zb-math { color: #e8f0ff; }
+:root[data-theme="night"] .zb-unknown { color: #ffb0c8; }
+/* 代码语法配色：参考 Woodfish-Theme（Woodfish Dark，即 Bearded Theme Arc）。
+   夜空直接用原版色值；晴空底色是雾白玻璃，同色相加深保证可读。
+   低画质不上色：全部 token 回退为正文颜色（只动 color，不需重渲染）。 */
+:root {
+  --syn-cm: #6d7fa8; --syn-st: #0d9e5a; --syn-kw: #9a7c17; --syn-ty: #0b98a3;
+  --syn-nu: #bf5a1d; --syn-cs: #bc3d16; --syn-fn: #1972c2; --syn-cls: #8a4ed6; --syn-pr: #b3541b;
+}
+:root[data-theme="night"] {
+  --syn-cm: #4a5e84; --syn-st: #3cec85; --syn-kw: #eacd61; --syn-ty: #22ecdb;
+  --syn-nu: #ff955c; --syn-cs: #e35535; --syn-fn: #69c3ff; --syn-cls: #b78aff; --syn-pr: #ff955c;
+}
+pre code .tk-cm { color: var(--syn-cm); font-style: italic; }
+pre code .tk-st { color: var(--syn-st); }
+pre code .tk-kw { color: var(--syn-kw); }
+pre code .tk-ty { color: var(--syn-ty); }
+pre code .tk-nu { color: var(--syn-nu); }
+pre code .tk-cs { color: var(--syn-cs); }
+pre code .tk-fn { color: var(--syn-fn); }
+pre code .tk-cls { color: var(--syn-cls); }
+pre code .tk-pr { color: var(--syn-pr); }
+/* 块内多语言源码：围栏行弱色（highlightMulti 输出） */
+pre code .zb-fmeta { color: var(--muted); opacity: .75; }
+/* 代码字体：主站由 :root 定义 --font-code；静态镜像无该变量时回退到 Maple 默认栈。
+   工坊预览（.desk-preview）的行内代码与正文一致使用设置的代码字体 */
+pre, pre > code, .article :not(pre) > code, .desk-preview :not(pre) > code {
+  font-family: var(--font-code, "JetBrains Maple Mono", "Maple Mono NF CN", "Maple Mono SC CN", "Maple Mono SC", "JetBrains Mono", ui-monospace, Consolas, "Liberation Mono", monospace);
+}
+
+</style>
+<script>try{var r=document.documentElement,fe=localStorage.getItem('zb-font-en'),fc=localStorage.getItem('zb-font-code'),fn=localStorage.getItem('zb-font-cn'),ft=localStorage.getItem('zb-font-tex');if(!/^(default|consolas|maple|jbmono)$/.test(fe||''))fe='jbmono';if(!/^(default|consolas|maple)$/.test(fc||''))fc='maple';if(!/^(default|pingfang)$/.test(fn||''))fn='pingfang';if(!/^(default|cm|katex)$/.test(ft||''))ft='cm';r.setAttribute('data-font-en',fe);r.setAttribute('data-font-code',fc);r.setAttribute('data-font-cn',fn);r.setAttribute('data-font-tex',ft);var fsz=localStorage.getItem('zb-fs');if(fsz!=='small'&&fsz!=='large')fsz='normal';r.setAttribute('data-fs',fsz);var ca=localStorage.getItem('zb-click-area');if(ca!=='text')ca='card';r.setAttribute('data-click-area',ca);}catch(e){}</script>
+</head>
+<body>
+<div class="wrap">
+<p class="crumb"><a href="/">星梦Staream</a> / 静态阅读版</p>
+<article>
+<h1>Pt1.深度学习概念与知识框架</h1>
+<p class="meta" data-view-post="p-mxadelowqiqi">2026-12-05 · Pytorch / 笔记 · <span class="mirror-likes"><span data-like-stat="post:p-mxadelowqiqi">0</span> 次点赞</span> · <span class="mirror-views"><span data-view="p-mxadelowqiqi">0</span> 次浏览（不含站长）</span></p>
+<div class="body"><nav class="toc" data-toc-levels="2" aria-label="本页目录"><div class="toc-title">本 页 目 录</div><div class="toc-list"><a class="toc-item" href="#h-0-导读-这一节在整门课中的位置">0. 导读：这一节在整门课中的位置</a><a class="toc-item" href="#h-1-起点-机器学习的两处短板">1. 起点：机器学习的两处短板</a><a class="toc-item" href="#h-2-概念体系-ai-ml-与-dl">2. 概念体系：AI、ML 与 DL</a><a class="toc-item" href="#h-3-张量-统一的数据表示">3. 张量：统一的数据表示</a><a class="toc-item" href="#h-4-深度学习的四个特点">4. 深度学习的四个特点</a><a class="toc-item" href="#h-5-常见深度学习模型谱系">5. 常见深度学习模型谱系</a><a class="toc-item" href="#h-6-应用场景-四大方向">6. 应用场景：四大方向</a><a class="toc-item" href="#h-7-发展史-四个阶段">7. 发展史：四个阶段</a><a class="toc-item" href="#h-8-训练机制初探-正向传播与反向传播">8. 训练机制初探：正向传播与反向传播</a><a class="toc-item" href="#h-9-知识地图总览">9. 知识地图总览</a><a class="toc-item" href="#h-10-速记与自测">10. 速记与自测</a><a class="toc-item" href="#h-附录">附录</a></div></nav>
+<h2 id="h-0-导读-这一节在整门课中的位置">0. 导读：这一节在整门课中的位置</h2>
+<details class="zb-fold zb-fold-success" open><summary class="zb-fold-head">一句话概括</summary><div class="zb-fold-body"><p>机器学习在<strong>图像</strong>和<strong>文本</strong>两类数据上能力较弱，于是分别发展出 <strong>CNN</strong> 与 <strong>RNN</strong>；两者共同的底层是 <strong>ANN</strong>，共同的数学载体是<strong>张量</strong>，共同的实现工具是 <strong>PyTorch</strong>。</p></div></details>
+<p>课程给出的学习路径是一条单向的依赖链：</p>
+<pre class="zb-code" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code>张量（<span class="tk-cls">PyTorch</span>）
+   │  一切运算的载体
+   ▼
+<span class="tk-cls">ANN</span> 人工神经网络
+   │  所有网络的公共骨架
+   ├──────────────┐
+   ▼              ▼
+ <span class="tk-cls">CNN</span>            <span class="tk-cls">RNN</span>
+（图像）        （文本 / 语音）
+   │              │
+   ▼              ▼
+  <span class="tk-cls">CV</span>             <span class="tk-cls">NLP</span></code><button class="copy-btn" type="button">复制</button></pre>
+<details class="zb-fold zb-fold-info"><summary class="zb-fold-head">为什么要先学 ANN</summary><div class="zb-fold-body"><p>CNN 与 RNN 的结构不同，但<strong>都包含全连接层</strong>，而全连接层正是 ANN 的基本组成。因此课程把 ANN 安排在 CNN、RNN 之前，作为二者的公共基础。</p></div></details>
+<h2 id="h-1-起点-机器学习的两处短板">1. 起点：机器学习的两处短板</h2>
+<h3 id="h-1-1-问题的提出">1.1 问题的提出</h3>
+<p>课程开篇的板书只有一句话：</p>
+<blockquote><p>机器学习在处理 <strong>图像</strong> 和 <strong>文本</strong> 数据方面，能力较弱。</p></blockquote>
+<p>这句话是整门课的逻辑起点。机器学习并非不能用，而是在这两类<strong>高维、非结构化</strong>数据上，依赖人工特征工程的范式遇到了瓶颈，于是需要针对性地&quot;进阶&quot;。</p>
+<h3 id="h-1-2-两条技术路线">1.2 两条技术路线</h3>
+<table><thead><tr><th style="text-align:center">数据类型</th><th style="text-align:center">解决方案</th><th style="text-align:left">英文全称</th><th style="text-align:left">中文名</th></tr></thead><tbody><tr><td style="text-align:center">图像</td><td style="text-align:center">CNN</td><td style="text-align:left">Convolutional Neural Network</td><td style="text-align:left">卷积神经网络</td></tr><tr><td style="text-align:center">文本 / 语音</td><td style="text-align:center">RNN</td><td style="text-align:left">Recurrent Neural Network</td><td style="text-align:left">循环神经网络</td></tr></tbody></table>
+<p>两个缩写可以按词根拆开记忆：</p>
+<ul><li><strong>C</strong>onvolutional：卷积</li><li><strong>R</strong>ecurrent：循环</li><li><strong>N</strong>eural <strong>N</strong>etwork：神经网络</li></ul>
+<details class="zb-fold zb-fold-warning"><summary class="zb-fold-head">易混点</summary><div class="zb-fold-body"><p><code>TensorFlow</code> 是<strong>计算框架</strong>（已属旧版），<code>Transformer</code> 是<strong>模型结构</strong>（当前主流）。两者拼写相近，但属于完全不同的范畴，课程在 P5 专门做了区分。</p></div></details>
+<h3 id="h-1-3-两条路线的内部分层">1.3 两条路线的内部分层</h3>
+<p>课程把 CNN 与 RNN 的隐藏层结构并列画在了一张图上，这是本节最需要记住的一张图：</p>
+<table><thead><tr><th style="text-align:left">CNN（处理图像）</th><th style="text-align:left">RNN（处理文本）</th><th style="text-align:left">作用</th></tr></thead><tbody><tr><td style="text-align:left">卷积层</td><td style="text-align:left">词嵌入层</td><td style="text-align:left">CNN：提取局部特征；RNN：把词映射为向量</td></tr><tr><td style="text-align:left">池化层</td><td style="text-align:left">循环网络层</td><td style="text-align:left">CNN：降维；RNN：处理序列依赖</td></tr><tr><td style="text-align:left">全连接层</td><td style="text-align:left">全连接层</td><td style="text-align:left">两者共有，负责最终映射</td></tr></tbody></table>
+<p>三个关键结论：</p>
+<ol><li><strong>卷积层</strong>通过<strong>卷积核（滤波器）</strong>在图像上滑动，输出<strong>特征图（Feature Map）</strong>，用于提取局部特征。</li><li><strong>池化层</strong>只做一件事——<strong>降维</strong>。卷积会提取出海量特征，必须压缩，否则参数量与计算量不可控。</li><li><strong>全连接层是两条路线共有的</strong>，这正是必须先学 ANN 的原因。</li></ol>
+<details class="zb-fold zb-fold-info"><summary class="zb-fold-head">课程对难度的预告</summary><div class="zb-fold-body"><p>教师明确指出：<strong>词嵌入层是全课最难的部分</strong>，循环网络层次之；CNN 部分反而相对直观。这个判断可以作为后续分配精力的依据。</p></div></details>
+<h3 id="h-1-4-维度约定-hwc-与-chw">1.4 维度约定：HWC 与 CHW</h3>
+<p>一张彩色图像通常写作 <code>32 × 32 × 3</code>：</p>
+<div class="zb-math zb-math-block"><span class="zb-digit">3</span><span class="zb-script"><span class="zb-base"><span class="zb-digit">2</span></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><span class="zb-text">H</span></span></span></span><span class="zb-sym">×</span><span class="zb-digit">3</span><span class="zb-script"><span class="zb-base"><span class="zb-digit">2</span></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><span class="zb-text">W</span></span></span></span><span class="zb-sym">×</span><span class="zb-script"><span class="zb-base"><span class="zb-digit">3</span></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><span class="zb-text">C</span></span></span></span></div>
+<p>含义是：高 32 像素、宽 32 像素、3 个通道（RGB）。</p>
+<p>但网络层处理时，要求把通道维放到最前面，即 <span class="zb-math zb-math-inline"><span class="zb-digit">3</span><span class="zb-sym">×</span><span class="zb-digit">3</span><span class="zb-digit">2</span><span class="zb-sym">×</span><span class="zb-digit">3</span><span class="zb-digit">2</span></span>（<strong>CHW</strong>）。因此必须掌握维度变换，这直接引出<strong>张量</strong>的形状操作：</p>
+<table><thead><tr><th style="text-align:left">API</th><th style="text-align:left">作用</th></tr></thead><tbody><tr><td style="text-align:left"><code>reshape</code></td><td style="text-align:left">重构形状</td></tr><tr><td style="text-align:left"><code>transpose</code></td><td style="text-align:left">交换两个维度</td></tr><tr><td style="text-align:left"><code>permute</code></td><td style="text-align:left">按指定顺序重排所有维度</td></tr><tr><td style="text-align:left"><code>view</code></td><td style="text-align:left">在内存连续时重构形状</td></tr><tr><td style="text-align:left"><code>contiguous</code></td><td style="text-align:left">使张量内存连续</td></tr><tr><td style="text-align:left"><code>is_contiguous</code></td><td style="text-align:left">判断是否连续</td></tr></tbody></table>
+<blockquote><p><strong>记忆点</strong>：HWC 是给人看的（图像文件的习惯），CHW 是给网络看的（框架的习惯）。</p></blockquote>
+<h2 id="h-2-概念体系-ai-ml-与-dl">2. 概念体系：AI、ML 与 DL</h2>
+<h3 id="h-2-1-三层包含关系">2.1 三层包含关系</h3>
+<p>这是全篇最基础的包含关系，必须能徒手画出：</p>
+<pre class="zb-code" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code>人工智能 <span class="tk-cls">Artificial</span> <span class="tk-fn">Intelligence</span> (<span class="tk-cls">AI</span>)
+└── 机器学习 <span class="tk-cls">Machine</span> <span class="tk-fn">Learning</span> (<span class="tk-cls">ML</span>)
+    └── 深度学习 <span class="tk-cls">Deep</span> <span class="tk-fn">Learning</span> (<span class="tk-cls">DL</span>)</code><button class="copy-btn" type="button">复制</button></pre>
+<p>三者的定义（PPT 原文）：</p>
+<table><thead><tr><th style="text-align:left">概念</th><th style="text-align:left">定义</th></tr></thead><tbody><tr><td style="text-align:left">人工智能</td><td style="text-align:left">用计算机模拟人类，使机器能够像人一样理性地思考和行动</td></tr><tr><td style="text-align:left">机器学习</td><td style="text-align:left">实现人工智能的<strong>一种途径</strong></td></tr><tr><td style="text-align:left">深度学习</td><td style="text-align:left">机器学习的<strong>一个子集</strong>，是机器学习中一种基于对数据进行<strong>表征学习</strong>的算法</td></tr></tbody></table>
+<p>课程对深度学习给出的完整定义是：</p>
+<blockquote><p>深度学习基于人工神经网络，<strong>深度</strong>是指网络中使用的<strong>多层</strong>，每层都通过<strong>非线性变换</strong>处理数据，并逐渐提取出更复杂、更抽象的特征。</p></blockquote>
+<p>这句话里藏着三个考点：<strong>基于 ANN</strong>、<strong>深度 = 层数</strong>、<strong>每层做非线性变换</strong>。</p>
+<h3 id="h-2-2-唯一的核心区别-特征工程由谁完成">2.2 唯一的核心区别：特征工程由谁完成</h3>
+<p>机器学习的流程是固定的六步：</p>
+<pre class="zb-code" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code>加载数据 → 数据预处理 → 特征工程 → 模型训练 → 模型预测 → 模型评估</code><button class="copy-btn" type="button">复制</button></pre>
+<p>其中&quot;特征工程&quot;是分水岭：</p>
+<table><thead><tr><th style="text-align:left">维度</th><th style="text-align:left">机器学习</th><th style="text-align:left">深度学习</th></tr></thead><tbody><tr><td style="text-align:left">特征工程</td><td style="text-align:left"><strong>人</strong>来做</td><td style="text-align:left"><strong>算法</strong>自动提取</td></tr><tr><td style="text-align:left">依赖</td><td style="text-align:left">专家经验、领域知识</td><td style="text-align:left">数据规模与算力</td></tr><tr><td style="text-align:left">可解释性</td><td style="text-align:left">较强，可公式推导</td><td style="text-align:left">较弱，黑盒</td></tr><tr><td style="text-align:left">典型预处理</td><td style="text-align:left">归一化、标准化</td><td style="text-align:left">通常直接标准化后输入</td></tr><tr><td style="text-align:left">算力</td><td style="text-align:left">CPU 可胜任</td><td style="text-align:left">依赖 GPU</td></tr></tbody></table>
+<details class="zb-fold zb-fold-info"><summary class="zb-fold-head">两种常见预处理</summary><div class="zb-fold-body"><ul><li><strong>归一化</strong>：把值线性映射到 <span class="zb-math zb-math-inline"><span class="zb-textchar">[</span><span class="zb-digit">0</span><span class="zb-textchar">,</span><span class="zb-digit">1</span><span class="zb-textchar">]</span></span>，公式为 <span class="zb-math zb-math-inline"><span class="zb-frac"><span class="zb-num"><i class="zb-var">x</i><span class="zb-op">-</span><span class="zb-script"><span class="zb-base"><i class="zb-var">x</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><span class="zb-func">min</span></span></span></span></span><span class="zb-den"><span class="zb-script"><span class="zb-base"><i class="zb-var">x</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><span class="zb-func">max</span></span></span></span><span class="zb-op">-</span><span class="zb-script"><span class="zb-base"><i class="zb-var">x</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><span class="zb-func">min</span></span></span></span></span></span></span>。缺点是<strong>极易受异常值影响</strong>，因为只用到最大值与最小值。</li><li><strong>标准化</strong>：用均值与方差处理，<span class="zb-math zb-math-inline"><i class="zb-var">z</i><span class="zb-op">=</span><span class="zb-frac"><span class="zb-num"><i class="zb-var">x</i><span class="zb-op">-</span><span class="zb-sym">μ</span></span><span class="zb-den"><span class="zb-sym">σ</span></span></span></span>。深度学习中更常用，对应 <code>StandardScaler</code>。</li></ul></div></details>
+<h3 id="h-2-3-神经元-整个网络的最小单元">2.3 神经元：整个网络的最小单元</h3>
+<p>一个神经元只做两件事：</p>
+<div class="zb-math zb-math-block"><i class="zb-var">z</i><span class="zb-op">=</span><span class="zb-script"><span class="zb-base"><span class="zb-bold">w</span></span><span class="zb-scripts"><span class="zb-sup"><i class="zb-var">T</i></span><span class="zb-sub"></span></span></span><span class="zb-bold">x</span><span class="zb-op">+</span><i class="zb-var">b</i><span class="zb-textchar">,</span><span class="zb-qquad"></span><i class="zb-var">a</i><span class="zb-op">=</span><span class="zb-sym">σ</span><span class="zb-textchar">(</span><i class="zb-var">z</i><span class="zb-textchar">)</span></div>
+<ol><li><strong>加权求和</strong>：本质就是多元线性回归；</li><li><strong>激活函数</strong>：把线性结果映射为概率。</li></ol>
+<details class="zb-fold zb-fold-warning"><summary class="zb-fold-head">为什么必须有激活函数</summary><div class="zb-fold-body"><p>如果没有激活函数，无论叠加多少层，整体仍然是线性变换的复合，结果依然是线性的——<strong>只能做回归，做不了分类</strong>。加入激活函数后才有&quot;概率&quot;的概念，网络才具备分类能力。</p>
+<p>结论：<strong>深度学习既能做分类，也能做回归。</strong></p></div></details>
+<h3 id="h-2-4-层-深度与连接">2.4 层、深度与连接</h3>
+<table><thead><tr><th style="text-align:left">概念</th><th style="text-align:left">规则</th></tr></thead><tbody><tr><td style="text-align:left">输入层</td><td style="text-align:left">恒为 1 层；<strong>神经元个数 = 样本特征数</strong></td></tr><tr><td style="text-align:left">隐藏层</td><td style="text-align:left">可有 <span class="zb-math zb-math-inline"><i class="zb-var">n</i></span> 层，<span class="zb-math zb-math-inline"><i class="zb-var">n</i><span class="zb-sym">≥</span><span class="zb-digit">1</span></span></td></tr><tr><td style="text-align:left">输出层</td><td style="text-align:left">恒为 1 层</td></tr><tr><td style="text-align:left">网络深度</td><td style="text-align:left"><strong>等于隐藏层的层数</strong>，与输入/输出层无关</td></tr></tbody></table>
+<p>两个必须澄清的易错点：</p>
+<details class="zb-fold zb-fold-error"><summary class="zb-fold-head">易错点一：深度不等于神经元个数</summary><div class="zb-fold-body"><p>画 3 个神经元并排成一行，仍然是 <strong>1 层</strong>，不是 3 层。</p>
+<p>深度只看&quot;层的数量&quot;，与每层放多少个神经元无关。</p></div></details>
+<details class="zb-fold zb-fold-error"><summary class="zb-fold-head">易错点二：每层不会只放 1 个神经元</summary><div class="zb-fold-body"><p>理论上每层 1 个也能堆出 3 层，但实际搭建时<strong>每层至少 2 个神经元</strong>，否则没有工程意义。</p></div></details>
+<p><strong>输入层规模的计算</strong>：若用 年龄、学历、工作年限、考试成绩 四个特征预测工资，则输入层需要 4 个神经元，因为一行样本有 4 列。</p>
+<h3 id="h-2-5-全连接层">2.5 全连接层</h3>
+<p>定义：本层的<strong>每一个</strong>神经元，都与上一层的<strong>所有</strong>神经元相连。</p>
+<p>常用两种写法：</p>
+<table><thead><tr><th style="text-align:left">写法</th><th style="text-align:left">来源</th><th style="text-align:left">使用频率</th></tr></thead><tbody><tr><td style="text-align:left"><code>Linear</code></td><td style="text-align:left">线性层</td><td style="text-align:left">课程中更常用</td></tr><tr><td style="text-align:left"><code>FC</code></td><td style="text-align:left">Fully Connected</td><td style="text-align:left">亦可</td></tr></tbody></table>
+<details class="zb-fold zb-fold-info"><summary class="zb-fold-head">全连接层与&quot;自动提取特征&quot;的关系</summary><div class="zb-fold-body"><p>若输入层有 4 个特征，第一个隐藏层写 100 个神经元，则算法会从这 4 个特征中&quot;抽&quot;出 100 个新特征；再往下一层写 1000，就继续抽 1000 个。</p>
+<p><strong>抽了什么、怎么抽的，无法解释</strong>——我们看到的只是数值。这正是&quot;自动提取特征&quot;与&quot;黑盒&quot;是同一枚硬币的两面。</p></div></details>
+<h3 id="h-2-6-黑盒问题">2.6 黑盒问题</h3>
+<p>课程反复强调的一组追问：</p>
+<ul><li>为什么是 4 层而不是 3 层？</li><li>为什么这一层放 100 个神经元而不是 200 个？</li><li>为什么调整某个神经元就能让拟合变好？</li></ul>
+<details class="zb-fold zb-fold-warning"><summary class="zb-fold-head">结论</summary><div class="zb-fold-body"><p>这些问题<strong>没有公式可以推导</strong>，只能通过实验试出来。模型内部机制不透明，只有设计它的实验室最清楚，因此深度学习被称为<strong>黑盒（black box）</strong>，可解释性差。</p></div></details>
+<p>一条可落地的经验（非公式）：</p>
+<blockquote><p>设计网络时，<strong>浅层神经元多一些，往后逐层递减</strong>。</p></blockquote>
+<h2 id="h-3-张量-统一的数据表示">3. 张量：统一的数据表示</h2>
+<h3 id="h-3-1-定义">3.1 定义</h3>
+<blockquote><p>张量（Tensor）是<strong>元素为同一数据类型的多维矩阵</strong>，可以理解为存储同类型数值的容器。</p></blockquote>
+<p>三个限定词缺一不可：</p>
+<ol><li><strong>同一数据类型</strong>（dtype 一致）；</li><li><strong>多维</strong>（可以是 0 维到任意维）；</li><li><strong>元素必须是数值</strong>（或可视为数值的布尔值）。</li></ol>
+<h3 id="h-3-2-阶数与形态">3.2 阶数与形态</h3>
+<table><thead><tr><th style="text-align:center">阶数</th><th style="text-align:left">名称</th><th style="text-align:left">形态举例</th><th style="text-align:left">说明</th></tr></thead><tbody><tr><td style="text-align:center">0</td><td style="text-align:left">标量张量</td><td style="text-align:left"><code>tensor(10)</code></td><td style="text-align:left">只有一个值</td></tr><tr><td style="text-align:center">1</td><td style="text-align:left">向量（vector）</td><td style="text-align:left"><code>tensor([1, 2, 3])</code></td><td style="text-align:left">一维序列</td></tr><tr><td style="text-align:center">2</td><td style="text-align:left">矩阵（matrix）</td><td style="text-align:left"><code>tensor([[1, 2], [3, 4]])</code></td><td style="text-align:left">有行有列</td></tr><tr><td style="text-align:center">3</td><td style="text-align:left">三阶张量</td><td style="text-align:left"><code>3 × 32 × 32</code></td><td style="text-align:left">3 张 32×32 的图（RGB）</td></tr><tr><td style="text-align:center">4</td><td style="text-align:left">四阶张量</td><td style="text-align:left"><code>N × C × H × W</code></td><td style="text-align:left">一批图像，像&quot;一摞砖&quot;</td></tr><tr><td style="text-align:center">5+</td><td style="text-align:left">高阶张量</td><td style="text-align:left">—</td><td style="text-align:left">继续向上堆叠</td></tr></tbody></table>
+<details class="zb-fold zb-fold-info"><summary class="zb-fold-head">维度读法</summary><div class="zb-fold-body"><p><code>3 × 32 × 32</code> 读作&quot;<strong>3 个 32 行 32 列</strong>的三维矩阵&quot;，而不是&quot;3 行 32 列 32 层&quot;。</p>
+<p>按从外到内的顺序读：最外层有几个&quot;块&quot;，每块是几行几列。</p></div></details>
+<h3 id="h-3-3-为什么必须是数值">3.3 为什么必须是数值</h3>
+<details class="zb-fold zb-fold-error"><summary class="zb-fold-head">硬性约束</summary><div class="zb-fold-body"><p>张量中<strong>只能存放数值</strong>。传入字符串（如 <code>&quot;张三&quot;</code>）会立即报错。</p>
+<p>原因：网络底层的一切运算都是数值运算，所谓&quot;提取特征&quot;，本质是从一堆数字中按某种规则再算出另一堆数字。布尔值可以存在，是因为 <code>True/False</code> 会被当作 <code>1/0</code> 处理。</p></div></details>
+<p>由此可以解释一个常见疑问：</p>
+<blockquote><p>给网络输入&quot;张三、李四、王五&quot;，能不能输出&quot;田七&quot;？</p></blockquote>
+<p><strong>不能。</strong> 因为网络内部从来没有&quot;名字&quot;这个概念，只有数值之间的关系。</p>
+<h2 id="h-4-深度学习的四个特点">4. 深度学习的四个特点</h2>
+<p>这一节是简答题与面试题的高频考点，四条必须能默写。</p>
+<h3 id="h-4-1-多层非线性变换">4.1 多层非线性变换</h3>
+<ul><li>模型由<strong>多个层次</strong>组成；</li><li>每一层都应用<strong>非线性激活函数</strong>对数据做变换；</li><li><strong>低层</strong>学到简单特征（边缘、颜色），<strong>高层</strong>学到复杂模式（物体、面部）。</li></ul>
+<p>目的：使网络既能处理回归，也能处理分类。</p>
+<h3 id="h-4-2-自动提取特征">4.2 自动提取特征</h3>
+<ul><li>与传统机器学习不同，不需要人工做特征工程；</li><li>特征由算法从原始数据中逐层提取、逐层抽象；</li><li>每个神经元与前层所有神经元相连，这一结构即&quot;全连接&quot;。</li></ul>
+<h3 id="h-4-3-大数据与计算能力">4.3 大数据与计算能力</h3>
+<ul><li>需要<strong>大量标注数据</strong>；</li><li>需要<strong>高性能计算资源</strong>，核心是 <strong>GPU</strong>；</li><li>通过 <code>device=&#39;cuda&#39;</code> 把计算放到显卡，<code>device=&#39;cpu&#39;</code> 则回到处理器。</li></ul>
+<details class="zb-fold zb-fold-info"><summary class="zb-fold-head">CPU 与 GPU 的差别</summary><div class="zb-fold-body"><p>CPU 通常 8 核 16 线程、16 核 24 线程；GPU 的核心数可达几百甚至上千。深度学习的矩阵运算天然适合大规模并行，因此 GPU 成为标配。</p>
+<p>现实门槛：一张 A100 / H100 级别的显卡价格在十几万到二十万量级，小公司要凑十几块就是两百多万的投入——这也解释了为什么&quot;算力&quot;长期是深度学习的门槛。</p></div></details>
+<h3 id="h-4-4-可解释性差">4.4 可解释性差</h3>
+<ul><li>内部运作机制相对不透明，被称为<strong>黑箱</strong>；</li><li>只能看到输入与输出，看不到&quot;为什么这样决策&quot;；</li><li>对医疗、金融风控等需要归因的场景构成挑战。</li></ul>
+<details class="zb-fold zb-fold-success" open><summary class="zb-fold-head">四条特点的记法</summary><div class="zb-fold-body"><p><strong>多</strong>层非线性 → <strong>自</strong>动提特征 → <strong>大</strong>数据算力 → <strong>黑</strong>盒难解释。</p>
+<p>取四个字：<strong>多、自、大、黑</strong>。</p></div></details>
+<h2 id="h-5-常见深度学习模型谱系">5. 常见深度学习模型谱系</h2>
+<p>课程对模型只要求&quot;了解&quot;，但需要知道每个模型<strong>解决什么问题</strong>。</p>
+<h3 id="h-5-1-模型总表">5.1 模型总表</h3>
+<table><thead><tr><th style="text-align:left">模型</th><th style="text-align:left">英文</th><th style="text-align:left">处理对象</th><th style="text-align:left">典型任务</th></tr></thead><tbody><tr><td style="text-align:left">卷积神经网络</td><td style="text-align:left">CNN, Convolutional Neural Networks</td><td style="text-align:left">图像</td><td style="text-align:left">分类、检测、分割</td></tr><tr><td style="text-align:left">循环神经网络</td><td style="text-align:left">RNN, Recurrent Neural Networks</td><td style="text-align:left">文本、语音</td><td style="text-align:left">情感分析、文本生成</td></tr><tr><td style="text-align:left">自编码器</td><td style="text-align:left">Autoencoders</td><td style="text-align:left">任意（无监督）</td><td style="text-align:left">降维、去噪</td></tr><tr><td style="text-align:left">生成对抗网络</td><td style="text-align:left">GAN, Generative Adversarial Networks</td><td style="text-align:left">图像、视频</td><td style="text-align:left">图像生成、视频合成</td></tr><tr><td style="text-align:left">Transformer</td><td style="text-align:left">Transformer</td><td style="text-align:left">文本（多模态）</td><td style="text-align:left">翻译、生成，大模型底座</td></tr><tr><td style="text-align:left">深度强化学习</td><td style="text-align:left">DRL, Deep Reinforcement Learning</td><td style="text-align:left">决策序列</td><td style="text-align:left">游戏、控制、机器人</td></tr><tr><td style="text-align:left">图神经网络</td><td style="text-align:left">GNN, Graph Neural Network</td><td style="text-align:left">图结构数据</td><td style="text-align:left">社交网络、分子性质预测</td></tr></tbody></table>
+<h3 id="h-5-2-三个需要展开的模型">5.2 三个需要展开的模型</h3>
+<p><strong>CNN</strong>：结构与普通网络的区别只在<strong>隐藏层</strong>——用&quot;卷积层 + 池化层&quot;替代全连接堆叠，最后仍接全连接层输出。</p>
+<p><strong>AutoEncoder</strong>：<strong>无监督</strong>学习，编码器压缩、解码器还原，核心用途是<strong>降维</strong>。</p>
+<p><strong>Transformer</strong>：<strong>摒弃传统递归结构，改用自注意力机制</strong>；当前主流大模型基本都围绕其<strong>编码器 / 解码器</strong>搭建。</p>
+<details class="zb-fold zb-fold-info"><summary class="zb-fold-head">CNN 与 CV 的关系</summary><div class="zb-fold-body"><p>CNN 是<strong>雏形</strong>，CV（Computer Vision，计算机视觉）是其<strong>进阶方向</strong>；同理，RNN 向上延伸出 NLP（Natural Language Processing，自然语言处理）。</p>
+<p>本阶段只学 CNN + RNN；Transformer 留到 NLP 阶段，图神经网络留到 CV 阶段。</p></div></details>
+<h2 id="h-6-应用场景-四大方向">6. 应用场景：四大方向</h2>
+<p>讲义上原本只列了三个，第四个是后加的，课程特别提醒要自己补上。</p>
+<h3 id="h-6-1-计算机视觉-cv-">6.1 计算机视觉（CV）</h3>
+<table><thead><tr><th style="text-align:left">任务</th><th style="text-align:left">说明</th></tr></thead><tbody><tr><td style="text-align:left">图像分类</td><td style="text-align:left">判断整张图属于哪一类</td></tr><tr><td style="text-align:left">目标检测</td><td style="text-align:left">定位并识别图中的多个对象（自动驾驶、行人检测）</td></tr><tr><td style="text-align:left">人脸识别</td><td style="text-align:left">基于局部像素特征区分个体</td></tr><tr><td style="text-align:left">图像生成</td><td style="text-align:left">老照片修复、黑白上色、让静态人像&quot;动起来&quot;</td></tr></tbody></table>
+<details class="zb-fold zb-fold-info"><summary class="zb-fold-head">为什么人脸识别能区分双胞胎</summary><div class="zb-fold-body"><p>人眼依赖整体印象，而程序提取的是<strong>局部像素特征</strong>。双胞胎在整体上极像，但局部像素分布的差异对模型来说足够大。</p></div></details>
+<h3 id="h-6-2-自然语言处理-nlp-">6.2 自然语言处理（NLP）</h3>
+<p>核心概念是<strong>序列数据</strong>：</p>
+<blockquote><p><strong>后面的数据对前面的数据有依赖</strong>，这类数据称为序列数据。</p></blockquote>
+<table><thead><tr><th style="text-align:left">例子</th><th style="text-align:left">依赖关系</th></tr></thead><tbody><tr><td style="text-align:left">股票价格</td><td style="text-align:left">今天与昨天相关，越往前权重越低</td></tr><tr><td style="text-align:left">&quot;我爱你&quot; / &quot;你爱我&quot;</td><td style="text-align:left">字相同，顺序变则语义反转</td></tr><tr><td style="text-align:left">&quot;我在公司&quot;</td><td style="text-align:left">因前文说过&quot;在广州出差&quot;，才能脑补出具体地点</td></tr></tbody></table>
+<p>典型任务：</p>
+<ul><li><strong>机器翻译</strong>：需要理解语义。中文的歧义是难点，例如&quot;我去 / 我不去&quot;（语气决定态度）、&quot;小明骑车一把把把把住了&quot;、&quot;不是你没用，而是你没用，因为你没用，所以你没用&quot;。</li><li><strong>情感分析</strong>：判断评论为正面 / 负面 / 中性。</li><li><strong>文本生成</strong>：AI 写作、新闻生成，也是本课<strong>歌词生成器案例</strong>的方向。</li><li><strong>语音识别</strong>：先把语音转成<strong>频谱图</strong>，再作为数值矩阵处理。</li><li><strong>聊天机器人</strong>：理解输入并生成合理回应。</li></ul>
+<h3 id="h-6-3-推荐系统">6.3 推荐系统</h3>
+<p>基于用户的<strong>历史评分与行为</strong>，推荐相似内容：</p>
+<ul><li>电影、音乐推荐（Netflix、Spotify 的个性化推荐）</li><li>电商推荐（亚马逊、淘宝的&quot;猜你喜欢&quot;）</li><li>社交媒体推荐（抖音信息流）</li></ul>
+<p>本质是&quot;给用户打标签 + 智能匹配&quot;。</p>
+<h3 id="h-6-4-多模态大模型">6.4 多模态大模型</h3>
+<p>过去的模型通常只处理单一模态，例如通义系列中：通义千问（通用）、通义法睿（法律）、通义点金（金融）各管一摊。</p>
+<p><strong>多模态</strong>的目标是：<strong>一个模型处理所有任务</strong>，文本、图像、音频、视频通吃。</p>
+<p>其中的核心概念是 <strong>Agent（智能体）</strong>——在多模态模型上挂载不同侧重点的智能体。这也是当前各公司集中投入的方向。</p>
+<details class="zb-fold zb-fold-success" open><summary class="zb-fold-head">四大场景的记法</summary><div class="zb-fold-body"><p><strong>看（CV）→ 读（NLP）→ 猜（推荐）→ 全（多模态）</strong></p></div></details>
+<h2 id="h-7-发展史-四个阶段">7. 发展史：四个阶段</h2>
+<h3 id="h-7-1-阶段划分">7.1 阶段划分</h3>
+<table><thead><tr><th style="text-align:left">阶段</th><th style="text-align:left">时间</th><th style="text-align:left">主导思想</th><th style="text-align:left">标志性事件</th></tr></thead><tbody><tr><td style="text-align:left">符号主义</td><td style="text-align:left">20 世纪 50–70 年代</td><td style="text-align:left">专家系统占主导，听专家的</td><td style="text-align:left">1950 图灵设计国际象棋程序；1962 Samuel 跳棋程序战胜人类高手（<strong>第一次浪潮</strong>）</td></tr><tr><td style="text-align:left">统计主义</td><td style="text-align:left">20 世纪 80–2000 年</td><td style="text-align:left">用统计模型解决问题</td><td style="text-align:left">1993 Vapnik 提出 SVM；1997 IBM 深蓝战胜卡斯帕罗夫（<strong>第二次浪潮</strong>）</td></tr><tr><td style="text-align:left">神经网络</td><td style="text-align:left">21 世纪初期</td><td style="text-align:left">神经网络、深度学习流派</td><td style="text-align:left">2012 AlexNet（深度学习开山之作）；2016 AlphaGo 战胜李世石（<strong>第三次浪潮</strong>）</td></tr><tr><td style="text-align:left">大规模预训练模型</td><td style="text-align:left">2017 至今</td><td style="text-align:left">预训练 + 微调</td><td style="text-align:left">2017 Transformer；2018 BERT 与 GPT；2022 ChatGPT，进入大模型阶段</td></tr></tbody></table>
+<h3 id="h-7-2-关键节点的时间线">7.2 关键节点的时间线</h3>
+<pre class="zb-code" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code>1940s  模仿生物神经系统 → 神经元模型
+  │
+  ▼
+感知机 <span class="tk-cls">Perceptron</span>
+  ✗ 只能正向传播，无法反向更新参数 → 拟合效果差
+  │
+  ▼
+<span class="tk-nu">1986</span>   反向传播 <span class="tk-cls">BP</span>（<span class="tk-cls">Back</span> <span class="tk-cls">Propagation</span>）发表
+  ✗ 未立即走红：算力不足（<span class="tk-cls">AI</span> = 数据 + 算法 + 算力）
+  │
+  ▼
+<span class="tk-nu">2012</span>   <span class="tk-cls">AlexNet</span> 在 <span class="tk-cls">ImageNet</span> 图像识别挑战赛夺冠 → 深度学习复兴
+  │
+  ▼
+<span class="tk-nu">2016</span>   <span class="tk-cls">AlphaGo</span> 战胜李世石 → <span class="tk-cls">CNN</span> / <span class="tk-cls">CV</span> 全面爆发
+  │
+  ▼
+<span class="tk-nu">2017</span>+  <span class="tk-cls">Transformer</span> → <span class="tk-cls">NLP</span> → <span class="tk-cls">AIGC</span></code><button class="copy-btn" type="button">复制</button></pre>
+<details class="zb-fold zb-fold-info"><summary class="zb-fold-head">为什么 BP 发表后没有立刻火</summary><div class="zb-fold-body"><p>因为当时<strong>算力不够</strong>。课程用一句话概括：<strong>人工智能 = 数据 + 算法 + 算力</strong>。算法早在 1986 年就有了，但受限于计算机资源，无法处理图像、语音这类复杂数据，深度学习因此沉寂，仍是机器学习的天下。直到 2010 年代算力提升，才迎来复兴。</p></div></details>
+<h3 id="h-7-3-aigc">7.3 AIGC</h3>
+<p><strong>AIGC</strong> = AI Generated Content，人工智能生成内容。</p>
+<p>用 DeepSeek、豆包进行问答，本质就是 AIGC 中的<strong>文本生成</strong>（QA 系统）；文生图、文生视频同理。</p>
+<h2 id="h-8-训练机制初探-正向传播与反向传播">8. 训练机制初探：正向传播与反向传播</h2>
+<p>这一节在 P7 末尾作为&quot;预告&quot;出现，是后续课程的骨架，先建立直觉。</p>
+<h3 id="h-8-1-正向传播">8.1 正向传播</h3>
+<p>数据从<strong>输入层 → 隐藏层 → 输出层</strong>，从左往右逐层计算，得到预测结果。</p>
+<h3 id="h-8-2-反向传播">8.2 反向传播</h3>
+<p>拿到预测结果后计算<strong>损失</strong>，再拿着损失从右往左**逐层更新权重 <span class="zb-math zb-math-inline"><i class="zb-var">w</i></span> 与偏置 <span class="zb-math zb-math-inline"><i class="zb-var">b</i></span>。</p>
+<p>一轮完整训练是一个循环：</p>
+<pre class="zb-code" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code>正向传播算预测
+      ↓
+   计算损失 <span class="tk-cls">L</span>
+      ↓
+反向传播更新参数
+      ↓
+（回到第一步，重新正向传播）</code><button class="copy-btn" type="button">复制</button></pre>
+<p>参数越更新越接近正确值，模型拟合效果越来越好。</p>
+<h3 id="h-8-3-参数量是怎么数出来的">8.3 参数量是怎么数出来的</h3>
+<p>每个神经元与上一层<strong>所有</strong>神经元相连，每条连接对应一个权重 <span class="zb-math zb-math-inline"><i class="zb-var">w</i></span>，再加上一个偏置 <span class="zb-math zb-math-inline"><i class="zb-var">b</i></span>。</p>
+<p>设上一层有 <span class="zb-math zb-math-inline"><span class="zb-script"><span class="zb-base"><i class="zb-var">d</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">l</i><span class="zb-op">-</span><span class="zb-digit">1</span></span></span></span></span> 个神经元，本层有 <span class="zb-math zb-math-inline"><span class="zb-script"><span class="zb-base"><i class="zb-var">d</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">l</i></span></span></span></span> 个，则本层参数量为：</p>
+<div class="zb-math zb-math-block"><span class="zb-text">#</span><span class="zb-script"><span class="zb-base"><span class="zb-text">params</span></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">l</i></span></span></span><span class="zb-op">=</span><span class="zb-textchar">(</span><span class="zb-script"><span class="zb-base"><i class="zb-var">d</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">l</i><span class="zb-op">-</span><span class="zb-digit">1</span></span></span></span><span class="zb-op">+</span><span class="zb-digit">1</span><span class="zb-textchar">)</span><span class="zb-sym">×</span><span class="zb-script"><span class="zb-base"><i class="zb-var">d</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">l</i></span></span></span></div>
+<p>课程中的具体例子：</p>
+<table><thead><tr><th style="text-align:center">上一层神经元数</th><th style="text-align:center">本层单个神经元所需参数</th><th style="text-align:left">构成</th></tr></thead><tbody><tr><td style="text-align:center">5</td><td style="text-align:center">6</td><td style="text-align:left">5 个 <span class="zb-math zb-math-inline"><i class="zb-var">w</i></span> + 1 个 <span class="zb-math zb-math-inline"><i class="zb-var">b</i></span></td></tr><tr><td style="text-align:center">6</td><td style="text-align:center">7</td><td style="text-align:left">6 个 <span class="zb-math zb-math-inline"><i class="zb-var">w</i></span> + 1 个 <span class="zb-math zb-math-inline"><i class="zb-var">b</i></span></td></tr></tbody></table>
+<details class="zb-fold zb-fold-info"><summary class="zb-fold-head">由此理解&quot;7B&quot;是什么意思</summary><div class="zb-fold-body"><p>全网参数量就是这样一个一个加起来的。<span class="zb-math zb-math-inline"><span class="zb-digit">1</span><span class="zb-text">B</span><span class="zb-op">=</span><span class="zb-digit">1</span><span class="zb-script"><span class="zb-base"><span class="zb-digit">0</span></span><span class="zb-scripts"><span class="zb-sup"><span class="zb-digit">9</span></span><span class="zb-sub"></span></span></span></span>（十亿），所以：</p>
+<ul><li><span class="zb-math zb-math-inline"><span class="zb-digit">1</span><span class="zb-textchar">.</span><span class="zb-digit">5</span><span class="zb-text">B</span><span class="zb-op">=</span><span class="zb-digit">1</span><span class="zb-digit">5</span></span> 亿参数</li><li><span class="zb-math zb-math-inline"><span class="zb-digit">7</span><span class="zb-text">B</span><span class="zb-op">=</span><span class="zb-digit">7</span><span class="zb-digit">0</span></span> 亿参数</li></ul>
+<p>大模型的&quot;B&quot;不是字节（byte），而是<strong>参数量</strong>（billion）。</p></div></details>
+<h3 id="h-8-4-权重更新公式">8.4 权重更新公式</h3>
+<div class="zb-math zb-math-block"><i class="zb-var">w</i><span class="zb-sym">←</span><i class="zb-var">w</i><span class="zb-op">-</span><span class="zb-sym">η</span><span class="zb-sym">·</span><span class="zb-frac"><span class="zb-num"><span class="zb-sym">∂</span><i class="zb-var">L</i></span><span class="zb-den"><span class="zb-sym">∂</span><i class="zb-var">w</i></span></span></div>
+<p>其中 <span class="zb-math zb-math-inline"><span class="zb-sym">η</span></span> 为学习率，<span class="zb-math zb-math-inline"><span class="zb-frac"><span class="zb-num"><span class="zb-sym">∂</span><i class="zb-var">L</i></span><span class="zb-den"><span class="zb-sym">∂</span><i class="zb-var">w</i></span></span></span> 为损失对权重的梯度。</p>
+<details class="zb-fold zb-fold-warning"><summary class="zb-fold-head">这个公式后面天天用</summary><div class="zb-fold-body"><p>它是动量法、AdaGrad、RMSProp、Adam 等一系列优化算法的共同起点。后续讲梯度下降优化时，所有变体都是在这个式子上改&quot;梯度怎么算&quot;或&quot;步长怎么取&quot;。</p></div></details>
+<h2 id="h-9-知识地图总览">9. 知识地图总览</h2>
+<p>把本篇所有概念压缩成一张图：</p>
+<pre class="zb-code" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code>人工智能 <span class="tk-cls">AI</span>
+└── 机器学习 <span class="tk-cls">ML</span>（特征工程由人做）
+    └── 深度学习 <span class="tk-cls">DL</span>（特征工程由算法做）
+        ├── 数据载体：张量 <span class="tk-cls">Tensor</span>（只能是数值）
+        ├── 基本单元：神经元（加权求和 + 激活函数）
+        ├── 基本结构：输入层 → 隐藏层 × n → 输出层
+        │              └── 深度 = 隐藏层层数
+        ├── 连接方式：全连接（每个神经元连上一层全部）
+        ├── 训练方式：正向传播 → 算损失 → 反向传播更新参数
+        ├── 四大特点：多层非线性 / 自动提特征 / 大数据算力 / 黑盒
+        ├── 主要模型
+        │   ├── <span class="tk-cls">CNN</span> → 图像 → <span class="tk-cls">CV</span>
+        │   ├── <span class="tk-cls">RNN</span> → 文本语音 → <span class="tk-cls">NLP</span>
+        │   ├── <span class="tk-cls">AutoEncoder</span> → 降维
+        │   ├── <span class="tk-cls">GAN</span> → 生成
+        │   ├── <span class="tk-cls">Transformer</span> → 大模型底座
+        │   ├── <span class="tk-cls">DRL</span> → 决策
+        │   └── <span class="tk-cls">GNN</span> → 图数据
+        └── 四大场景：<span class="tk-cls">CV</span> / <span class="tk-cls">NLP</span> / 推荐系统 / 多模态大模型</code><button class="copy-btn" type="button">复制</button></pre>
+<h2 id="h-10-速记与自测">10. 速记与自测</h2>
+<h3 id="h-10-1-必背清单">10.1 必背清单</h3>
+<table><thead><tr><th style="text-align:center">编号</th><th style="text-align:left">内容</th><th style="text-align:left">关键词</th></tr></thead><tbody><tr><td style="text-align:center">1</td><td style="text-align:left">三个缩写</td><td style="text-align:left">CNN 图像 / RNN 文本 / ANN 基础</td></tr><tr><td style="text-align:center">2</td><td style="text-align:left">四个特点</td><td style="text-align:left">多层非线性、自动提特征、大数据算力、可解释性差</td></tr><tr><td style="text-align:center">3</td><td style="text-align:left">四个场景</td><td style="text-align:left">CV、NLP、推荐系统、多模态大模型</td></tr><tr><td style="text-align:center">4</td><td style="text-align:left">四个阶段</td><td style="text-align:left">符号主义 → 统计主义 → 神经网络 → 大模型</td></tr><tr><td style="text-align:center">5</td><td style="text-align:left">两个公式</td><td style="text-align:left"><span class="zb-math zb-math-inline"><i class="zb-var">z</i><span class="zb-op">=</span><span class="zb-script"><span class="zb-base"><i class="zb-var">w</i></span><span class="zb-scripts"><span class="zb-sup"><i class="zb-var">T</i></span><span class="zb-sub"></span></span></span><i class="zb-var">x</i><span class="zb-op">+</span><i class="zb-var">b</i></span>；<span class="zb-math zb-math-inline"><i class="zb-var">w</i><span class="zb-sym">←</span><i class="zb-var">w</i><span class="zb-op">-</span><span class="zb-sym">η</span><span class="zb-sym">∇</span><i class="zb-var">L</i></span></td></tr></tbody></table>
+<h3 id="h-10-2-自测题">10.2 自测题</h3>
+<details class="zb-fold zb-fold-info" open><summary class="zb-fold-head">自测</summary><div class="zb-fold-body"><ol><li>深度学习的&quot;深度&quot;指的是什么？画 3 个并排的神经元算几层？</li><li>输入层神经元个数由什么决定？</li><li>为什么神经网络必须有激活函数？</li><li>机器学习与深度学习最本质的区别是什么？</li><li>为什么张量里不能放字符串？</li><li>卷积层与池化层各自的作用是什么？</li><li>&quot;7B 模型&quot;中的 B 指什么？大致怎么算出来的？</li><li>反向传播更新的到底是什么？</li></ol></div></details>
+<details class="zb-fold zb-fold-success"><summary class="zb-fold-head">参考答案要点</summary><div class="zb-fold-body"><ol><li>隐藏层层数；1 层。</li><li>样本的特征数（列数）。</li><li>否则多层叠加仍是线性变换，只能回归不能分类。</li><li>特征工程由人做还是由算法自动提取。</li><li>底层运算全是数值运算，网络只处理数字之间的关系。</li><li>卷积层提取局部特征（卷积核 → 特征图）；池化层降维。</li><li>billion，十亿参数；由每层 <span class="zb-math zb-math-inline"><span class="zb-textchar">(</span><span class="zb-script"><span class="zb-base"><i class="zb-var">d</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">l</i><span class="zb-op">-</span><span class="zb-digit">1</span></span></span></span><span class="zb-op">+</span><span class="zb-digit">1</span><span class="zb-textchar">)</span><span class="zb-sym">×</span><span class="zb-script"><span class="zb-base"><i class="zb-var">d</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">l</i></span></span></span></span> 累加得到。</li><li>各层的权重 <span class="zb-math zb-math-inline"><i class="zb-var">w</i></span> 与偏置 <span class="zb-math zb-math-inline"><i class="zb-var">b</i></span>。</li></ol></div></details>
+<h2 id="h-附录">附录</h2>
+<h3 id="h-a-术语中英对照">A. 术语中英对照</h3>
+<table class="zb-tuack"><thead><tr><th style="text-align:left">中文</th><th style="text-align:left">英文 / 缩写</th><th style="text-align:left">备注</th></tr></thead><tbody><tr><td style="text-align:left">人工智能</td><td style="text-align:left">Artificial Intelligence, AI</td><td style="text-align:left">最外层概念</td></tr><tr><td style="text-align:left">机器学习</td><td style="text-align:left">Machine Learning, ML</td><td style="text-align:left">实现 AI 的途径</td></tr><tr><td style="text-align:left">深度学习</td><td style="text-align:left">Deep Learning, DL</td><td style="text-align:left">ML 的子集</td></tr><tr><td style="text-align:left">卷积神经网络</td><td style="text-align:left">CNN</td><td style="text-align:left">处理图像</td></tr><tr><td style="text-align:left">循环神经网络</td><td style="text-align:left">RNN</td><td style="text-align:left">处理序列</td></tr><tr><td style="text-align:left">人工神经网络</td><td style="text-align:left">ANN</td><td style="text-align:left">CNN 与 RNN 的公共基础</td></tr><tr><td style="text-align:left">反向传播</td><td style="text-align:left">BP, Back Propagation</td><td style="text-align:left">1986 年发表</td></tr><tr><td style="text-align:left">特征图</td><td style="text-align:left">Feature Map</td><td style="text-align:left">卷积的输出</td></tr><tr><td style="text-align:left">卷积核 / 滤波器</td><td style="text-align:left">Kernel / Filter</td><td style="text-align:left">提取局部特征</td></tr><tr><td style="text-align:left">池化层</td><td style="text-align:left">Pooling Layer</td><td style="text-align:left">降维</td></tr><tr><td style="text-align:left">词嵌入层</td><td style="text-align:left">Embedding Layer</td><td style="text-align:left">全课最难</td></tr><tr><td style="text-align:left">全连接层</td><td style="text-align:left">Linear / FC</td><td style="text-align:left">Fully Connected</td></tr><tr><td style="text-align:left">计算机视觉</td><td style="text-align:left">CV, Computer Vision</td><td style="text-align:left">CNN 的进阶方向</td></tr><tr><td style="text-align:left">自然语言处理</td><td style="text-align:left">NLP</td><td style="text-align:left">RNN 的进阶方向</td></tr><tr><td style="text-align:left">生成对抗网络</td><td style="text-align:left">GAN</td><td style="text-align:left">图像生成</td></tr><tr><td style="text-align:left">自编码器</td><td style="text-align:left">AutoEncoder</td><td style="text-align:left">无监督降维</td></tr><tr><td style="text-align:left">人工智能生成内容</td><td style="text-align:left">AIGC</td><td style="text-align:left">当前阶段</td></tr></tbody></table>
+<h3 id="h-b-机器学习-vs-深度学习">B. 机器学习 vs 深度学习</h3>
+<table class="zb-tuack"><thead><tr><th style="text-align:left">对比维度</th><th style="text-align:left">机器学习</th><th style="text-align:left">深度学习</th></tr></thead><tbody><tr><td style="text-align:left">与 AI 的关系</td><td style="text-align:left">实现途径</td><td style="text-align:left">机器学习的子集</td></tr><tr><td style="text-align:left">特征工程</td><td style="text-align:left">人工设计与筛选</td><td style="text-align:left">算法自动提取</td></tr><tr><td style="text-align:left">数据需求</td><td style="text-align:left">中小规模、结构化</td><td style="text-align:left">大规模、高维</td></tr><tr><td style="text-align:left">可解释性</td><td style="text-align:left">较强</td><td style="text-align:left">较弱（黑盒）</td></tr><tr><td style="text-align:left">硬件依赖</td><td style="text-align:left">CPU 即可</td><td style="text-align:left">依赖 GPU</td></tr><tr><td style="text-align:left">典型流程</td><td style="text-align:left">六步固定流程</td><td style="text-align:left">端到端训练</td></tr><tr><td style="text-align:left">调参方式</td><td style="text-align:left">网格搜索 + 交叉验证</td><td style="text-align:left">依赖实验与经验</td></tr></tbody></table></div>
+<section class="interactions" aria-label="互动区">
+<div class="interactions-head"><span class="interactions-star" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M 44.3 14.0 Q 50.0 6.0 55.7 14.0 L 61.1 21.5 Q 65.9 28.2 73.7 30.6 L 82.5 33.4 Q 91.8 36.4 86.0 44.3 L 80.5 51.8 Q 75.7 58.3 75.7 66.5 L 75.8 75.8 Q 75.9 85.6 66.6 82.5 L 57.8 79.6 Q 50.0 77.0 42.2 79.6 L 33.4 82.5 Q 24.1 85.6 24.2 75.8 L 24.3 66.5 Q 24.3 58.3 19.5 51.8 L 14.0 44.3 Q 8.2 36.4 17.5 33.4 L 26.3 30.6 Q 34.1 28.2 38.9 21.5 Z"/></svg></span><div>
+<h2>留言</h2><p>留言直接显示在这里，写在页面上、用 GitHub 账号确认发布；👍 点赞、在 Issue 下回复，留言会长期存档到本站仓库；无广告、无追踪。</p></div></div>
+<div class="zb-composer" id="zb-composer"><div class="zb-composer-label-row"><label class="zb-composer-label" for="zb-composer-input">写下想说的话</label><button class="zb-composer-md" type="button" id="zb-composer-md" aria-pressed="false" title="支持 Markdown 语法：**加粗**、*斜体*、~~删除线~~、`代码`、[链接](url)、引用、列表等">预览 Markdown</button></div><textarea class="zb-composer-input" id="zb-composer-input" rows="3" maxlength="2000" placeholder="路过、读后感，或者只是打个招呼…（支持 Markdown 语法）"></textarea><div class="zb-composer-preview" id="zb-composer-preview" hidden aria-live="polite"></div><div class="zb-composer-bar"><span class="zb-composer-tip">支持 Markdown · 提交后需站长确认再公开 · 发布需 GitHub 账号</span><span class="zb-composer-count" id="zb-composer-count">0 / 2000</span><button class="interactions-btn primary" type="button" id="zb-composer-submit">发布留言</button></div><p class="zb-composer-after" id="zb-composer-after" hidden>已打开 GitHub 发布页，登录后确认提交；站长审核通过后才会显示在这里。</p></div>
+<div class="zb-slot" id="zb-slot"><div id="zb-live-host"></div>
+<!-- ZB_ARCHIVE:BEGIN -->
+<div class="zb-archive zb-empty" id="zb-archive"><span class="zb-empty-star" aria-hidden="true">✦</span><p class="zb-empty-title">还没有留言</p><p class="zb-empty-note">在上方写下第一句话吧，留言会长期保存在本站仓库里，站长确认后公开。</p></div>
+<!-- ZB_ARCHIVE:END -->
+<p class="zb-live-note" id="zb-live-note" hidden>实时同步暂不可用 · 已显示站内存档</p>
+</div>
+<p class="interactions-hint" id="interactions-hint" hidden></p>
+<div class="interactions-links"><a href="https://github.com/ZXY-cc/zxy-cc.github.io/issues" target="_blank" rel="noopener nofollow">留言仓库 ↗</a><span aria-hidden="true">·</span><a href="https://github.com/ZXY-cc/zxy-cc.github.io/issues/new?title=%E7%95%99%E8%A8%80%20%7C%20p-mxadelowqiqi" target="_blank" rel="noopener nofollow">在 GitHub 写 ↗</a></div>
+</section>
+</article>
+<p class="back"><a href="/#/post/p-mxadelowqiqi">在站点中打开 →</a></p>
+<footer class="mirror-badge">静态页面 · 无追踪 · 轻量交互 · 有星光、有梦想</footer>
+</div>
+<script src="../assets/comments-data.js?v=v11.8.5-92db838fc8e0d9d0"></script>
+<script src="../assets/comment-archive.js?v=v11.8.5-92db838fc8e0d9d0"></script>
+<script src="../assets/interactions-config.js?v=v11.8.5-92db838fc8e0d9d0"></script>
+<script src="../assets/interactions.js?v=v11.8.5-92db838fc8e0d9d0"></script>
+<script src="../assets/issues-live.js?v=v11.8.5-92db838fc8e0d9d0"></script>
+<script src="../assets/likes.js?v=v11.8.5-92db838fc8e0d9d0"></script>
+<script>window.ZBInteractions && window.ZBInteractions.mount("p-mxadelowqiqi");
+window.ZBLive && window.ZBLive.mount("p-mxadelowqiqi");
+window.ZBLikes && window.ZBLikes.mount();</script>
+<script>document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var a=t.closest('a[data-md-link="inner"]');if(!a)return;if(e.preventDefault)e.preventDefault();location.href=location.origin+(a.getAttribute('href')||'/')});
+(function(){var navs=document.querySelectorAll('nav.toc[data-toc-levels]');if(!navs.length)return;var hs=document.querySelectorAll('h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]'),all=[];var e=function(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};for(var i=0;i<hs.length;i++){var id=hs[i].getAttribute('id');if(id&&id.indexOf('h-')===0)all.push({lev:parseInt(String(hs[i].tagName||'h2').slice(1),10)||2,id:id,text:String(hs[i].textContent||'').trim()})}for(var j=0;j<navs.length;j++){var nav=navs[j],list=nav.querySelector('.toc-list');if(!list)continue;var raw=String(nav.getAttribute('data-toc-levels')||'').split(/[,,，\s]+/),lv=[];for(var k=0;k<raw.length;k++){var n=parseInt(raw[k],10);if(n>=1&&n<=6&&lv.indexOf(n)<0)lv.push(n)}var picked=all.filter(function(it){return !lv.length||lv.indexOf(it.lev)>=0});list.innerHTML=picked.length?picked.map(function(it){return '<a class="toc-item" href="#'+e(it.id)+'">'+e(it.text)+'</a>'}).join(''):'<span class="toc-empty">还没有符合条件的标题</span>';if(picked.length)nav.removeAttribute('hidden');else nav.setAttribute('hidden','')}})();
+/* 多语言代码标签组切换（与 markdown.js bindCodeTabs 同款委托，静态阅读版无 ZBMD 时兜底） */
+document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var b=t.closest('.zb-tab');if(!b)return;var bar=b.parentNode,box=bar&&bar.parentNode;if(!box)return;var k=b.getAttribute('data-zbtab');Array.prototype.forEach.call(box.children,function(el){if(!el||el.tagName!=='PRE')return;if(el.getAttribute('data-zbpre')===k)el.removeAttribute('hidden');else el.setAttribute('hidden','')});Array.prototype.forEach.call(bar.children,function(el){if(el.classList)el.classList.toggle('on',el===b)})});</script>
+</body>
+</html>
