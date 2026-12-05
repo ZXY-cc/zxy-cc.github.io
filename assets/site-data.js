@@ -679,7 +679,7 @@ window.STUDIO_DATA = {
     },
     {
       "slug": "p-mxadj0elhx71",
-      "title": "Pt2.PyTorch张量基础：创建、类型与常用API",
+      "title": "Pt2.张量基础：创建、类型与常用API",
       "date": "2026-12-05",
       "tags": [
         "A",
