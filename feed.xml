@@ -16,6 +16,14 @@
     <summary>:::cont 2 ::: 0. 导读：这一节在整门课中的位置 :::succ 一句话概括 {open} 机器学习在 图像 和 文本 两类数据上能力较弱，于是分别发展出 CNN 与 RNN ；两者共同的底层是 ANN ，共同的数学载体是 张量 ，共同的实现工具是 PyTorch 。 课程给出的学习路径是一条单向的依赖链： :::info 为什么要先学 ANN CNN 与 RNN 的结构不同，但……</summary>
   </entry>
   <entry>
+    <title>Pt2.PyTorch张量基础：创建、类型与常用API</title>
+    <id>https://zxy-blog.top/posts/p-mxadj0elhx71.html</id>
+    <link rel="alternate" href="https://zxy-blog.top/posts/p-mxadj0elhx71.html"/>
+    <link rel="alternate" type="text/html" href="https://zxy-blog.top/#/post/p-mxadj0elhx71"/>
+    <updated>2026-12-05T00:00:00Z</updated>
+    <summary>:::cont 2 ::: 0. 导读：本节的知识位置 上一节建立了概念地图，这一节开始落地。所有网络——无论 ANN、CNN 还是 RNN——底层处理的都是 张量 ，所以张量是整门课的&quot;第一块砖&quot;。 :::succ 本节学习目标（PPT 原文） {open} 1. 掌握张量创建方法 2. 知道线性和随机张量的创建方法 3. 知道 0 和 1 张量的创建方法 4. 知道张量元素类型的转换方法……</summary>
+  </entry>
+  <entry>
     <title>博客版本日志</title>
     <id>https://zxy-blog.top/posts/blog-changelog.html</id>
     <link rel="alternate" href="https://zxy-blog.top/posts/blog-changelog.html"/>
