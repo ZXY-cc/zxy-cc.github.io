@@ -689,22 +689,24 @@
      qualityNow 供脚本判断是否需要跑逐帧光幕；切换即时生效，无需刷新。 */
   var QUALITY_KEY = 'zb-quality';
   var QUALITY_OPTS = [
-    { id: 'ultra', name: '高', desc: '全部美术效果：108 星 / 16 花瓣、常驻 10 + 快速 8 流星、8 个游走花朵、实时毛玻璃、鼠标斥力与光幕（默认档）' },
-    { id: 'high', name: '中', desc: '保留多数效果，只省下最耗性能的实时毛玻璃：108 星 / 14 花瓣、流星 7 + 5、斥力与光幕全开' },
-    { id: 'mid', name: '低', desc: '阅读优先：背景不放任何花瓣、星星、花朵与流星，也没有流萤、斥力、光幕、卡片高光与启动闪屏，只留静态水彩天空' }
+    { id: 'ultra', name: '高', desc: '全部美术效果（默认）' },
+    { id: 'high', name: '中', desc: '只省下实时毛玻璃' },
+    { id: 'mid', name: '低', desc: '阅读优先，只留静态天空' },
+    { id: 'none', name: '空', desc: '纯白 / 纯深色底，无任何装饰' }
   ];
   var QUALITY_SPEC = [
-    ['星星 / 花瓣', '108 / 16', '108 / 14', '无 / 无'],
-    ['星点漂移', '开启', '开启', '无'],
-    ['花朵与爱心', '8 个 · 游走', '8 个 · 游走', '无'],
-    ['流星', '常驻 10 + 快速 8', '常驻 7 + 快速 5', '无'],
-    ['流萤', '夜间 8 只', '夜间 8 只', '无'],
-    ['鼠标斥力', '开启', '开启', '关闭'],
-    ['鼠标光幕 / 尾迹', '开启', '开启', '关闭'],
-    ['卡片高光', '开启', '开启', '关闭'],
-    ['实时毛玻璃', '开启', '关闭', '关闭'],
-    ['代码高亮', 'Woodfish 配色', 'Woodfish 配色', 'Woodfish 配色'],
-    ['入场动画', '开启', '开启', '开启']
+    ['星星 / 花瓣', '108 / 16', '108 / 14', '无 / 无', '无 / 无'],
+    ['星点漂移', '开启', '开启', '无', '无'],
+    ['花朵与爱心', '8 个 · 游走', '8 个 · 游走', '无', '无'],
+    ['流星', '常驻 10 + 快速 8', '常驻 7 + 快速 5', '无', '无'],
+    ['流萤', '夜间 8 只', '夜间 8 只', '无', '无'],
+    ['鼠标斥力', '开启', '开启', '关闭', '关闭'],
+    ['鼠标光幕 / 尾迹', '开启', '开启', '关闭', '关闭'],
+    ['卡片高光', '开启', '开启', '关闭', '关闭'],
+    ['实时毛玻璃', '开启', '关闭', '关闭', '关闭'],
+    ['背景', '水彩天空', '水彩天空', '静态水彩天空', '纯白 / 纯深色'],
+    ['代码高亮', 'Woodfish 配色', 'Woodfish 配色', 'Woodfish 配色', 'Woodfish 配色'],
+    ['入场动画', '开启', '开启', '开启', '开启']
   ];
   var qualityNow = 'ultra';
   /* 用户没选过画质时，按设备能力自动降档：内存/核心极少直接给阅读档，
@@ -906,7 +908,25 @@
   document.addEventListener('change', function (e) {
     var t = e.target;
     var k = t && t.getAttribute ? t.getAttribute('data-font-sel') : null;
-    if (k) { saveFont(k, t.value); applyFonts(); return; }
+    if (k) {
+      saveFont(k, t.value);
+      applyFonts();
+      var fnow = document.getElementById('font-state');
+      if (fnow) fnow.textContent = fontNoteNow();
+      return;
+    }
+    if (t && t.getAttribute && t.getAttribute('data-quality') !== null) {
+      var qv0 = t.value;
+      var okQ = false;
+      for (var qi = 0; qi < QUALITY_OPTS.length; qi++) if (QUALITY_OPTS[qi].id === qv0) okQ = true;
+      if (okQ) {
+        saveQuality(qv0);
+        applyQuality(qv0);
+        var qnoteEl = document.getElementById('quality-current');
+        if (qnoteEl) qnoteEl.textContent = qualityName(qv0);
+      }
+      return;
+    }
     if (t && t.getAttribute && t.getAttribute('data-roll-mode') !== null) {
       var rm = t.value;
       if (rm === 'all' || rm === 'part' || rm === 'off') {
@@ -955,35 +975,63 @@
   });
   function qualitySpecHtml() {
     var head = '<thead><tr><th scope="col">效果</th><th scope="col">高</th>' +
-      '<th scope="col">中</th><th scope="col">低</th></tr></thead>';
+      '<th scope="col">中</th><th scope="col">低</th><th scope="col">空</th></tr></thead>';
     var body = '<tbody>' + QUALITY_SPEC.map(function (r) {
       return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) +
-        '</td><td>' + esc(r[2]) + '</td><td>' + esc(r[3]) + '</td></tr>';
+        '</td><td>' + esc(r[2]) + '</td><td>' + esc(r[3]) + '</td><td>' + esc(r[4]) + '</td></tr>';
     }).join('') + '</tbody>';
-    /* 效果对照表默认折叠：外层用 0fr → 1fr 的网格行高过渡（等价于 height 0 → auto），
-       同时淡入淡出，动画节奏参考 Kirameku 说说页的 0.3s 展开/收起 */
-    return '<div class="q-spec-panel" id="q-spec-panel" aria-hidden="true">' +
-      '<div class="q-spec-inner"><div class="q-spec-wrap"><table class="q-spec">' +
-      head + body + '</table></div></div></div>';
+    return helpPanel('q-spec-panel',
+      '<div class="q-spec-wrap"><table class="q-spec">' + head + body + '</table></div>' +
+      '<p class="set-help-note">「空」档把整层水彩天空一起撤掉：晴天是纯白底、星夜是纯深色底，' +
+      '星星、花瓣、花朵、流星、流萤与光幕都不渲染，也不跑毛玻璃，是最省性能的一档。</p>');
+  }
+  /* 设置页的统一选项：等宽、等高、同圆角的单选卡（圆点在左、名称与一句说明在右），
+     与问号面板一起构成「标题 → 选项 → 说明 → 当前状态」的固定节奏。 */
+  function setOpt(name, value, checked, label, desc, attr) {
+    return '<label class="set-opt"><input type="radio" name="' + name + '" value="' + esc(value) + '"' +
+      (checked ? ' checked' : '') + (attr || '') + '>' +
+      '<span class="set-text"><b>' + esc(label) + '</b>' +
+      (desc ? '<small>' + esc(desc) + '</small>' : '') + '</span></label>';
+  }
+  function helpBtn(id, label) {
+    return '<button class="q-help" type="button" data-help="' + id + '" aria-expanded="false" ' +
+      'aria-controls="' + id + '" aria-label="展开' + esc(label) + '" title="展开' + esc(label) + '">?</button>';
+  }
+  function helpPanel(id, inner) {
+    return '<div class="q-spec-panel set-help" id="' + id + '" aria-hidden="true">' +
+      '<div class="q-spec-inner"><div class="set-help-inner">' + inner + '</div></div></div>';
+  }
+  function fontLabel(kind) {
+    var opts = fontOpts(kind), v = readFont(kind);
+    for (var i = 0; i < opts.length; i++) if (opts[i].id === v) return opts[i].name;
+    return '默认';
+  }
+  function fontNoteNow() {
+    return '当前：中文 ' + fontLabel('cn') + ' · 英文 ' + fontLabel('en') +
+      ' · 代码 ' + fontLabel('code') + ' · 公式 ' + fontLabel('tex') + '。切换后立即生效，偏好只保存在这台设备。';
   }
   function renderSettings() {
     var cur = readQuality(), quick = readQuickCount(), rmode = readRollMode();
-    var opts = QUALITY_OPTS.map(function (o) {
-      var on = o.id === cur;
-      return '<button class="quality-item' + (on ? ' on' : '') + '" type="button" role="radio"' +
-        ' aria-checked="' + (on ? 'true' : 'false') + '" data-quality="' + o.id + '">' +
-        '<span class="q-mark" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#puffy-star"/></svg></span>' +
-        '<b>' + esc(o.name) + '</b><small>' + esc(o.desc) + '</small></button>';
+    var qualityOpts = QUALITY_OPTS.map(function (o) {
+      return setOpt('zb-quality', o.id, o.id === cur, o.name, o.desc, ' data-quality');
+    }).join('');
+    var fsFull = FS_OPTS.map(function (o) {
+      return setOpt('zb-fs', o[0], o[0] === readFs(), o[0] === 'normal' ? o[1] + ' · 默认' : o[1], o[2], ' data-fs');
+    }).join('');
+    var quickOpts = QUICK_OPTS.map(function (n) {
+      var desc = n === 1 ? '只显示最新一条' : n === 3 ? '默认，自动轮播' : '轮播更长';
+      return setOpt('zb-quick-count', String(n), quick === n, n + ' 条', desc, ' data-quick-count');
+    }).join('');
+    var clickOpts = CLICK_OPTS.map(function (o) {
+      return setOpt('zb-click-area', o[0], o[0] === readClick(), o[1],
+        o[0] === 'card' ? '整张卡片都能点 · 默认' : '只有「阅读全文」能点', ' data-click-area');
     }).join('');
     var rollOpts = [
-      ['all', '所有', '所有滚动数字都滚（统计大数字 + 浏览量 + 点赞量）'],
-      ['part', '部分', '仅首页卡片与归档的彩色大数字滚动'],
+      ['all', '所有', '统计、浏览、点赞都滚'],
+      ['part', '部分', '默认 · 仅彩色大数字滚动'],
       ['off', '关闭', '所有数字直接显示']
     ].map(function (o) {
-      var on = o[0] === rmode;
-      return '<label class="opt-item"><input type="radio" name="zb-roll-mode" value="' + o[0] +
-        '" data-roll-mode' + (on ? ' checked' : '') + '><span><b>' + o[1] + '</b>' +
-        (o[0] === 'part' ? '<i>默认</i>' : '') + '<i>' + o[2] + '</i></span></label>';
+      return setOpt('zb-roll-mode', o[0], o[0] === rmode, o[1], o[2], ' data-roll-mode');
     }).join('');
     var fontNote = '中文字体默认 PingFang SC，本机没装这套字形时按雅黑 / 思源黑顺序回落到最接近的观感；选「默认」则完全交给系统中文栈。' +
       '代码字体选 JetBrains Maple Mono 时，代码里的中文也用它' +
@@ -993,92 +1041,93 @@
       '等宽字形随站点自带，手机、平板等没装本机字体的设备也会显示同一套字体；' +
       'LaTeX 字体只作用于公式：默认 Computer Modern（随站点自带的开源字体），选「默认」则改用系统数学字体。';
     return pageHead('设置', '把偏好留在这台设备上', 'SETTINGS') +
+      /* 「画质」：四档等宽卡片 + 问号里的效果对照表 */
       '<section class="settings-card glass reveal" aria-label="站点设置">' +
-      '<div class="settings-block"><div class="settings-info">' +
-      '<h2>画质<button class="q-help" type="button" data-qspec-toggle aria-expanded="false" ' +
-      'aria-controls="q-spec-panel" aria-label="展开画质效果对照表" title="查看三档效果对照">?</button></h2>' +
+      '<div class="settings-block stack">' +
+      '<div class="settings-info"><h2>画质' + helpBtn('q-spec-panel', '画质效果对照表') + '</h2>' +
       '<p>选择画面呈现的档位，切换后立即生效。偏好保存在本机浏览器里，不会上传到任何地方。</p></div>' +
-      '<div class="quality-group" role="radiogroup" aria-label="画质档位">' + opts + '</div></div>' +
+      '<div class="set-grid c4" role="radiogroup" aria-label="画质档位">' + qualityOpts + '</div>' +
       qualitySpecHtml() +
-      '<p class="settings-foot">当前画质：<b id="quality-current">' + esc(qualityName(cur)) +
-      '</b> · 首次访问默认高画质，展现全部美术效果；中画质保留多数效果、只省下最耗性能的实时毛玻璃；低画质是阅读档，花瓣、星星、花朵与流星全部清除，只留静态水彩天空。</p></section>' +
+      '<p class="settings-foot">当前画质：<b id="quality-current">' + esc(qualityName(cur)) + '</b></p></div></section>' +
+      /* 「字体」：四个下拉同宽同高，说明收进问号 */
       '<section class="settings-card glass reveal" aria-label="字体设置">' +
-      '<div class="settings-block"><div class="settings-info">' +
-      '<h2>字体</h2><p>设置网页的中英文字体、代码字体与 LaTeX 公式字体。切换后立即生效，字体随站点自带，任何设备都能显示；偏好只保存在本机。</p></div>' +
+      '<div class="settings-block stack">' +
+      '<div class="settings-info"><h2>字体' + helpBtn('font-help', '字体说明') + '</h2>' +
+      '<p>设置网页的中英文字体、代码字体与 LaTeX 公式字体，切换后立即生效；字体随站点自带，任何设备都能显示。</p></div>' +
       '<div class="font-group">' +
       '<label class="font-item">中文字体' + fontSelect('cn', FONT_CN_OPTS, readFont('cn')) + '</label>' +
       '<label class="font-item">英文字体' + fontSelect('en', FONT_EN_OPTS, readFont('en')) + '</label>' +
       '<label class="font-item">代码字体' + fontSelect('code', FONT_CODE_OPTS, readFont('code')) + '</label>' +
       '<label class="font-item">LaTeX 字体' + fontSelect('tex', FONT_TEX_OPTS, readFont('tex')) + '</label>' +
       '</div>' +
-      '<p class="settings-foot">' + esc(fontNote) + '</p></div></section>' +
-      /* 「字号」卡片：三档只改根节点变量，正文、导航、说明与标题一起走 */
+      helpPanel('font-help', '<p>' + esc(fontNote) + '</p>') +
+      '<p class="settings-foot" id="font-state">' + esc(fontNoteNow()) + '</p></div></section>' +
+      /* 「字号」：三档等宽卡片 */
       '<section class="settings-card glass reveal" aria-label="字号设置">' +
-      '<div class="settings-block stack"><div class="settings-info">' +
-      '<h2>字号</h2><p>控制全站正文、导航与说明文字的大小。切换后立即生效，偏好只保存在本机。</p></div>' +
-      '<div class="opt-group" role="radiogroup" aria-label="字号">' +
-      FS_OPTS.map(function (o) {
-        var on = o[0] === readFs();
-        return '<label class="opt-item"><input type="radio" name="zb-fs" value="' + o[0] +
-          '" data-fs' + (on ? ' checked' : '') + '><span><b>' + esc(o[1]) + '</b>' +
-          (o[0] === 'normal' ? '<i>默认</i>' : '') + '<i>' + esc(o[2]) + '</i></span></label>';
-      }).join('') + '</div>' +
+      '<div class="settings-block stack">' +
+      '<div class="settings-info"><h2>字号' + helpBtn('fs-help', '字号说明') + '</h2>' +
+      '<p>控制全站正文、导航与说明文字的大小，切换后立即生效，偏好只保存在本机。</p></div>' +
+      '<div class="set-grid c3" role="radiogroup" aria-label="字号">' + fsFull + '</div>' +
+      helpPanel('fs-help', '<p>三档只改字号变量，段落间距与栏宽不变：「偏小」贴近旧版密度，一屏能多看几行；' +
+        '「正常」是默认档；「偏大」把正文、导航、卡片与标题一起放大，读起来最省力。</p>') +
       '<p class="settings-foot" id="fs-state">' + esc(fsNote(readFs())) + '</p></div></section>' +
-      /* 「通用」卡片：日常会用到的偏好归在一起 */
+      /* 「通用」：两个子项各成一组，选项网格同样等宽 */
       '<section class="settings-card glass reveal" aria-label="通用设置">' +
-      '<div class="settings-block stack"><div class="settings-info">' +
-      '<h2>通用</h2><p>日常偏好集中在这张卡片里，切换后立即生效；偏好只保存在本机。</p></div>' +
-      '<div class="settings-sub"><h3>首页卡片轮流数</h3>' +
+      '<div class="settings-block stack">' +
+      '<div class="settings-info"><h2>通用</h2>' +
+      '<p>日常偏好集中在这张卡片里，切换后立即生效；偏好只保存在本机。</p></div>' +
+      '<div class="settings-sub"><h3>首页卡片轮流数' + helpBtn('quick-help', '轮播说明') + '</h3>' +
       '<p>设置首页每张卡片轮流展示几条内容。</p>' +
-      '<div class="opt-group" role="radiogroup" aria-label="首页卡片轮流数">' +
-      QUICK_OPTS.map(function (n) {
-        return '<label class="opt-item"><input type="radio" name="zb-quick-count" value="' + n +
-          '" data-quick-count' + (quick === n ? ' checked' : '') +
-          '><span><b>' + n + ' 条</b>' + (n === 3 ? '<i>默认</i>' : '') + '</span></label>';
-      }).join('') + '</div>' +
+      '<div class="set-grid c3" role="radiogroup" aria-label="首页卡片轮流数">' + quickOpts + '</div>' +
+      helpPanel('quick-help', '<p>每 5.6 秒自动切到下一条，鼠标悬停时暂停，底部圆点可直接跳到某一条；' +
+        '选「1 条」时不再轮换，只显示最新一条。</p>') +
       '<p class="settings-foot" id="quick-count-state">' + esc(quickCountNote(quick)) + '</p></div>' +
-      '<div class="settings-sub"><h3>点击链接区域</h3>' +
-      '<p>决定点哪里能进入内容详情。「卡片链接」整张卡片可点，最省事；「文字链接」只有「阅读全文 / 去看看」那行小字可点，适合滑动时容易误触的情况。</p>' +
-      '<div class="opt-group" role="radiogroup" aria-label="点击链接区域">' +
-      CLICK_OPTS.map(function (o) {
-        var on = o[0] === readClick();
-        return '<label class="opt-item"><input type="radio" name="zb-click-area" value="' + o[0] +
-          '" data-click-area' + (on ? ' checked' : '') + '><span><b>' + esc(o[1]) + '</b>' +
-          (o[0] === 'card' ? '<i>默认</i>' : '') + '<i>' + esc(o[2]) + '</i></span></label>';
-      }).join('') + '</div>' +
-      '<p class="settings-foot" id="click-area-state">' + esc(clickNote(readClick())) + '</p></div></div></section>' +
-      /* 「动画」卡片：数字滚动动画三档 */
+      '<div class="settings-sub"><h3>点击链接区域' + helpBtn('click-help', '点击区域说明') + '</h3>' +
+      '<p>决定点哪里能进入内容详情。</p>' +
+      '<div class="set-grid c2" role="radiogroup" aria-label="点击链接区域">' + clickOpts + '</div>' +
+      helpPanel('click-help', '<p>「卡片链接」整张卡片都能点，最省事；「文字链接」只有标题下方那行' +
+        '「阅读全文 / 去看看」能点，适合滑动时容易误触的情况。两种方式对首页卡片、文章卡片与相册卡片同时生效。</p>') +
+      '<p class="settings-foot" id="click-area-state">' + esc(clickNote(readClick())) + '</p></div>' +
+      '</div></section>' +
+      /* 「动画」：数字滚动三档 */
       '<section class="settings-card glass reveal" aria-label="动画设置">' +
-      '<div class="settings-block stack"><div class="settings-info">' +
-      '<h2>动画</h2><p>控制页面里数字的逐位滚动动画。切换后立即生效，偏好只保存在本机。</p></div>' +
-      '<div class="settings-sub"><h3>数字滚动动画</h3>' +
-      '<p>数字变化时每一位独立滚动（0~9 循环）。「所有」= 统计大数字与浏览量、点赞量都滚；「部分」= 仅首页卡片与归档的彩色大数字滚动；「关闭」= 全部直接显示。</p>' +
-      '<div class="opt-group" role="radiogroup" aria-label="数字滚动动画">' + rollOpts + '</div>' +
-      '<p class="settings-foot" id="roll-mode-state">' + esc(rollModeNote(rmode)) + '</p></div></div></section>' +
-      /* 「小猫」卡片：设置页只留出不出场这一个开关；
+      '<div class="settings-block stack">' +
+      '<div class="settings-info"><h2>动画</h2>' +
+      '<p>控制页面里数字的逐位滚动动画，切换后立即生效，偏好只保存在本机。</p></div>' +
+      '<div class="settings-sub"><h3>数字滚动动画' + helpBtn('roll-help', '滚动说明') + '</h3>' +
+      '<p>数字变化时每一位独立滚动（0~9 循环）。</p>' +
+      '<div class="set-grid c3" role="radiogroup" aria-label="数字滚动动画">' + rollOpts + '</div>' +
+      helpPanel('roll-help', '<p>「所有」= 统计大数字与浏览量、点赞量都滚；「部分」= 仅首页卡片与归档的彩色大数字滚动，' +
+        '浏览量、点赞量直接显示；「关闭」= 全部直接显示。</p>') +
+      '<p class="settings-foot" id="roll-mode-state">' + esc(rollModeNote(rmode)) + '</p></div>' +
+      '</div></section>' +
+      /* 「小猫」：设置页只留出不出场这一个开关；
          昵称、聊天接口与 SKILL 规范都收进「工坊 · 宠物」，不摆在公开的设置页上 */
       '<section class="settings-card glass reveal" aria-label="小猫设置">' +
-      '<div class="settings-block stack"><div class="settings-info">' +
-      '<h2>小猫</h2><p>右下角的站宠' + esc(nekoName()) + '：这里只管她出不出场。切换立即生效，偏好只保存在本机。</p></div>' +
-      '<div class="settings-sub"><h3>显示小猫</h3>' +
-      '<label class="no-count-item"><input type="checkbox" data-neko-show' +
-      (nekoShown() ? ' checked' : '') + '><span>显示右下角的站宠' + esc(nekoName()) + '（可拖动、聊天、喂小鱼干）</span></label>' +
+      '<div class="settings-block stack">' +
+      '<div class="settings-info"><h2>小猫</h2>' +
+      '<p>右下角的站宠' + esc(nekoName()) + '：这里只管她出不出场，切换立即生效，偏好只保存在本机。</p></div>' +
+      '<label class="set-check"><input type="checkbox" data-neko-show' +
+      (nekoShown() ? ' checked' : '') + '><span><b>显示站宠' + esc(nekoName()) +
+      '</b><small>可拖动、聊天、喂小鱼干</small></span></label>' +
       '<p class="settings-foot" id="neko-show-state">' +
       esc(nekoShown() ? '已开启：' + nekoName() + '常驻右下角；关闭后不会再出现，也不再下载它的资源。' :
         '已关闭：' + nekoName() + '不会再出现；重新打开后会自动回来（位置和大小保持原样）。') + '</p>' +
-      '<p class="settings-foot">她的昵称、聊天接口与 SKILL 规范都收在「工坊 · 宠物」里，只存在站长自己的浏览器中，访客看不到也改不到。</p></div>' +
+      '<p class="settings-note">她的昵称、聊天接口与 SKILL 规范都收在「工坊 · 宠物」里，只存在站长自己的浏览器中，访客看不到也改不到。</p>' +
       '</div></section>' +
       /* 浏览统计只对站长设备显示：普通访客用不上「本机不计入浏览量」 */
       (window.STUDIO && window.STUDIO.isOwner && window.STUDIO.isOwner() ?
       '<section class="settings-card glass reveal" aria-label="浏览统计">' +
-      '<div class="settings-block"><div class="settings-info">' +
-      '<h2>浏览统计</h2><p>页面只记录匿名访客的浏览次数，不采集身份信息。解锁过工坊的设备与预览态自动不计入；其它设备可在这里手动排除自己。</p></div>' +
-      '<label class="no-count-item"><input type="checkbox" data-no-count' +
-      (noCountOn() ? ' checked' : '') + '><span>本机不计入浏览量</span></label></div>' +
+      '<div class="settings-block stack">' +
+      '<div class="settings-info"><h2>浏览统计</h2>' +
+      '<p>页面只记录匿名访客的浏览次数，不采集身份信息。解锁过工坊的设备自动不计入；其它设备可在这里手动排除自己。</p></div>' +
+      '<label class="set-check"><input type="checkbox" data-no-count' +
+      (noCountOn() ? ' checked' : '') + '><span><b>本机不计入浏览量</b>' +
+      '<small>开启后这台设备浏览页面不再增加浏览数</small></span></label>' +
       '<p class="settings-foot" id="no-count-state">' +
       esc(noCountOn() ? '已开启：这台设备浏览页面不会再增加浏览数。' :
         '未开启：解锁过工坊的设备仍会自动排除，其它设备按普通访客计入。') +
-      '</p></section>' : '');
+      '</p></div></section>' : '');
   }
 
   /* ---------- 全局搜索 ---------- */
@@ -1195,9 +1244,17 @@
   /* 先摘掉 ::: 指令残片再压空白：plain() 会先把 [2] 当链接文本吃掉、
      留下一个孤零零的 "cont 2"，所以要在交给 plain 之前就把整段标记删掉。 */
   function stripBlockMarks(text) {
-    return String(text == null ? '' : text)
-      .replace(/:::[ \t]*[A-Za-z][\w-]*(?:\{[^}]*\}|\[[^\]]*\])?[ \t]*:::?/g, ' ')
-      .replace(/:::/g, ' ');
+    var t = String(text == null ? '' : text);
+    /* 目录指令（:::cont[2]::: / :::cont 2 :::）整段丢弃，不留 "cont 2" */
+    t = t.replace(/:::[ \t]*cont\b(?:[ \t]*\[[^\]\n]*\])?(?:[ \t]*\{[^}\n]*\})?[ \t]*\d*[ \t]*:::/g, ' ');
+    /* 有标题的开块：:::succ[一句话概括]{open} → 保留中括号里的标题，只丢关键字与参数 */
+    t = t.replace(/:::[ \t]*([A-Za-z][\w-]*)[ \t]*\[([^\]\n]*)\]/g, ' [$2] ');
+    /* 竖线区块 :::| 与残留的收块 ::: 单独清掉 */
+    t = t.replace(/:::[ \t]*\|/g, ' ').replace(/:::/g, ' ');
+    /* 无标题的开块与参数：:::info / {open} / {c} / {1} / {2,3} */
+    t = t.replace(/:::[ \t]*[A-Za-z][\w-]*/g, ' ');
+    t = t.replace(/\{(?:open|c|r|l|t|\d+(?:[ \t]*,[ \t]*\d+)*)\}/g, ' ');
+    return t;
   }
   function denseSummary(text) {
     var t = stripBlockMarks(text)
@@ -1214,10 +1271,14 @@
     var raw = String(p.markdown || '');
     if (raw) {
       raw = stripBlockMarks(raw);
+      /* 容器标题的中括号要留在卡片上，而 ZBMD.plain 会把 [ ] 一起当语法吃掉，
+         先用占位符护住，铺平后再原样放回 */
+      raw = raw.replace(/\[([^\]\n]+)\]/g, '\u0001$1\u0002');
       raw = (window.ZBMD && typeof window.ZBMD.plain === 'function')
         ? window.ZBMD.plain(raw)
         : raw.replace(/```[\s\S]*?```/g, ' ').replace(/<[^>]+>/g, ' ')
             .replace(/[#>*_`|]/g, ' ').replace(/\s+/g, ' ').trim();
+      raw = raw.replace(/\u0001/g, '[').replace(/\u0002/g, ']');
     } else if (p.body) {
       /* 基础文章与版本日志文章只有渲染后的 body：先去掉表格、代码块与标签再取纯文本 */
       raw = String(p.body).replace(/<table[\s\S]*?<\/table>/g, ' ')
@@ -2268,7 +2329,7 @@
             if (readClick() === 'text') {
               if (!textHit) { if (e.preventDefault) e.preventDefault(); return; }
             } else if (card.tagName !== 'A' && !node.closest('a, button, input, textarea, select, ' +
-                '[data-photo], [data-like], [data-qspec-toggle], [data-morder], [data-cfilter], ' +
+                '[data-photo], [data-like], [data-help], [data-morder], [data-cfilter], ' +
                 '[data-tfilter], [data-share], .photo-tile')) {
               var cardHref = card.getAttribute('data-card-href');
               if (cardHref) {
@@ -2308,9 +2369,11 @@
             window.ZBLikes.onLike(like);
             return;
           }
-          var specBtn = node.closest('[data-qspec-toggle]');
+          /* 设置页的问号：每个说明面板（画质对照表 / 字体 / 字号 / 轮播 / 点击区域 / 滚动）
+             都挂同一个 data-help，点一下在选项下方展开，再点收起 */
+          var specBtn = node.closest('[data-help]');
           if (specBtn) {
-            var panel = document.getElementById('q-spec-panel');
+            var panel = document.getElementById(specBtn.getAttribute('data-help'));
             if (panel) {
               var open = !panel.classList.contains('open');
               panel.classList.toggle('open', open);
@@ -2318,23 +2381,6 @@
               specBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
               specBtn.classList.toggle('on', open);
             }
-            return;
-          }
-          /* 只认设置卡里的画质按钮：html 根节点也带 data-quality（CSS 档位驱动），
-             旧的裸属性 closest 会命中根节点，把归档标签、杂谈筛选等
-             排在其后的分支全部拦截（归档标签只能停在「全部」的 BUG 根因） */
-          var quality = node.closest('.quality-item[data-quality]');
-          if (quality) {
-            var qv = quality.getAttribute('data-quality');
-            saveQuality(qv);
-            applyQuality(qv);
-            Array.prototype.forEach.call(app.querySelectorAll('.quality-item[data-quality]'), function (btn) {
-              var on = btn.getAttribute('data-quality') === qv;
-              btn.classList.toggle('on', on);
-              btn.setAttribute('aria-checked', on ? 'true' : 'false');
-            });
-            var qc = document.getElementById('quality-current');
-            if (qc) qc.textContent = qualityName(qv);
             return;
           }
           var order = node.closest('[data-morder]');
@@ -2480,8 +2526,8 @@
         if (h && h === host && (!to || !h.contains || !h.contains(to))) { host = null; rect = null; }
       }, { passive: true });
       document.addEventListener('pointermove', function (e) {
-        /* 低画质不再跑逐帧光幕与卡片高光（极高 / 高 / 中一致） */
-        if (qualityNow === 'mid') return;
+        /* 低画质与「空」档不再跑逐帧光幕与卡片高光（极高 / 高 / 中一致） */
+        if (qualityNow === 'mid' || qualityNow === 'none') return;
         px = e.clientX; py = e.clientY;
         /* 尾迹直接在事件里落段、不等 rAF：刷新后入场动画占住帧队列时也不会跳段断线 */
         if (!trailOn) { trailX = px; trailY = py; trailOn = true; }

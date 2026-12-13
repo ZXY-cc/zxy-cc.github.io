@@ -960,20 +960,7 @@ pre > code {
 /* 静态阅读版没有主样式表，这里补一条通用代码字体，让镜像页取到同一套变量 */
 code, pre, pre code { font-family: var(--font-code, "ZB Mono", "JetBrains Maple Mono", "Maple Mono NF CN", "Maple Mono SC CN", ui-monospace, Consolas, var(--font-cn), monospace); }
 /* ZB-FONT:END */
-/* 设置页的字体选项 */
-.font-group { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 4px; }
-.font-item { display: block; font-size: 12.5px; color: var(--muted); }
-.font-item select {
-  display: block; width: 100%; margin-top: 7px; font: inherit; font-size: 13.5px;
-  color: var(--ink); background: var(--code-bg); border: 1px solid var(--glass-line);
-  border-radius: 12px; padding: 9px 13px; outline: none; cursor: pointer;
-  transition: border-color .25s ease, box-shadow .25s ease;
-}
-.font-item select:focus { border-color: var(--accent); box-shadow: 0 0 16px var(--accent-soft); }
-/* 浏览统计：本机排除开关 */
-.no-count-item { display: inline-flex; align-items: center; gap: 10px; align-self: start;
-  font-size: 13.5px; color: var(--ink); cursor: pointer; white-space: nowrap; }
-.no-count-item input { width: 17px; height: 17px; accent-color: var(--accent-3-text); cursor: pointer; }
+/* 设置页的字体选项（尺寸 / 圆角与设置页其它选项同一套，见下方「设置页统一卡片」） */
 @media (max-width: 980px) { .font-group { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) { .font-group { grid-template-columns: 1fr; } }
 /* 文章互动区的版式统一放在 assets/interactions.css，
@@ -1949,69 +1936,94 @@ pre:hover .copy-btn, .copy-btn:focus-visible { opacity: 1; }
 :root[data-theme="night"] .stab.on,
 :root[data-theme="night"] .filter.on { color: #ffffff; }
 
-/* ---------- 设置：画质档位 ----------
-   沿用 .glass 卡片，三档用一组等宽卡片单选；选中态用星标与渐变描边，
-   与标签、筛选胶囊的选中语言保持一致。 */
+/* ---------- 设置页：统一卡片与选项 ----------
+   每张卡都是同一节奏：标题（带问号）→ 一句简介 → 等宽等高选项 → 问号说明 → 当前状态。
+   选项宽度由网格决定，不再按文字长短参差不齐；单选与勾选共用同一套卡片外形。 */
 .settings-card { padding: 26px 30px 24px; margin: 24px 0 40px; border-radius: var(--radius-lg); }
 .settings-block { display: flex; flex-wrap: wrap; gap: 24px 34px; align-items: flex-start; }
+.settings-block.stack { flex-direction: column; gap: 12px; }
+.settings-block.stack .settings-info,
+.settings-block.stack .settings-sub { flex: none; width: 100%; }
 .settings-info { flex: 1 1 240px; min-width: 0; }
-.settings-info h2 { display: flex; align-items: center; gap: 10px;
+.settings-info h2 { display: flex; align-items: center; gap: 9px;
   margin: 0 0 8px; font-size: 19px; font-weight: 650; color: var(--ink-strong); letter-spacing: .4px; }
 .settings-info h2::before {
   content: ''; flex: 0 0 auto; width: 4px; height: 17px; border-radius: 4px;
   background: linear-gradient(180deg, var(--accent), var(--accent-3));
 }
 .settings-info p { margin: 0; font-size: var(--fs-small); line-height: 1.9; color: var(--muted); }
-/* 通用 / 动画卡片里的子项：小标题 + 说明 + 选项组（复用 opt-group 胶囊）。
-   上下排列时 info 不能保留横向布局的 flex-basis（column 下会变成最小高度，
-   把选项组顶出大片留空），必须放开让内容决定高度 */
+/* 通用 / 动画卡片里的子项：同一套标题节奏，子项之间一条虚线分开 */
 .settings-sub { flex: 1 1 320px; min-width: 0; }
-/* 通用 / 动画卡：标题描述在上、选项组在其下方（整卡单列），不再是左右两栏 */
-.settings-block.stack { flex-direction: column; gap: 14px; }
-.settings-block.stack .settings-info,
-.settings-block.stack .settings-sub { flex: none; width: 100%; }
-.settings-sub h3 { margin: 0 0 4px; font-size: 14.5px; font-weight: 650; color: var(--ink-strong); }
+.settings-sub h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px;
+  font-size: 14.5px; font-weight: 650; color: var(--ink-strong); }
 .settings-sub > p { margin: 0; font-size: 12.5px; line-height: 1.9; color: var(--muted); }
-.settings-sub .settings-foot { margin-top: 10px; padding-top: 10px; }
-.quality-group { flex: 2 1 420px; display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.quality-item {
-  position: relative; display: flex; flex-direction: column; gap: 6px;
-  padding: 18px 16px 16px; text-align: left; cursor: pointer; font: inherit;
-  border-radius: var(--radius); border: 1px solid var(--glass-line);
-  background: var(--glass-sheen), var(--glass-strong);
-  box-shadow: var(--glass-inner);
-  transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
-}
-.quality-item:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(112, 138, 190, .18), var(--glass-inner); }
-.quality-item b { font-size: 21px; font-weight: 650; color: var(--ink-strong); line-height: 1.3; }
-.quality-item small { font-size: 11.5px; line-height: 1.7; color: var(--muted); }
-.quality-item.on { border-color: rgba(171, 139, 212, .72);
-  box-shadow: 0 0 0 1px rgba(171, 139, 212, .34), 0 12px 30px rgba(171, 139, 212, .18), var(--glass-inner); }
-.q-mark { position: absolute; right: 14px; top: 14px; width: 18px; height: 18px;
-  opacity: .28; transition: opacity .3s ease, transform .3s ease; }
-.q-mark svg { display: block; width: 100%; height: 100%; fill: var(--star-soft);
-  filter: drop-shadow(0 0 5px var(--star-glow)); }
-.quality-item.on .q-mark { opacity: .95; transform: rotate(-12deg) scale(1.08); }
-/* 设置卡片里的选项组：多个选项横向排成一行（与其他筛选胶囊一致的密度） */
-.settings-card .opt-item b { font-size: 14px; }
-.settings-card .opt-item i { font-size: 11.5px; }
-.settings-foot { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--glass-line);
+.settings-sub + .settings-sub { margin-top: 18px; padding-top: 18px;
+  border-top: 1px dashed var(--glass-line); }
+.settings-sub .settings-foot { margin-top: 4px; }
+
+/* 选项网格：多个选项横向排成一行，列数固定、每格等宽，行内由最高的一格把其余拉平 */
+.set-grid { display: grid; gap: 12px; align-items: stretch; margin: 2px 0 0; }
+.set-grid.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.set-grid.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.set-grid.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.set-opt { display: flex; align-items: center; gap: 10px; min-height: 64px;
+  padding: 12px 15px; cursor: pointer; font: inherit; color: var(--ink);
+  border: 1px solid var(--glass-line); border-radius: 14px;
+  background: var(--glass-strong); box-shadow: var(--glass-inner);
+  transition: border-color .2s ease, box-shadow .2s ease; }
+.set-opt:hover { border-color: var(--accent); }
+.set-opt input { flex: 0 0 auto; width: 15px; height: 15px; margin: 0;
+  accent-color: var(--accent-3-text); cursor: pointer; }
+.set-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.set-text b { font-size: 14px; font-weight: 650; color: var(--ink-strong); line-height: 1.4; }
+.set-text small { font-size: 11.5px; line-height: 1.6; color: var(--muted); }
+.set-opt:has(input:checked) { border-color: var(--accent);
+  box-shadow: 0 2px 14px var(--accent-soft), var(--glass-inner); }
+/* 勾选类选项：与单选卡同外形、同圆角、同内边距 */
+.set-check { display: flex; align-items: center; gap: 11px; padding: 13px 16px; cursor: pointer;
+  border: 1px solid var(--glass-line); border-radius: 14px;
+  background: var(--glass-strong); box-shadow: var(--glass-inner);
+  transition: border-color .2s ease, box-shadow .2s ease; }
+.set-check:hover { border-color: var(--accent); }
+.set-check input { flex: 0 0 auto; width: 17px; height: 17px; margin: 0;
+  accent-color: var(--accent-3-text); cursor: pointer; }
+.set-check span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.set-check b { font-size: 14px; font-weight: 650; color: var(--ink-strong); }
+.set-check small { font-size: 11.5px; line-height: 1.6; color: var(--muted); }
+.set-check:has(input:checked) { border-color: var(--accent);
+  box-shadow: 0 2px 14px var(--accent-soft), var(--glass-inner); }
+/* 字体：四个下拉同宽同高，圆角与选项卡一致 */
+.font-group { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px; margin: 2px 0 0; }
+.font-item { display: block; font-size: 12.5px; color: var(--muted); }
+.font-item select { display: block; width: 100%; height: 44px; margin-top: 7px;
+  font: inherit; font-size: 13.5px; color: var(--ink); background: var(--glass-strong);
+  border: 1px solid var(--glass-line); border-radius: 14px; padding: 0 13px;
+  outline: none; cursor: pointer; transition: border-color .25s ease, box-shadow .25s ease; }
+.font-item select:focus { border-color: var(--accent); box-shadow: 0 2px 14px var(--accent-soft); }
+.font-item select option { color: #2b3350; background: #ffffff; }
+
+.settings-foot { margin: 8px 0 0; padding-top: 12px; border-top: 1px solid var(--glass-line);
   font-size: 12px; line-height: 1.9; color: var(--muted); }
 .settings-foot b { color: var(--accent-text); font-weight: 650; }
-:root[data-theme="night"] .quality-item.on { border-color: rgba(226, 205, 251, .66); }
+.settings-note { margin: 0; font-size: 11.5px; line-height: 1.8; color: var(--faint); }
+:root[data-theme="night"] .set-text small,
+:root[data-theme="night"] .set-check small,
 :root[data-theme="night"] .settings-info p,
-:root[data-theme="night"] .quality-item small,
+:root[data-theme="night"] .settings-sub > p,
 :root[data-theme="night"] .settings-foot,
+:root[data-theme="night"] .set-help-inner p,
 :root[data-theme="night"] .q-spec th,
 :root[data-theme="night"] .q-spec td { text-shadow: var(--night-ink-halo); }
 
-/* 档位效果对照表：与三张档位卡片同属一张玻璃卡 */
-/* 效果对照表默认折叠：0fr → 1fr 等价于 height 0 → auto，配 0.3s 淡入淡出 */
+/* 问号说明：与画质对照表共用 0fr → 1fr 的展开动画，展开后落在选项下方 */
 .q-spec-panel { display: grid; grid-template-rows: 0fr; opacity: 0; margin: 0;
   transition: grid-template-rows .34s cubic-bezier(.22,.68,.28,1), opacity .3s ease, margin .34s ease; }
-.q-spec-panel.open { grid-template-rows: 1fr; opacity: 1; margin: 22px 0 0; }
+.q-spec-panel.open { grid-template-rows: 1fr; opacity: 1; margin: 8px 0 0; }
 .q-spec-inner { min-height: 0; overflow: hidden; }
+.set-help-inner { padding: 1px 1px 0; }
+.set-help-inner p { margin: 0; font-size: 12.5px; line-height: 1.9; color: var(--muted); }
+.set-help-inner .set-help-note { margin-top: 10px; }
 .q-help { display: inline-grid; place-items: center; width: 19px; height: 19px; padding: 0;
   border-radius: 50%; border: 1px solid var(--accent); background: var(--accent-soft);
   color: var(--accent-text); font: inherit; font-size: 12px; font-weight: 700; line-height: 1;
@@ -2019,7 +2031,7 @@ pre:hover .copy-btn, .copy-btn:focus-visible { opacity: 1; }
 .q-help:hover, .q-help.on { transform: rotate(12deg) scale(1.08); background: var(--accent);
   color: #fff; box-shadow: 0 4px 14px var(--accent-soft); }
 .q-spec-wrap { margin: 0; overflow-x: auto; }
-.q-spec { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 420px; }
+.q-spec { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 440px; }
 .q-spec th, .q-spec td { padding: 9px 12px; text-align: left;
   border-bottom: 1px solid var(--glass-line); color: var(--muted); }
 .q-spec thead th { font-size: 11.5px; font-weight: 650; letter-spacing: .6px;
@@ -2054,6 +2066,33 @@ pre:hover .copy-btn, .copy-btn:focus-visible { opacity: 1; }
 :root[data-quality="mid"] .sheen::after { display: none !important; }
 /* 低：关闭毛玻璃，只留静态水彩天空 */
 :root[data-quality="mid"] { --glass-blur: none; }
+
+/* 空（内部 none）：整层天空不渲染，晴天纯白底、星夜纯深色底；
+   卡片改用实色玻璃，免得白底上白卡糊成一片。JS 侧与低画质同样跳过光幕与斥力。 */
+:root[data-quality="none"] body { background: #ffffff; }
+:root[data-quality="none"] .sky,
+:root[data-quality="none"] .splash,
+:root[data-quality="none"] .cursor-glow,
+:root[data-quality="none"] .mouse-trail { display: none !important; }
+:root[data-quality="none"] .sheen::after { display: none !important; }
+:root[data-quality="none"] {
+  --glass-blur: none;
+  --glass: linear-gradient(140deg, rgba(255, 255, 255, .92), rgba(255, 255, 255, .80));
+  --glass-strong: linear-gradient(140deg, rgba(255, 255, 255, .97), rgba(255, 255, 255, .86));
+  --glass-line: rgba(120, 140, 190, .20);
+  --glass-shadow: 0 12px 30px rgba(112, 138, 190, .10);
+  --glass-sheen: none;
+  --code-bg: rgba(120, 140, 190, .07);
+}
+:root[data-quality="none"][data-theme="night"] body { background: #14161d; }
+:root[data-quality="none"][data-theme="night"] {
+  --glass: linear-gradient(140deg, rgba(34, 40, 54, .88), rgba(24, 29, 40, .92));
+  --glass-strong: linear-gradient(140deg, rgba(40, 47, 63, .94), rgba(26, 31, 42, .96));
+  --glass-line: rgba(190, 210, 240, .20);
+  --glass-shadow: 0 14px 34px rgba(0, 0, 0, .38);
+  --glass-sheen: none;
+  --code-bg: rgba(190, 210, 240, .08);
+}
 
 /* ---------- 启动闪屏 / 光标柔光 / 流萤 ---------- */
 .splash { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center;
@@ -2177,7 +2216,7 @@ pre:hover .copy-btn, .copy-btn:focus-visible { opacity: 1; }
   .post-attr-row .pc-cover .cover-box { flex: none; height: 190px; }
   .post-attr-row .pc-cat-label { margin-top: 15px; }
   .studio-form { padding: 20px 18px; }
-  .quality-group { grid-template-columns: 1fr; }
+  .set-grid.c3, .set-grid.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .settings-card { padding: 20px 18px; }
   .settings-block { gap: 18px; }
   .cursor-glow { display: none; }
@@ -2427,7 +2466,10 @@ pre:hover .copy-btn, .copy-btn:focus-visible { opacity: 1; }
   .desk-body { height: 420px; }
   .desk-body[data-mode="split"] { flex-direction: column; }
   .desk-body[data-mode="split"] .desk-preview { border-left: none; border-top: 1px solid var(--glass-line); }
-  .quality-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .set-grid.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .set-grid.c2, .set-grid.c3, .set-grid.c4 { grid-template-columns: 1fr; }
 }
 
 /* ZB-MATH:START */
