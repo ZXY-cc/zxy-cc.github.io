@@ -476,7 +476,7 @@ window.STUDIO_DATA = {
     {
       "id": "m-mx48yuuawa2d",
       "date": "2026-12-01",
-      "text": "从今天开始刷LeetCode(C++)并学习Python+torch!",
+      "text": "从今天开始学习Python+torch!",
       "mood": "",
       "place": "",
       "images": [],
