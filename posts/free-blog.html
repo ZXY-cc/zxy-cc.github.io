@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://zxy-blog.top/assets/og-card.jpg">
 <meta property="article:published_time" content="2026-11-16">
-<link rel="stylesheet" href="../assets/interactions.css?v=v11.8.7-328c89faf03ea687">
+<link rel="stylesheet" href="../assets/interactions.css?v=v11.8.8-bf5a9f6a1f816fae">
 <style>
 @font-face{font-family:"ZB PingFang";src:local("PingFang SC"),local("PingFangSC-Regular"),url("/assets/fonts/pingfang-sc-400.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
 @font-face{font-family:"ZB PingFang";src:local("PingFang SC Semibold"),local("PingFangSC-Semibold"),url("/assets/fonts/pingfang-sc-600.woff2") format("woff2");font-style:normal;font-weight:600 700;font-display:swap}
@@ -72,6 +72,40 @@ pre code .zb-fmeta{color:var(--muted);opacity:.75}
 .zb-fold-success{--fold-color:#2f9e5f}
 .zb-fold-warning{--fold-color:#d08a1d}
 .zb-fold-error{--fold-color:#c94f4f}
+/* Obsidian Callout：与站内 :::info 折叠框并存的第二套标注，静态阅读版同步一套 */
+.zb-co{margin:14px 0;border-radius:10px;overflow:hidden;border:1px solid rgba(var(--co-rgb),.40);background:rgba(var(--co-bg,var(--co-rgb)),.14)}
+.zb-co-head{display:flex;align-items:center;gap:9px;padding:10px 16px;font-weight:650;line-height:1.5;color:rgb(var(--co-rgb))}
+.zb-co summary.zb-co-head{cursor:pointer;list-style:none;user-select:none}
+.zb-co summary.zb-co-head::-webkit-details-marker{display:none}
+.zb-co-ico{flex:0 0 auto;width:17px;height:17px}
+.zb-co-ico svg{display:block;width:17px;height:17px}
+.zb-co summary.zb-co-head::after{content:'';margin-left:auto;width:10px;height:12px;flex:0 0 auto;background:currentColor;opacity:.8;-webkit-mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'><path d='M2.5 1.9 Q1.1 1.5 1.1 2.9 L1.1 9.1 Q1.1 10.5 2.5 10.1 L8.6 6.9 Q10 6 8.6 5.1 Z'/></svg>") center/contain no-repeat;mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'><path d='M2.5 1.9 Q1.1 1.5 1.1 2.9 L1.1 9.1 Q1.1 10.5 2.5 10.1 L8.6 6.9 Q10 6 8.6 5.1 Z'/></svg>") center/contain no-repeat;transition:transform .25s ease}
+.zb-co[open]>summary.zb-co-head::after{transform:rotate(90deg)}
+.zb-co::details-content{interpolate-size:allow-keywords;height:0;overflow:hidden;opacity:0;transition:height .34s cubic-bezier(.22,.68,.28,1),opacity .3s ease,content-visibility .34s allow-discrete}
+.zb-co[open]::details-content{height:auto;opacity:1}
+.zb-co-body{padding:2px 16px 12px 42px}
+.zb-co-body>:first-child{margin-top:0}
+.zb-co-body>:last-child{margin-bottom:0}
+.zb-co-blue{--co-rgb:2,112,230}
+.zb-co-cyan{--co-rgb:0,160,226}
+.zb-co-teal{--co-rgb:0,158,155}
+.zb-co-green{--co-rgb:8,160,70}
+.zb-co-orange{--co-rgb:216,108,0}
+.zb-co-amber{--co-rgb:190,126,20}
+.zb-co-red{--co-rgb:208,46,66}
+.zb-co-purple{--co-rgb:106,70,226}
+.zb-co-gray{--co-rgb:112,112,112}
+html[data-theme="night"] .zb-co{background:rgba(var(--co-bg),.42);border-color:rgba(var(--co-rgb),.45)}
+html[data-theme="night"] .zb-co-blue{--co-rgb:150,196,255;--co-bg:16,44,92}
+html[data-theme="night"] .zb-co-cyan{--co-rgb:140,216,255;--co-bg:10,46,74}
+html[data-theme="night"] .zb-co-teal{--co-rgb:140,232,228;--co-bg:8,44,42}
+html[data-theme="night"] .zb-co-green{--co-rgb:150,232,175;--co-bg:10,44,24}
+html[data-theme="night"] .zb-co-orange{--co-rgb:255,192,124;--co-bg:62,32,6}
+html[data-theme="night"] .zb-co-amber{--co-rgb:250,206,132;--co-bg:52,34,8}
+html[data-theme="night"] .zb-co-red{--co-rgb:255,172,182;--co-bg:56,12,18}
+html[data-theme="night"] .zb-co-purple{--co-rgb:192,176,255;--co-bg:30,16,62}
+html[data-theme="night"] .zb-co-gray{--co-rgb:198,198,198;--co-bg:26,26,26}
+@media (max-width:640px){.zb-co-body{padding-left:16px}}
 .zb-code-tabs{margin:14px 0}
 .zb-tab-bar{display:flex;flex-wrap:wrap;gap:2px;padding:0 10px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:rgba(255,255,255,.62)}
 .zb-tab{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:7px 14px 8px;color:var(--muted);background:none;border:0;border-bottom:2px solid transparent}
@@ -374,12 +408,12 @@ pre, pre > code, .article :not(pre) > code, .desk-preview :not(pre) > code {
 <p class="back"><a href="/#/post/free-blog">在站点中打开 →</a></p>
 <footer class="mirror-badge">静态页面 · 无追踪 · 轻量交互 · 有星光、有梦想</footer>
 </div>
-<script src="../assets/comments-data.js?v=v11.8.7-328c89faf03ea687"></script>
-<script src="../assets/comment-archive.js?v=v11.8.7-328c89faf03ea687"></script>
-<script src="../assets/interactions-config.js?v=v11.8.7-328c89faf03ea687"></script>
-<script src="../assets/interactions.js?v=v11.8.7-328c89faf03ea687"></script>
-<script src="../assets/issues-live.js?v=v11.8.7-328c89faf03ea687"></script>
-<script src="../assets/likes.js?v=v11.8.7-328c89faf03ea687"></script>
+<script src="../assets/comments-data.js?v=v11.8.8-bf5a9f6a1f816fae"></script>
+<script src="../assets/comment-archive.js?v=v11.8.8-bf5a9f6a1f816fae"></script>
+<script src="../assets/interactions-config.js?v=v11.8.8-bf5a9f6a1f816fae"></script>
+<script src="../assets/interactions.js?v=v11.8.8-bf5a9f6a1f816fae"></script>
+<script src="../assets/issues-live.js?v=v11.8.8-bf5a9f6a1f816fae"></script>
+<script src="../assets/likes.js?v=v11.8.8-bf5a9f6a1f816fae"></script>
 <script>window.ZBInteractions && window.ZBInteractions.mount("free-blog");
 window.ZBLive && window.ZBLive.mount("free-blog");
 window.ZBLikes && window.ZBLikes.mount();</script>

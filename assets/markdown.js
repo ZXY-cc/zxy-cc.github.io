@@ -838,6 +838,63 @@
     return done;
   }
 
+  /* ---------------- Obsidian Callout ----------------
+     首行写成 > [!type] 的引用块渲染成卡片：配色、图标、可选折叠。
+     与站内语法并存：:::info 系列仍走冒号容器，裸 > 仍是普通引用；
+     只有「引用块首行 = [!类型]」才进这里，因此互不抢占。
+     类型名大小写不敏感，未声明的名字按 Obsidian 的行为退回 note。 */
+  var CO_TYPES = {
+    note: { tone: 'blue', name: '笔记', ico:
+      '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>' },
+    abstract: { tone: 'cyan', name: '摘要', ico:
+      '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/>' },
+    info: { tone: 'blue', name: '信息', ico:
+      '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>' },
+    todo: { tone: 'blue', name: '待办', ico:
+      '<circle cx="12" cy="12" r="9"/><path d="M8.4 12.4 10.9 15l4.7-5.4"/>' },
+    tip: { tone: 'teal', name: '提示', ico:
+      '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5Z"/>' },
+    success: { tone: 'green', name: '成功', ico:
+      '<path d="M20 6 9 17l-5-5"/>' },
+    question: { tone: 'orange', name: '问题', ico:
+      '<circle cx="12" cy="12" r="9"/><path d="M9.2 9.2a3 3 0 0 1 5.8 1c0 2-2.9 2-2.9 3.6M12 17.5h.01"/>' },
+    warning: { tone: 'amber', name: '警告', ico:
+      '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>' },
+    failure: { tone: 'red', name: '失败', ico:
+      '<path d="M18 6 6 18M6 6l12 12"/>' },
+    danger: { tone: 'red', name: '危险', ico:
+      '<path d="M13 2 3 14h8l-1 8 10-12h-8l1-8Z"/>' },
+    bug: { tone: 'red', name: '缺陷', ico:
+      '<rect x="7.5" y="5.5" width="9" height="15" rx="4.5"/><path d="M7.5 12H4M20 12h-3.5M7.8 17.5 5 19.5M16.2 17.5 19 19.5M7.8 7.5 5 5.5M16.2 7.5 19 5.5"/><path d="M9.5 5.5V4.8a2.5 2.5 0 0 1 5 0v.7"/>' },
+    example: { tone: 'purple', name: '示例', ico:
+      '<path d="M8.5 6h12M8.5 12h12M8.5 18h12M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>' },
+    quote: { tone: 'gray', name: '引用', ico:
+      '<path d="M10 8H6.5A2.5 2.5 0 0 0 4 10.5v2A2.5 2.5 0 0 0 6.5 15H8v1.5A2.5 2.5 0 0 1 5.5 19"/><path d="M20 8h-3.5A2.5 2.5 0 0 0 14 10.5v2A2.5 2.5 0 0 0 16.5 15H18v1.5A2.5 2.5 0 0 1 15.5 19"/>' }
+  };
+  var CO_ALIAS = { summary: 'abstract', tldr: 'abstract', hint: 'tip', important: 'tip',
+    check: 'success', done: 'success', help: 'question', faq: 'question',
+    caution: 'warning', attention: 'warning', fail: 'failure', missing: 'failure',
+    error: 'danger', cite: 'quote' };
+  function coCanon(s) {
+    var k = String(s || '').toLowerCase();
+    if (CO_TYPES.hasOwnProperty(k)) return k;
+    return CO_ALIAS[k] || 'note';
+  }
+  function calloutHtml(type, title, fold, inner) {
+    var m = CO_TYPES[type] || CO_TYPES.note;
+    var head = '<span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"' +
+      ' stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
+      m.ico + '</svg></span><span class="zb-co-title">' + inline(title || m.name) + '</span>';
+    var cls = 'zb-co zb-co-' + m.tone + ' zb-co-t-' + type;
+    if (fold) {
+      return '<details class="' + cls + '" data-callout="' + type + '"' +
+        (fold === '+' ? ' open' : '') + '><summary class="zb-co-head">' + head +
+        '</summary><div class="zb-co-body">' + inner + '</div></details>';
+    }
+    return '<div class="' + cls + '" data-callout="' + type + '"><div class="zb-co-head">' +
+      head + '</div>' + (inner ? '<div class="zb-co-body">' + inner + '</div>' : '') + '</div>';
+  }
+
   /* opts.truck：:::truck 块内的所有表格套用 truck 三线表样式（可递归进容器与引用） */
   function render(src, opts) {
     reset();
@@ -1061,6 +1118,25 @@
         flush();
         var t = renderTable(ln, lines[i + 1], lines, i + 2, !!(opts && opts.truck));
         out.push(t.html); i = t.next;
+        continue;
+      }
+
+      /* Obsidian Callout：引用块首行 > [!type]{+|-} 标题 → 卡片。
+         正文继续沿用 > 前缀收集；真正的空行（不带 >）按 Obsidian 的规则结束整块，
+         所以块内要留空行必须写成单独一个 >。嵌套靠每层少剥一个 > 自然递归。 */
+      var coM = ln.match(/^ {0,3}>[ \t]*\[!([A-Za-z][\w-]*)\]([+-]?)[ \t]*([\s\S]*)$/);
+      if (coM) {
+        flush();
+        var coBody = [];
+        i++;
+        while (i < lines.length && /^ {0,3}>/.test(lines[i])) {
+          coBody.push(lines[i].replace(/^ {0,3}>[ \t]?/, ''));
+          i++;
+        }
+        var coStore = store, coSeq = seq;
+        var coInner = render(coBody.join('\n'), opts);
+        store = coStore; seq = coSeq;
+        out.push(calloutHtml(coCanon(coM[1]), coM[3].trim(), coM[2], coInner));
         continue;
       }
 
@@ -1316,6 +1392,8 @@
       /* 同一段落的续行、同一个列表的连续项不拆开；其余不同内容之间补一个空行 */
       if (k === 'para' && prev === 'para') { out.push(ln); continue; }
       if (k === 'list' && prev === 'list') { out.push(ln); continue; }
+      /* 连续引用行（含 Callout 的 > [!type] 与它的每一行正文）属于同一块，不能被空行拆开 */
+      if (k === 'quote' && prev === 'quote') { out.push(ln); continue; }
       if (prev) out.push('');
       out.push(ln); prev = k;
     }
@@ -1444,6 +1522,8 @@
       .replace(/```[\s\S]*?```/g, ' ')
       .replace(/\$\$[\s\S]*?\$\$/g, ' ')
       .replace(/^:::(?:vl)?[ \t]*$/gm, ' ')
+      /* Callout：整块标记只留标题文字（> [!info] 标题 → 标题），摘要里不出现语法碎片 */
+      .replace(/^ {0,3}>[ \t]*\[![A-Za-z][\w-]*\][+-]?[ \t]*/gm, ' ')
       .replace(/[#>*_~`|$\[\]()!-]/g, ' ')
       .replace(/\s+/g, ' ').trim();
   }
@@ -1454,5 +1534,5 @@
   return { render: render, inline: inline, tex: texToHtml, plain: plain,
            tidy: tidy, normalizeIndent: normalizeIndent, linkInfo: linkInfo,
            refreshToc: refreshToc, inFence: inFence,
-           highlight: highlightCode, highlightMulti: highlightMulti, langLabel: langLabel, version: '1.8.7' };
+           highlight: highlightCode, highlightMulti: highlightMulti, langLabel: langLabel, version: '1.9.0' };
 });

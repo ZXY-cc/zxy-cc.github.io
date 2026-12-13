@@ -1,8 +1,8 @@
 /* 星梦Staream · 站长工坊
    静态站没有账号系统，因此「是不是我」由两层凭证判定：
-   1) 设备凭证：工坊入口不再公开。持有密钥链接 ?key=<密钥>#/vip 的设备首次访问时
+   1) 设备凭证：工坊入口不再公开。持有密钥链接 ?key=<密钥>#/studio 的设备首次访问时
       通过 SHA-256 校验并写入本机 90 天签名标记；之后导航才会出现工坊入口，
-      其它设备的 #/vip 渲染为「页面不存在」，源码中只保留摘要（明码永不入库）。
+      其它设备的 #/studio 渲染为「页面不存在」，源码中只保留摘要（明码永不入库）。
    2) 发布凭证：真正把内容写上线时，用 GitHub 细粒度令牌，
       由 GitHub 服务器确认「你确实是这个仓库的所有者」，前端说了不算；
       开启自动同步时令牌保存在这台设备，关闭则只存在内存里。
@@ -406,7 +406,7 @@
     if (isOwner()) {
       if (!a) {
         var el = document.createElement('a');
-        el.setAttribute('href', '#/vip');
+        el.setAttribute('href', '#/studio');
         el.setAttribute('data-nav', 'studio');
         el.textContent = '工坊';
         nav.appendChild(el);
@@ -665,8 +665,9 @@
      两行：上行是 Markdown 与本站拓展（洛谷容器指令），下行是 LaTeX。
      组与组之间用一条细线隔开，按钮上直接画它插进去的东西——分式是上下两层、
      根号带根号线、上标是 x²、三线表是两道粗线——不写文字也一眼知道点了会得到什么。 */
-  function mdIco(d) {
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" ' +
+  function mdIco(d, co) {
+    return '<svg' + (co ? ' class="md-co-' + co + '"' : '') +
+      ' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" ' +
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   }
   var MD_ICON = {
@@ -692,7 +693,18 @@
     cases: mdIco('<path d="M8.6 4.6c-2.2 0-3.4 1.2-3.4 3.4v8c0 2.2 1.2 3.4 3.4 3.4"/>' +
       '<path d="M10.6 8.6h7.6M10.6 12h5.4M10.6 15.4h7.6"/>'),
     codeblock: mdIco('<rect x="3.8" y="5.4" width="16.4" height="13.2" rx="2.2"/>' +
-      '<path d="M9.8 10.2l-1.5 1.8 1.5 1.8M14.2 10.2l1.5 1.8-1.5 1.8"/>')
+      '<path d="M9.8 10.2l-1.5 1.8 1.5 1.8M14.2 10.2l1.5 1.8-1.5 1.8"/>'),
+    /* 标注（Obsidian Callout）：图标与正文里的 .zb-co 保持同一副面孔 */
+    coNote: mdIco('<path d="M12.2 19.8h8.2"/><path d="M16.4 4.3a2 2 0 0 1 2.8 2.8L7.6 18.7l-3.4.9.9-3.4Z"/>', 'blue'),
+    coInfo: mdIco('<circle cx="12" cy="12" r="8.6"/><path d="M12 15.8v-3.9M12 8.3h.02"/>', 'blue'),
+    coTip: mdIco('<path d="M8.8 14.4a2.4 2.4 0 0 0 2.4-2.4c0-1.3-.5-1.9-1-2.9-1-2-.2-3.8 1.9-5.6.5 2.4 1.9 4.6 3.8 6.1 1.9 1.5 2.8 3.3 2.8 5.2a6.6 6.6 0 1 1-13.2 0c0-1.1.4-2.2.9-2.8a2.4 2.4 0 0 0 2.4 2.4Z"/>', 'teal'),
+    coOk: mdIco('<path d="M19.6 6.4 9.6 16.4 5 11.8"/>', 'green'),
+    coWarn: mdIco('<path d="M10.5 4.4 2.6 17.9a1.9 1.9 0 0 0 1.6 2.9h15.6a1.9 1.9 0 0 0 1.6-2.9L13.5 4.4a1.9 1.9 0 0 0-3 0Z"/>' +
+      '<path d="M12 9.4v3.9M12 16.9h.02"/>', 'amber'),
+    coDanger: mdIco('<path d="M13.2 2.8 4.1 13.6h6.5l-.9 7.6 9.2-11h-6.4l.7-7.4Z"/>', 'red'),
+    coSample: mdIco('<path d="M8.8 6.4h11M8.8 12h11M8.8 17.6h11"/><path d="M4.4 6.4h.02M4.4 12h.02M4.4 17.6h.02"/>', 'purple'),
+    coQuote: mdIco('<path d="M9.8 8.4H7.2a2 2 0 0 0-2 2v1.8a2 2 0 0 0 2 2h1.4v1.4a2.4 2.4 0 0 1-2.4 2.4"/>' +
+      '<path d="M19.2 8.4h-2.6a2 2 0 0 0-2 2v1.8a2 2 0 0 0 2 2h1.4v1.4a2.4 2.4 0 0 1-2.4 2.4"/>', 'gray')
   };
   /* 公式图标用站点自带数学字体，跟正文公式同一副面孔 */
   function m(s) { return '<span class="md-m">' + s + '</span>'; }
@@ -722,6 +734,18 @@
         [MD_ICON.fold, '\n:::succ[提示标题]{open}\n', '\n:::\n', '四色折叠框（info / succ / warn / err）'],
         [MD_ICON.align, '\n:::align{c}\n', '\n:::\n', '对齐容器（:::align{c} 居中 / {r} 靠右）'],
         [MD_ICON.truck, '\n:::truck\n| 测试点 | 说明 |\n| :-: | :-: |\n| 1 | 样例 |\n:::\n', '', '三线表（:::truck … :::）']]
+    ] },
+    /* Obsidian 标注卡片：与上面的 :::info 折叠框并存，两种写法互不干扰。
+       类型名大小写不敏感，未知名字会退回 note；- 默认收起、+ 默认展开。 */
+    { cap: '标注', groups: [
+      [[MD_ICON.coNote, '\n\n> [!note] 标题\n> ', '', '笔记卡片；类型可换成 info / tip / success / warning / danger / example / quote，类型后加 - 默认收起、加 + 默认展开'],
+        [MD_ICON.coInfo, '\n\n> [!info] 标题\n> ', '', '信息卡片（> [!info] 标题）'],
+        [MD_ICON.coTip, '\n\n> [!tip] 标题\n> ', '', '提示卡片（> [!tip] 标题）'],
+        [MD_ICON.coOk, '\n\n> [!success] 标题\n> ', '', '成功卡片（> [!success] 标题）'],
+        [MD_ICON.coWarn, '\n\n> [!warning] 标题\n> ', '', '警告卡片（> [!warning] 标题）'],
+        [MD_ICON.coDanger, '\n\n> [!danger] 标题\n> ', '', '危险卡片（> [!danger] 标题）'],
+        [MD_ICON.coSample, '\n\n> [!example] 标题\n> ', '', '示例卡片（> [!example] 标题）'],
+        [MD_ICON.coQuote, '\n\n> [!quote] 标题\n> ', '', '引用卡片（> [!quote] 标题）']]
     ] },
     { cap: '公式', groups: [
       [['<span class="md-m-s">$</span>', '$', '$', '行内公式 $…$'],
@@ -2659,7 +2683,7 @@
     door.addEventListener('click', function () {
       /* 只有已授权设备才能通过小门进入工坊；其它设备点了没有任何反应 */
       if (!isOwner()) return;
-      location.hash = '#/vip';
+      location.hash = '#/studio';
     });
   }
 
@@ -2744,7 +2768,7 @@
   /* 安全检查：只暴露界面与发布所需的最小接口。门禁盐值、摘要、SHA 实现
      一律不挂到 window 上，控制台里翻不到任何可用于推导密钥的材料。 */
   window.STUDIO = {
-    /* 正门：直接访问 #/vip 时清掉可能残留的体验标记 */
+    /* 正门：直接访问 #/studio 时清掉可能残留的体验标记 */
     render: function (el) { state.exp = false; render(el); },
     renderExperience: function (el) { state.exp = true; render(el); },
     isOwner: isOwner,

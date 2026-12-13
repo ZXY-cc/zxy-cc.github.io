@@ -1254,6 +1254,9 @@
     /* 无标题的开块与参数：:::info / {open} / {c} / {1} / {2,3} */
     t = t.replace(/:::[ \t]*[A-Za-z][\w-]*/g, ' ');
     t = t.replace(/\{(?:open|c|r|l|t|\d+(?:[ \t]*,[ \t]*\d+)*)\}/g, ' ');
+    /* 标注卡片：> [!info] 标题 → 只留标题，摘要里不出现 [!info] 与引用号 */
+    t = t.replace(/^[ \t]*>[ \t]*\[![A-Za-z][\w-]*\][+-]?[ \t]*/gm, ' ');
+    t = t.replace(/^[ \t]*>[ \t]*$/gm, ' ');
     return t;
   }
   function denseSummary(text) {
@@ -1736,18 +1739,19 @@
       window.setTimeout(ensureChangelogHtml, 0);
     } else if (parts[0] === 'settings') {
       html = renderSettings(); active = 'settings'; sub = '设置';
-    } else if (parts[0] === 'vip') {
-      /* 新站长入口：只有持有效设备凭证的设备才渲染工坊，其余设备与不存在页面完全一致 */
-      var vipOwner = !!(window.STUDIO && window.STUDIO.isOwner && window.STUDIO.isOwner());
-      if (!vipOwner) paint('<p class="page-note">页面不存在。</p>', '', '页面不存在');
+    } else if (parts[0] === 'studio') {
+      /* 站长入口：只有持有效设备凭证的设备才渲染工坊，其余设备与不存在页面完全一致 */
+      var studioOwner = !!(window.STUDIO && window.STUDIO.isOwner && window.STUDIO.isOwner());
+      if (!studioOwner) paint('<p class="page-note">页面不存在。</p>', '', '页面不存在');
       else {
         paint('', 'studio', '工坊');
         if (window.STUDIO && window.STUDIO.render) window.STUDIO.render(app);
       }
       return;
-    } else if (parts[0] === 'studio') {
-      /* 旧入口已停用：已授权设备平滑切到 #/vip，其余设备显示页面不存在 */
-      if (window.STUDIO && window.STUDIO.isOwner && window.STUDIO.isOwner()) location.hash = '#/vip';
+    } else if (parts[0] === 'vip') {
+      /* 旧地址：工坊已从 #/vip 改到 #/studio。已授权设备平滑跳过去，
+         其余设备仍旧只看到「页面不存在」，不暴露入口是否存在。 */
+      if (window.STUDIO && window.STUDIO.isOwner && window.STUDIO.isOwner()) location.hash = '#/studio';
       else paint('<p class="page-note">页面不存在。</p>', '', '页面不存在');
       return;
     } else if (parts[0] === 'studio-exp') {
@@ -3582,7 +3586,7 @@
   var NEKO_GENERIC_LABEL = /^(点击查看|点击进入|点此查看|点这里|点这里查看|点我|点击|查看|查看详情|详情|这里|链接|打开链接|打开|去看看|进入|阅读|阅读全文|here|link|click|open)$/i;
   var NEKO_PAGE_NAME = { home: '首页', posts: '文章', photowall: '相册', album: '相册',
     moments: '说说', chatter: '杂谈', projects: '项目', timeline: '归档', friends: '友链',
-    about: '关于', tags: '标签', settings: '设置', search: '搜索', vip: '工坊' };
+    about: '关于', tags: '标签', settings: '设置', search: '搜索', studio: '工坊', vip: '工坊' };
   function nekoSameTitle(a, b) {
     var x = nekoPlain(a), y = nekoPlain(b);
     if (!x || !y) return false;

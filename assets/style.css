@@ -816,6 +816,56 @@ main { min-height: 320px; }
 :root[data-theme="night"] .zb-fold-success { --fold-color: #5fce8f; }
 :root[data-theme="night"] .zb-fold-warning { --fold-color: #eab154; }
 :root[data-theme="night"] .zb-fold-error { --fold-color: #e88383; }
+/* ---------- Obsidian Callout（> [!type] 卡片）----------
+   与 :::info 折叠框并存的第二套标注：Obsidian 的写法原样可用，
+   配色取它的九组色相，外形沿用站内的浅底 + 细边 + 圆角。
+   标题颜色、图标、折叠三角全部由 --co-rgb 驱动，正文与标题文字左对齐。 */
+.zb-co { margin: 20px 0; border-radius: 14px; overflow: hidden;
+  border: 1px solid rgba(var(--co-rgb), .40);
+  background: rgba(var(--co-bg, var(--co-rgb)), .14); }
+.zb-co-head { display: flex; align-items: center; gap: 9px;
+  padding: 10px 16px; font-weight: 650; line-height: 1.5;
+  color: rgb(var(--co-rgb)); }
+.zb-co summary.zb-co-head { cursor: pointer; list-style: none; user-select: none; }
+.zb-co summary.zb-co-head::-webkit-details-marker { display: none; }
+.zb-co-ico { flex: 0 0 auto; width: 17px; height: 17px; }
+.zb-co-ico svg { display: block; width: 17px; height: 17px; }
+/* 折叠三角与 zb-fold 同一枚手绘三角，颜色跟随标题，展开时转 90° */
+.zb-co summary.zb-co-head::after { content: ''; margin-left: auto;
+  width: 10px; height: 12px; flex: 0 0 auto; background: currentColor; opacity: .8;
+  -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'><path d='M2.5 1.9 Q1.1 1.5 1.1 2.9 L1.1 9.1 Q1.1 10.5 2.5 10.1 L8.6 6.9 Q10 6 8.6 5.1 Z'/></svg>") center / contain no-repeat;
+  mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'><path d='M2.5 1.9 Q1.1 1.5 1.1 2.9 L1.1 9.1 Q1.1 10.5 2.5 10.1 L8.6 6.9 Q10 6 8.6 5.1 Z'/></svg>") center / contain no-repeat;
+  transition: transform .25s ease; }
+.zb-co[open] > summary.zb-co-head::after { transform: rotate(90deg); }
+.zb-co::details-content { interpolate-size: allow-keywords;
+  height: 0; overflow: hidden; opacity: 0;
+  transition: height .34s cubic-bezier(.22,.68,.28,1), opacity .3s ease,
+              content-visibility .34s allow-discrete; }
+.zb-co[open]::details-content { height: auto; opacity: 1; }
+.zb-co-body { padding: 2px 16px 12px 42px; }
+.zb-co-body > :first-child { margin-top: 0; }
+.zb-co-body > :last-child { margin-bottom: 0; }
+.zb-co-blue { --co-rgb: 2, 112, 230; }
+.zb-co-cyan { --co-rgb: 0, 160, 226; }
+.zb-co-teal { --co-rgb: 0, 158, 155; }
+.zb-co-green { --co-rgb: 8, 160, 70; }
+.zb-co-orange { --co-rgb: 216, 108, 0; }
+.zb-co-amber { --co-rgb: 190, 126, 20; }
+.zb-co-red { --co-rgb: 208, 46, 66; }
+.zb-co-purple { --co-rgb: 106, 70, 226; }
+.zb-co-gray { --co-rgb: 112, 112, 112; }
+:root[data-theme="night"] .zb-co { background: rgba(var(--co-bg), .42);
+  border-color: rgba(var(--co-rgb), .45); }
+:root[data-theme="night"] .zb-co-blue { --co-rgb: 150, 196, 255; --co-bg: 16, 44, 92; }
+:root[data-theme="night"] .zb-co-cyan { --co-rgb: 140, 216, 255; --co-bg: 10, 46, 74; }
+:root[data-theme="night"] .zb-co-teal { --co-rgb: 140, 232, 228; --co-bg: 8, 44, 42; }
+:root[data-theme="night"] .zb-co-green { --co-rgb: 150, 232, 175; --co-bg: 10, 44, 24; }
+:root[data-theme="night"] .zb-co-orange { --co-rgb: 255, 192, 124; --co-bg: 62, 32, 6; }
+:root[data-theme="night"] .zb-co-amber { --co-rgb: 250, 206, 132; --co-bg: 52, 34, 8; }
+:root[data-theme="night"] .zb-co-red { --co-rgb: 255, 172, 182; --co-bg: 56, 12, 18; }
+:root[data-theme="night"] .zb-co-purple { --co-rgb: 192, 176, 255; --co-bg: 30, 16, 62; }
+:root[data-theme="night"] .zb-co-gray { --co-rgb: 198, 198, 198; --co-bg: 26, 26, 26; }
+@media (max-width: 640px) { .zb-co-body { padding-left: 16px; } }
 .zb-align-center { text-align: center; }
 .zb-align-right { text-align: right; }
 .zb-epigraph-sign { display: block; text-align: right; font-size: 13px;
@@ -2337,6 +2387,21 @@ pre:hover .copy-btn, .copy-btn:focus-visible { opacity: 1; }
 .md-tool:hover { color: var(--ink-strong); background: var(--glass-sheen), var(--glass-strong);
   border-color: var(--glass-line); }
 .md-tool:active { transform: translateY(1px); }
+/* 标注按钮按类型上色：一眼看出插进去的卡片长什么样，hover 只加底不抢色 */
+.md-co-blue { color: #2a70e0; }
+.md-co-teal { color: #0f9b98; }
+.md-co-green { color: #12904a; }
+.md-co-amber { color: #b06f14; }
+.md-co-red { color: #cb3b50; }
+.md-co-purple { color: #6a46e2; }
+.md-co-gray { color: #7d7d7d; }
+:root[data-theme="night"] .md-co-blue { color: #9cbcff; }
+:root[data-theme="night"] .md-co-teal { color: #7ce4de; }
+:root[data-theme="night"] .md-co-green { color: #8ee0b0; }
+:root[data-theme="night"] .md-co-amber { color: #eec98d; }
+:root[data-theme="night"] .md-co-red { color: #ff9aa6; }
+:root[data-theme="night"] .md-co-purple { color: #bfaaff; }
+:root[data-theme="night"] .md-co-gray { color: #c2c2c2; }
 .md-lv { font-weight: 700; font-size: 13.5px; letter-spacing: 0; color: var(--ink-strong); }
 /* 渐变竖线标题的小图标：就是它的蓝→粉竖线 */
 .md-vlbar { display: inline-block; width: 3px; height: 14px; border-radius: 2px;
