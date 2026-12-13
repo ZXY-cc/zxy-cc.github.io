@@ -294,8 +294,11 @@ CACHE_VER = LOG_VER;
    避免「合并修复不升版本号 → 手机端复用旧缓存」导致修复不生效。 */
 try {
   const fp = (f) => crypto.createHash('sha256').update(read(f)).digest('hex').slice(0, 8);
-  /* 脚本与样式各取一段指纹：只改了 CSS 也要换缓存键，否则手机端会继续用旧样式 */
-  CACHE_VER += '-' + fp('assets/app.js') + fp('assets/style.css');
+  /* 指纹要覆盖「会变但不动 app.js 的文件」：只改 SKILL 或渲染引擎时，
+     huaxin-skill.js?v=… 也得换键，否则浏览器继续用旧规范文本，改完看起来没生效 */
+  const mix = ['assets/app.js', 'assets/style.css', 'assets/huaxin-skill.js', 'assets/markdown.js']
+    .map((f) => { try { return fp(f); } catch (e) { return '00000000'; } }).join('');
+  CACHE_VER += '-' + crypto.createHash('sha256').update(mix).digest('hex').slice(0, 16);
 } catch (e) { /* 读不到文件时退回纯版本号 */ }
 const versions = [];
 for (const b of blocks) {
