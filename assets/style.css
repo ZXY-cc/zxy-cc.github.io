@@ -866,6 +866,13 @@ main { min-height: 320px; }
 :root[data-theme="night"] .zb-co-purple { --co-rgb: 192, 176, 255; --co-bg: 30, 16, 62; }
 :root[data-theme="night"] .zb-co-gray { --co-rgb: 198, 198, 198; --co-bg: 26, 26, 26; }
 @media (max-width: 640px) { .zb-co-body { padding-left: 16px; } }
+/* ---------- Obsidian 双链（[[#标题]] / [[标题|显示文字]]）----------
+   指本文标题的走页内锚点（id 与目录同源 h-*），指另一篇的走文章路由，
+   两者沿用全站链接颜色与悬停色，不加额外装饰；找不到目标时压成虚线文字，
+   保留原文但不给它链接的样子——读者一眼能看出这个名字站里没有。 */
+.zb-wikilink.is-missing { color: var(--muted); border-bottom: 1px dashed currentColor;
+  cursor: help; transition: none; }
+.zb-wikilink.is-missing:hover { color: var(--muted); }
 .zb-align-center { text-align: center; }
 .zb-align-right { text-align: right; }
 .zb-epigraph-sign { display: block; text-align: right; font-size: 13px;

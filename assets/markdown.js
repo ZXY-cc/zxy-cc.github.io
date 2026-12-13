@@ -47,6 +47,61 @@
     return { href: esc(abs), kind: 'outer' };
   }
 
+  /* ---------------- Obsidian 双链 ----------------
+     [[#标题]] 指本文的某个标题、[[标题]] / [[另一篇#标题]] 指别处，
+     [[目标|显示文字]] 换显示文字。站内只有文章这一层，所以按这个顺序找：
+       ① 带 # 的先在本文标题表里找（与目录 / 标题 id 同一套算法）；
+       ② 不带 # 的先当本文标题，再交给页面注册的解析器找文章标题；
+       ③ 都找不到就保留文字、压成虚线，不报错也不把双方括号露给读者。
+     标题表在 render() 开头按原文扫一遍，所以链接写在标题前面也能对上。 */
+  var wikiMap = null;      /* norm(标题文字) → 锚点 id（只属于当前这篇文档） */
+  var wikiResolver = null;  /* 由页面注册：name, head → { href, name, outer } | null */
+  function wikiNorm(s) {
+    return String(s == null ? '' : s)
+      .replace(/[\s\u3000]+/g, '')
+      .replace(/[，。、：；！？·—–\-_~'"“”‘’（）()【】《》〈〉「」『』.,:;!?|*`^=+]/g, '')
+      .toLowerCase();
+  }
+  /* 标题锚点：小写 → 非字母数字汉字压成 - → 截 40 字符（目录与双链共用这一处） */
+  function headSlug(text) {
+    return 'h-' + String(text).toLowerCase().replace(/[^\w\u4e00-\u9fa5]+/g, '-').slice(0, 40);
+  }
+  /* 扫原文里所有标题行，建一张「归一文字 → 锚点」表。
+     判定与 render() 完全同款：##| 是渐变竖线标题，井号后带 | 的当表格行跳过。 */
+  function wikiScan(lines) {
+    var map = {};
+    for (var i = 0; i < lines.length; i++) {
+      var hd = String(lines[i]).match(/^ {0,3}(#{1,6})(\|?)\s+(.+?)\s*#*\s*$/);
+      if (!hd) continue;
+      if (hd[2] && hd[3].indexOf('|') >= 0) continue;
+      var k = wikiNorm(hd[3]);
+      if (k && !map[k]) map[k] = headSlug(hd[3]);
+    }
+    return map;
+  }
+  function wikiLinkHtml(raw) {
+    var inner = String(raw == null ? '' : raw).trim();
+    var bar = inner.indexOf('|');
+    var target = (bar >= 0 ? inner.slice(0, bar) : inner).trim();
+    /* 没写 | 时不要拿整串当文字：[[#标题]] 的显示文字是标题本身，不带井号 */
+    var label = bar >= 0 ? inner.slice(bar + 1).trim() : '';
+    if (!target) return '';
+    var hash = target.indexOf('#');
+    var doc = hash > 0 ? target.slice(0, hash).trim() : '';
+    var head = hash >= 0 ? target.slice(hash + 1).trim() : '';
+    var id = '';
+    if (head && wikiMap) id = wikiMap[wikiNorm(head)] || '';
+    if (!id && wikiMap && !doc) id = wikiMap[wikiNorm(target)] || '';
+    var text = label || head || doc || target;
+    if (id) return '<a class="zb-wikilink" href="#' + id + '" data-wiki="1">' + text + '</a>';
+    var hit = wikiResolver ? wikiResolver(doc || target, head) : null;
+    if (hit && hit.href) {
+      return '<a class="zb-wikilink" href="' + esc(hit.href) + '"' +
+        (hit.outer ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + text + '</a>';
+    }
+    return '<span class="zb-wikilink is-missing" title="站内没有「' + target + '」">' + text + '</span>';
+  }
+
   /* ---------------- LaTeX ---------------- */
   var SYM = {
     alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', varepsilon: 'ε',
@@ -330,6 +385,11 @@
           (li.kind === 'outer' ? ' data-md-link="outer" target="_blank" rel="noopener noreferrer"' : '') +
           (title ? ' title="' + title + '"' : '') + '>' + txt + '</a>');
       });
+    /* Obsidian 双链：[[#标题]] / [[标题]] / [[目标|显示文字]]。
+       ![[…]] 的嵌入写法按同样的规则落链接，只把感叹号去掉，不留残影。 */
+    s = s.replace(/!?\[\[([^\[\]\n]{1,240})\]\]/g, function (_m, inner) {
+      return stash(wikiLinkHtml(inner));
+    });
     s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/__([^_]+)__/g, '<strong>$1</strong>');
     s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
@@ -775,7 +835,7 @@
       if (hd) {
         var lev = hd[1].length;
         if (lev >= 1 && lev <= 6 && (!lvls || lvls.indexOf(lev) >= 0)) {
-          var slug = 'h-' + String(hd[3]).toLowerCase().replace(/[^\w\u4e00-\u9fa5]+/g, '-').slice(0, 40);
+          var slug = headSlug(hd[3]);
           items.push({ lev: lev, text: hd[3], slug: slug });
         }
       }
@@ -900,6 +960,10 @@
     reset();
     var text = String(src == null ? '' : src).replace(/\r\n?/g, '\n').replace(/\t/g, '  ');
     var lines = text.split('\n');
+    /* 双链的标题表按整篇原文先扫一遍：链接写在标题之前也认得。
+       嵌套渲染（引用 / 容器 / 折叠 / 多语言表格）沿用外层这篇的表，不要各建各的。 */
+    var wikiOwned = false;
+    if (!wikiMap) { wikiMap = wikiScan(lines); wikiOwned = true; }
     var out = [], para = [], i = 0;
     function flush() {
       if (!para.length) return;
@@ -1106,7 +1170,7 @@
         flush();
         var lev = Math.min(6, hd[1].length);
         var txt = inline(hd[3]);
-        var slug = 'h-' + String(hd[3]).toLowerCase().replace(/[^\w\u4e00-\u9fa5]+/g, '-').slice(0, 40);
+        var slug = headSlug(hd[3]);
         out.push('<h' + lev + (hd[2] ? ' class="zb-vl"' : '') +
           ' id="' + esc(slug) + '">' + txt + '</h' + lev + '>');
         i++; continue;
@@ -1189,6 +1253,7 @@
       i++;
     }
     flush();
+    if (wikiOwned) wikiMap = null;   /* 一篇文档用完即弃，别串到下一篇 */
     return restore(out.join('\n'));
   }
 
@@ -1533,6 +1598,9 @@
 
   return { render: render, inline: inline, tex: texToHtml, plain: plain,
            tidy: tidy, normalizeIndent: normalizeIndent, linkInfo: linkInfo,
-           refreshToc: refreshToc, inFence: inFence,
-           highlight: highlightCode, highlightMulti: highlightMulti, langLabel: langLabel, version: '1.9.0' };
+           refreshToc: refreshToc, inFence: inFence, headSlug: headSlug,
+           /* 页面注册「双链指向别处」的解析器：名字 → { href, name, outer }；
+              传 null 取消注册。构建静态镜像时换成 /posts/<slug>.html 即可。 */
+           setWikiResolver: function (fn) { wikiResolver = (typeof fn === 'function') ? fn : null; },
+           highlight: highlightCode, highlightMulti: highlightMulti, langLabel: langLabel, version: '2.0.0' };
 });

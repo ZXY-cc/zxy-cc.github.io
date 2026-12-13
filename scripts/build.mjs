@@ -572,25 +572,44 @@ if (DEAD_POSTS.length) {
   });
 }
 
+/* 静态阅读版里的双链：指本文标题的走原生锚点 h-*（镜像里标题 id 同源），
+   指另一篇的换成静态镜像路径 /posts/<slug>.html——镜像没有 hash 路由，
+   写成 #/post/… 点了只会停在原地。 */
+ZBMD.setWikiResolver((name) => {
+  const want = String(name || '').replace(/[^\u4e00-\u9fa5a-z0-9]/gi, '').toLowerCase();
+  if (!want) return null;
+  const pick = (p) => ({ href: '/posts/' + encodeURIComponent(p.slug) + '.html', name: p.title });
+  let hit = POSTS.find((p) => String(p.title || '').replace(/[^\u4e00-\u9fa5a-z0-9]/gi, '').toLowerCase() === want);
+  if (!hit && want.length >= 2) {
+    hit = POSTS.find((p) => {
+      const t = String(p.title || '').replace(/[^\u4e00-\u9fa5a-z0-9]/gi, '').toLowerCase();
+      return t && (t.includes(want) || want.includes(t));
+    });
+  }
+  return hit ? pick(hit) : null;
+});
+
 /* ---------- 计数基线快照：data/counts.json ----------
    Abacus 接口偶发变慢甚至失联，前端 15 秒超时 + 重试也救不了整个页面。
    构建时把各键的服务端当时总数抓下来烘进站点：页面先显示这份全站统一
    基线，接口成功后用真值覆盖；接口失联时所有设备显示同一份基线，
    不再各显各的 0。抓取失败时沿用上一份快照，构建绝不因此中断。 */
-const NS_LIKE = 'zxy-blog-heart', NS_VIEW = 'zxy-blog-views2';
+const NS_LIKE = 'zxy-blog-heart', NS_VIEW = 'zxy-blog-views2', NS_FISH = 'zxy-blog-fish';
 const ABACUS_API = 'https://abacus.jasoncameron.dev';
 const countKeys = [];
 POSTS.forEach((p) => countKeys.push(['like', 'post', p.slug], ['view', 'post', p.slug]));
 ((overlay.STUDIO_DATA || {}).moments || []).forEach((m) => countKeys.push(['like', 'moment', m.id]));
 ((overlay.STUDIO_DATA || {}).chatter || []).forEach((c) => countKeys.push(['like', 'chatter', c.id]));
 countKeys.push(['like', 'site', 'home']);
+/* 站宠小鱼干：全站共用一个累计数，基线也照抓，接口失联时所有设备读数一致 */
+countKeys.push(['fish', 'neko', 'all']);
 const HOME_VER = Number(((overlay.STUDIO_DATA || {}).site || {}).homeViewsVer) || 1;
 countKeys.push(['view', 'site', HOME_VER <= 1 ? 'home' : 'home-v' + HOME_VER]);
 
 const COUNTS_CHILD = `
 const list = JSON.parse(process.env.COUNT_KEYS);
 const API = ${JSON.stringify(ABACUS_API)};
-const NS = { like: ${JSON.stringify(NS_LIKE)}, view: ${JSON.stringify(NS_VIEW)} };
+const NS = { like: ${JSON.stringify(NS_LIKE)}, view: ${JSON.stringify(NS_VIEW)}, fish: ${JSON.stringify(NS_FISH)} };
 const out = {};
 let fail = 0;
 const one = async (ns, k) => {
@@ -750,6 +769,10 @@ html[data-theme="night"] .zb-co-red{--co-rgb:255,172,182;--co-bg:56,12,18}
 html[data-theme="night"] .zb-co-purple{--co-rgb:192,176,255;--co-bg:30,16,62}
 html[data-theme="night"] .zb-co-gray{--co-rgb:198,198,198;--co-bg:26,26,26}
 @media (max-width:640px){.zb-co-body{padding-left:16px}}
+/* Obsidian 双链：指本文标题的走原生锚点、指另一篇的走静态镜像路径；
+   找不到目标时压成虚线文字（镜像里没有悬停提示，靠 title 兜住） */
+.zb-wikilink.is-missing{color:var(--muted);border-bottom:1px dashed currentColor;cursor:help;transition:none}
+.zb-wikilink.is-missing:hover{color:var(--muted)}
 .zb-code-tabs{margin:14px 0}
 .zb-tab-bar{display:flex;flex-wrap:wrap;gap:2px;padding:0 10px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:rgba(255,255,255,.62)}
 .zb-tab{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:7px 14px 8px;color:var(--muted);background:none;border:0;border-bottom:2px solid transparent}

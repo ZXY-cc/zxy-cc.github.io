@@ -25,6 +25,10 @@
   /* 浏览计数归零：匿名键无法在服务端重置（管理接口要 admin key），
      因此换一段全新命名空间，所有文章与首页的浏览数都从 0 重新累计。 */
   var NS_VIEW = 'zxy-blog-views2';
+  /* 站宠小鱼干：全站共用一个累计数（neko-all），换设备 / 换浏览器读到的是同一个值，
+     不再各存各的本机计数器。饱腹窗口仍按本机记，见 app.js 的 nekoFeed。 */
+  var NS_FISH = 'zxy-blog-fish';
+  var FISH_KIND = 'neko', FISH_ID = 'all';
   var API = 'https://abacus.jasoncameron.dev';
   var LIKE_KEY = 'zb-likes';
   var OWNER_KEY = 'zb-owner-device';
@@ -341,7 +345,8 @@
   }
   function baseVal(ns, kind, id) {
     if (!BASE) return null;
-    var v = BASE[(ns === NS_LIKE ? 'like:' : 'view:') + kind + ':' + id];
+    var pfx = ns === NS_VIEW ? 'view:' : ns === NS_FISH ? 'fish:' : 'like:';
+    var v = BASE[pfx + kind + ':' + id];
     return (typeof v === 'number' && v >= 0) ? v : null;
   }
   /* 基线补画：只填还停在初始占位（没有 data-live 标记）的槽位 */
@@ -462,6 +467,28 @@
   function countView(slug) { return countViewOnce(VIEW_KIND_POST, slug); }
   function getHomeViews() { return getViewCount(HOME_KIND, homeCounterId()); }
   function countHomeView() { return countViewOnce(HOME_KIND, homeCounterId()); }
+
+  /* 小鱼干：读全站累计数（会话缓存 5 分钟）与投喂一次 +1。
+     投喂不区分站长 / 访客——这条记录本身就是「她一共吃过多少」，谁都算；
+     接口失败时 /hit 自动进补账队列，下次打开页面静默补上。
+     fishLast 只是本机最后已知值：接口与部署基线都拿不到时用它兜底，别把数字砸成 0。 */
+  var fishLast = null;
+  function fishGet() {
+    return readCount(NS_FISH, FISH_KIND, FISH_ID).then(function (n) {
+      if (typeof n === 'number') fishLast = n;
+      return n;
+    }, function () {
+      if (fishLast != null) return fishLast;
+      throw new Error('小鱼干读数失败');
+    });
+  }
+  function fishHit() {
+    return bumpCount(NS_FISH, FISH_KIND, FISH_ID).then(function (n) {
+      if (typeof n === 'number') fishLast = n;
+      return n;
+    });
+  }
+  function fishBase() { return baseVal(NS_FISH, FISH_KIND, FISH_ID); }
 
   /* 按钮结构：与说说页原有的爱心完全同款（灰 → 粉，点击放大）。
      数字只放站点静态基准，服务端真值由 mountLikes 统一覆盖；
@@ -606,6 +633,7 @@
     getViews: getViews, countView: countView,
     getHomeViews: getHomeViews, countHomeView: countHomeView,
     rollText: rollText, rollMode: rollMode,
+    fishGet: fishGet, fishHit: fishHit, fishBase: fishBase,
     ownerDevice: ownerDevice, NO_COUNT_KEY: NO_COUNT_KEY
   };
 })();

@@ -130,6 +130,27 @@
   }
   document.addEventListener('zb:studio-data', syncPosts);
 
+  /* 双链里指向另一篇的写法（[[标题]] / [[某篇#标题]]）：按文章标题换成文章路由。
+     先比全名，再按包含关系宽松比对（与花信认文章标题同一套口径）；
+     都不中就交回去，渲染器会把文字压成虚线，读者看不出这里曾想链到哪儿。 */
+  if (window.ZBMD && window.ZBMD.setWikiResolver) {
+    var wikiPlain = function (x) {
+      return String(x == null ? '' : x).replace(/[^\u4e00-\u9fa5a-z0-9]/gi, '').toLowerCase();
+    };
+    window.ZBMD.setWikiResolver(function (name) {
+      var want = wikiPlain(name), i, t;
+      if (!want) return null;
+      for (i = 0; i < POSTS.length; i++) if (wikiPlain(POSTS[i].title) === want) return { href: '#/post/' + POSTS[i].slug };
+      if (want.length >= 2) {
+        for (i = 0; i < POSTS.length; i++) {
+          t = wikiPlain(POSTS[i].title);
+          if (t && (t.indexOf(want) >= 0 || want.indexOf(t) >= 0)) return { href: '#/post/' + POSTS[i].slug };
+        }
+      }
+      return null;
+    });
+  }
+
   /* 站名统一取扩展数据层的 displayName；posts.js 只读作文章源，不再提供显示名 */
   var TITLE = CFG.displayName || '星梦Staream';
   var founded = CFG.founded || SITE.since || '2026-11-07';
@@ -2356,9 +2377,9 @@
             var target = hs[Number(node.closest('[data-toc]').getAttribute('data-toc'))];
             if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }
-          /* :::cont::: 的目录条目是锚点链接：SPA 里必须拦下默认跳转，
+          /* :::cont::: 目录条目与文内双链都是锚点链接：SPA 里必须拦下默认跳转，
              否则 #h-xxx 会被当成路由把文章页换掉；静态阅读版仍可用原生锚点 */
-          var tocA = node.closest('.toc-list a[href^="#h-"]');
+          var tocA = node.closest('a[href^="#h-"]');
           if (tocA) {
             if (e.preventDefault) e.preventDefault();
             var slug = tocA.getAttribute('href').slice(1);
@@ -2997,6 +3018,8 @@
     var chatBtn = document.getElementById('neko-chat-btn');
     var guideBtn = document.getElementById('neko-guide-btn');
     var feedBtn = document.getElementById('neko-feed-btn');
+    /* 打开页面先对一次全站小鱼干总数：接口慢也不等，投喂时先用本机已知值兜着 */
+    nekoFishWarm();
     var chatForm = document.getElementById('neko-chat');
     var chatInput = document.getElementById('neko-chat-input');
     var chatSend = chatForm ? chatForm.querySelector('button') : null;
@@ -3071,8 +3094,18 @@
         }
         var lines = ['嗷呜！小鱼干最好吃了喵！', '呼噜噜…本喵勉为其难收下了。', '再来一条！再来一条喵！',
                      '唔…今天的小鱼干有点咸喵。', '吃饱了才有力气摇尾巴喵！', '谢谢投喂，摸摸头可以，但别摸尾巴。'];
-        nekoSay(lines[Math.floor(Math.random() * lines.length)], 4600,
-          '这是她吃的第 ' + fed.n + ' 个小鱼干');
+        var fishNote = function (n) { return '这是她吃的第 ' + n + ' 个小鱼干'; };
+        nekoSay(lines[Math.floor(Math.random() * lines.length)], 4600, fishNote(fed.n));
+        /* 接口比气泡慢：先按本机已知值报一个数，真值回来再把这行小字改掉。
+           只改「还挂着投喂那句话」的气泡，期间被聊天回复顶掉了就不再动它。 */
+        if (fed.total && fed.total.then) {
+          fed.total.then(function (n) {
+            if (typeof n !== 'number' || n < 0 || n === fed.n) return;
+            var q = nekoBubbleParts();
+            if (!q || q.note.hidden || !/^这是她吃的第 \d+ 个小鱼干$/.test(q.note.textContent)) return;
+            nekoBubbleNote(fishNote(n));
+          }, function () { /* 读数失败：保留本机估计，补账成功后再开页面就会对上 */ });
+        }
         var api = nekoApi();
         if (api && api.touch) { try { api.touch(); } catch (err) {} }
         if (api && api.emotion) {
@@ -3131,16 +3164,23 @@
     v = v.trim();
     return v ? v.slice(0, 24) : NEKO_NAME_DEFAULT;
   }
-  /* ---------- 小鱼干：累计第几个 + 一分钟饱腹 ----------
-     每次投喂记一个时间戳，60 秒内最多同时存在 5 个饱腹效果；
-     满了就委婉拒绝，等她「歇一分钟」再喂。计数只存本机。 */
-  var NEKO_FEED_KEY = 'zb-neko-feed:v1';
+  /* ---------- 小鱼干：全站共用的累计数 + 一分钟饱腹 ----------
+     累计「第几个」记在服务端（Abacus 匿名计数 zxy-blog-fish/neko-all）：
+     换设备、换浏览器、清掉缓存读到的都是同一个数，不再是各存各的本机计数器。
+     本机只留两样东西——最后已知总数（接口失联时兜底）与 60 秒内最多 5 个的饱腹窗口。 */
+  var NEKO_FEED_KEY = 'zb-neko-feed:v2';
   var NEKO_FEED_WINDOW = 60000;
   var NEKO_FEED_MAX = 5;
+  var nekoFishLast = -1;      /* 会话内最后已知总数，-1 = 还没读到过 */
   function nekoFeedState() {
     var st = null;
     try { st = JSON.parse(window.localStorage.getItem(NEKO_FEED_KEY) || 'null'); } catch (e) { st = null; }
-    if (!st || typeof st !== 'object') st = { n: 0, times: [] };
+    if (!st || typeof st !== 'object') {
+      /* 旧版（v1）只有本机计数器：把那个数接过来当兜底，不再由它往后累加 */
+      var old = null;
+      try { old = JSON.parse(window.localStorage.getItem('zb-neko-feed:v1') || 'null'); } catch (e) { old = null; }
+      st = { n: Math.max(0, parseInt(old && old.n, 10) || 0), times: [] };
+    }
     st.n = Math.max(0, parseInt(st.n, 10) || 0);
     st.times = (st.times || []).filter(function (t) {
       return typeof t === 'number' && Date.now() - t < NEKO_FEED_WINDOW;
@@ -3150,16 +3190,50 @@
   function nekoFeedSave(st) {
     try { window.localStorage.setItem(NEKO_FEED_KEY, JSON.stringify(st)); } catch (e) { /* 忽略 */ }
   }
+  function nekoFishApi() {
+    var L = window.ZBLikes;
+    return (L && typeof L.fishHit === 'function' && typeof L.fishGet === 'function') ? L : null;
+  }
+  /* 同步取「最后已知总数」：会话缓存 → 本机缓存 → 部署基线 → 0 */
+  function nekoFishKnown() {
+    if (nekoFishLast >= 0) return nekoFishLast;
+    var st = nekoFeedState();
+    if (st.n > 0) return st.n;
+    var L = nekoFishApi();
+    var b = L && typeof L.fishBase === 'function' ? L.fishBase() : null;
+    return (typeof b === 'number' && b >= 0) ? b : 0;
+  }
+  /* 服务端真值落地：只改总数，不动本地的饱腹窗口 */
+  function nekoFishSet(n) {
+    if (typeof n !== 'number' || n < 0) return;
+    nekoFishLast = n;
+    var st = nekoFeedState();
+    st.n = n;
+    nekoFeedSave(st);
+  }
+  /* 打开页面先对一次全站真值：第一次投喂写「第 N 个」时才不会差一截 */
+  function nekoFishWarm() {
+    var L = nekoFishApi();
+    if (!L) return;
+    L.fishGet().then(nekoFishSet, function () { /* 接口失联：沿用本机已知值 */ });
+  }
   function nekoFeed() {
     var st = nekoFeedState();
     if (st.times.length >= NEKO_FEED_MAX) {
       var wait = Math.max(1, Math.ceil((NEKO_FEED_WINDOW - (Date.now() - st.times[0])) / 1000));
-      return { ok: false, n: st.n, wait: wait };
+      return { ok: false, n: nekoFishKnown(), wait: wait };
     }
-    st.n += 1;
+    var guess = nekoFishKnown() + 1;
+    st.n = guess;
     st.times.push(Date.now());
     nekoFeedSave(st);
-    return { ok: true, n: st.n, active: st.times.length };
+    nekoFishLast = guess;
+    var L = nekoFishApi();
+    /* total：服务端回来的真数（要把数字交出去，别只落地不返回）；
+       失败时补账队列会重打，显示值仍是本机估计 +1 */
+    return { ok: true, n: guess, active: st.times.length,
+      total: L ? L.fishHit().then(function (n) { nekoFishSet(n); return n; },
+        function () { return null; }) : null };
   }
   function nekoSetName(v) {
     var s = String(v || '').trim().slice(0, 24) || NEKO_NAME_DEFAULT;
