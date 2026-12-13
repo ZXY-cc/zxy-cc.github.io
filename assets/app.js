@@ -230,18 +230,8 @@
         tagsHtml(p.tags) + postStatsHtml(p) + '</article>';
     }).join('') + '</div>';
   }
-  function tocHtml(body) {
-    /* 正文已经用 :::cont::: 生成同款目录卡片时不重复插入自动目录，
-       这样文章里写的目录就是页面上唯一那张「本页目录」 */
-    if (body.indexOf('class="toc"') >= 0) return '';
-    var heads = [], re = /<h2[^>]*>([\s\S]*?)<\/h2>/g, m;
-    while ((m = re.exec(body))) heads.push(m[1].replace(/<[^>]+>/g, '').trim());
-    if (heads.length < 2) return '';
-    return '<nav class="toc" aria-label="本页目录"><div class="toc-title">本 页 目 录</div><div class="toc-list">' +
-      heads.map(function (h, i) {
-        return '<button class="toc-item" type="button" data-toc="' + i + '">' + esc(h) + '</button>';
-      }).join('') + '</div></nav>';
-  }
+  /* 文章页不再按标题自动生成「本页目录」：目录是作者的决定，
+     只有正文里显式写了 :::cont::: 才会出现那张卡片（引擎负责渲染，见 markdown.js）。 */
   /* 文章互动区：留言内容直接渲染在评论区里，页面内输入框写好内容后交给 GitHub 确认发布。
      实时层读取公开 Issues 覆盖显示，读不到就沿用仓库归档；归档为空时给空状态，
      而不是只剩一条外链。预览态隐藏输入框，测试留言不会混进正式归档。 */
@@ -311,7 +301,6 @@
       '">0</span> 次浏览</span></div>' +
       '<time class="article-date">' + esc(String(p.date || '').slice(0, 10)) + '</time></div>' +
       '<h1>' + esc(p.title) + '</h1>' + tagsHtml(p.tags) +
-      tocHtml(body) +
       '<div class="article-body">' + body + '</div>' +
       '<div class="article-actions">' +
       (window.ZBLikes ? window.ZBLikes.html('post', p.slug, p.likes) : '') +
