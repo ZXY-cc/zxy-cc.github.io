@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pt3.张量运算与索引 · 星梦Staream</title>
+<meta name="description" content="PyTorch 张量运算与索引 目录 1. 知识地图与难度分级 2. 计算图：前向传播与反向传播 3. 张量与 NumPy 的相互转换 4. 张量的基本运算 5. 点乘与矩阵乘法 6. 常用运算函数 7. 张量索引（上） 8. 多维索引 9. 速查与自测 附录：完整代码 1. 知识地图与难度分级 难度 内容 : : 1 张量类型转换、张量运算、张量运算函数 2 张量索引操作、张量形状操作、张量……">
+<link rel="canonical" href="https://zxy-blog.top/posts/p-mxoolgts1ed3.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Pt3.张量运算与索引 · 星梦Staream">
+<meta property="og:description" content="PyTorch 张量运算与索引 目录 1. 知识地图与难度分级 2. 计算图：前向传播与反向传播 3. 张量与 NumPy 的相互转换 4. 张量的基本运算 5. 点乘与矩阵乘法 6. 常用运算函数 7. 张量索引（上） 8. 多维索引 9. 速查与自测 附录：完整代码 1. 知识地图与难度分级 难度 内容 : : 1 张量类型转换、张量运算、张量运算函数 2 张量索引操作、张量形状操作、张量……">
+<meta property="og:url" content="https://zxy-blog.top/posts/p-mxoolgts1ed3.html">
+<meta property="og:image" content="https://zxy-blog.top/assets/og-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://zxy-blog.top/assets/og-card.jpg">
+<meta property="article:published_time" content="2026-12-15">
+<link rel="stylesheet" href="../assets/interactions.css?v=v11.8.9-04c91e7b3dde4bf1">
+<style>
+@font-face{font-family:"ZB PingFang";src:local("PingFang SC"),local("PingFangSC-Regular"),url("/assets/fonts/pingfang-sc-400.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"ZB PingFang";src:local("PingFang SC Semibold"),local("PingFangSC-Semibold"),url("/assets/fonts/pingfang-sc-600.woff2") format("woff2");font-style:normal;font-weight:600 700;font-display:swap}
+:root{--ink:#39436a;--muted:#525d84;--line:#e5eaf7;--brand:#3f5c9c}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#dceafb,#eae6fb 46%,#fdeef5);color:var(--ink);font:15.5px/1.9 "ZB PingFang","PingFang SC",-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;min-height:100vh}
+.wrap{max-width:860px;margin:0 auto;padding:36px 22px 70px}
+.crumb{font-size:13px;color:var(--muted);margin:0 0 18px}
+.crumb a{color:var(--brand);text-decoration:none}
+article{background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:16px;padding:32px 36px;box-shadow:0 10px 30px rgba(112,138,190,.10)}
+h1{font-size:27px;margin:0 0 8px;letter-spacing:.5px}
+.meta{color:var(--muted);font-size:13px;margin:0 0 26px}
+h2{font-size:22px;margin:34px 0 14px}
+.zb-vl{border-left:3px solid transparent;border-image:linear-gradient(180deg,#7897dc,#ab8bd4,#e096bd) 1;padding-left:13px}
+.zb-vl>:first-child{margin-top:0}.zb-vl>:last-child{margin-bottom:0}
+h3{font-size:17px;margin:24px 0 10px}
+p{margin:0 0 18px}
+strong{color:var(--ink)}
+code{background:#eef3ff;border-radius:5px;padding:1px 6px;font-size:13px;font-family:ui-monospace,Consolas,"ZB PingFang","PingFang SC",sans-serif}
+pre{background:#eef3ff;border-radius:10px;padding:16px;overflow:auto;font-size:13px;line-height:1.7;font-family:ui-monospace,Consolas,"ZB PingFang","PingFang SC",sans-serif}
+blockquote{margin:20px 0;padding:12px 18px;border-left:3px solid var(--brand);background:#eef3ff;border-radius:0 10px 10px 0}
+table{width:100%;border-collapse:collapse;margin:22px 0;font-size:14px;background:rgba(255,255,255,.5)}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:center}
+th{background:#eef3ff}
+ul,ol{padding-left:22px}
+a{color:var(--brand)}
+/* :::truck 三线表：底线画在表格级（rowspan 宿主格停在倒数第二行时右下角也有横线） */
+.zb-tuack{border:none;border-bottom:2px solid #2c3e5c;background:transparent;border-radius:0;overflow:visible}
+.zb-tuack th,.zb-tuack td{border:none;border-bottom:0;background:transparent}
+.zb-tuack thead th{border-top:2px solid #2c3e5c;border-bottom:1.5px solid #2c3e5c;background:transparent}
+/* 新拓展语法：多语言代码标签组、lnum 行号列、l=a-b 行高亮在静态阅读版同样完整；
+   pre.zb-code 改成 flex 后要显式写回 [hidden]，否则被隐藏的语言块仍会显示 */
+pre[hidden]{display:none}
+pre.zb-code{position:relative;display:flex;align-items:stretch;gap:0;padding:16px 0}
+/* 与 pre.zb-code 同处一屏，用更高特异性把被隐藏语言块压回 display:none */
+pre.zb-code[hidden]{display:none}
+pre.zb-code>code{flex:1 1 auto;padding:0 18px;background:none;border-radius:0;white-space:pre}
+.zb-code .zb-lang{position:absolute;right:12px;bottom:6px;font-size:10px;color:var(--muted);pointer-events:none}
+.line-numbers{flex:0 0 auto;padding:0 14px 0 18px;white-space:pre;text-align:right;color:var(--muted);border-right:1px solid var(--line);user-select:none}
+.zb-cline{display:block}
+.zb-cline-hl{background:#e5eeff;box-shadow:inset 2px 0 0 var(--brand)}
+pre code .zb-fmeta{color:var(--muted);opacity:.75}
+/* 折叠框（succ/warn/err）：竖线连通、内容与标题左缘对齐 */
+.zb-fold{margin:14px 0;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.5);overflow:hidden}
+.zb-fold summary.zb-fold-head{display:flex;align-items:center;gap:9px;cursor:pointer;padding:10px 18px;font-weight:650;color:var(--ink);border-left:3px solid var(--fold-color,var(--brand));list-style:none;user-select:none}
+.zb-fold-head::-webkit-details-marker{display:none}
+.zb-fold-head::before{content:'';width:10px;height:12px;flex:0 0 auto;background:var(--fold-color,var(--brand));-webkit-mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'><path d='M2.5 1.9 Q1.1 1.5 1.1 2.9 L1.1 9.1 Q1.1 10.5 2.5 10.1 L8.6 6.9 Q10 6 8.6 5.1 Z'/></svg>") center/contain no-repeat;mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'><path d='M2.5 1.9 Q1.1 1.5 1.1 2.9 L1.1 9.1 Q1.1 10.5 2.5 10.1 L8.6 6.9 Q10 6 8.6 5.1 Z'/></svg>") center/contain no-repeat;transition:transform .25s ease}
+.zb-fold[open]>.zb-fold-head::before{transform:rotate(90deg)}
+.zb-fold::details-content{interpolate-size:allow-keywords;height:0;overflow:hidden;opacity:0;transition:height .34s cubic-bezier(.22,.68,.28,1),opacity .3s ease,content-visibility .34s allow-discrete}
+.zb-fold[open]::details-content{height:auto;opacity:1}
+.zb-fold-body{padding:2px 18px 12px;border-left:3px solid var(--fold-color,var(--brand))}
+.zb-fold-body>:first-child{margin-top:6px}
+.zb-fold-body>:last-child{margin-bottom:0}
+.zb-fold-info{--fold-color:#4c7dd0}
+.zb-fold-success{--fold-color:#2f9e5f}
+.zb-fold-warning{--fold-color:#d08a1d}
+.zb-fold-error{--fold-color:#c94f4f}
+/* Obsidian Callout：与站内 :::info 折叠框并存的第二套标注，静态阅读版同步一套 */
+.zb-co{margin:14px 0;border-radius:10px;overflow:hidden;border:1px solid rgba(var(--co-rgb),.40);background:rgba(var(--co-bg,var(--co-rgb)),.14)}
+.zb-co-head{display:flex;align-items:center;gap:9px;padding:10px 16px;font-weight:650;line-height:1.5;color:rgb(var(--co-rgb))}
+.zb-co summary.zb-co-head{cursor:pointer;list-style:none;user-select:none}
+.zb-co summary.zb-co-head::-webkit-details-marker{display:none}
+.zb-co-ico{flex:0 0 auto;width:17px;height:17px}
+.zb-co-ico svg{display:block;width:17px;height:17px}
+.zb-co summary.zb-co-head::after{content:'';margin-left:auto;width:10px;height:12px;flex:0 0 auto;background:currentColor;opacity:.8;-webkit-mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'><path d='M2.5 1.9 Q1.1 1.5 1.1 2.9 L1.1 9.1 Q1.1 10.5 2.5 10.1 L8.6 6.9 Q10 6 8.6 5.1 Z'/></svg>") center/contain no-repeat;mask:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'><path d='M2.5 1.9 Q1.1 1.5 1.1 2.9 L1.1 9.1 Q1.1 10.5 2.5 10.1 L8.6 6.9 Q10 6 8.6 5.1 Z'/></svg>") center/contain no-repeat;transition:transform .25s ease}
+.zb-co[open]>summary.zb-co-head::after{transform:rotate(90deg)}
+.zb-co::details-content{interpolate-size:allow-keywords;height:0;overflow:hidden;opacity:0;transition:height .34s cubic-bezier(.22,.68,.28,1),opacity .3s ease,content-visibility .34s allow-discrete}
+.zb-co[open]::details-content{height:auto;opacity:1}
+.zb-co-body{padding:2px 16px 12px 42px}
+.zb-co-body>:first-child{margin-top:0}
+.zb-co-body>:last-child{margin-bottom:0}
+.zb-co-blue{--co-rgb:2,112,230}
+.zb-co-cyan{--co-rgb:0,160,226}
+.zb-co-teal{--co-rgb:0,158,155}
+.zb-co-green{--co-rgb:8,160,70}
+.zb-co-orange{--co-rgb:216,108,0}
+.zb-co-amber{--co-rgb:190,126,20}
+.zb-co-red{--co-rgb:208,46,66}
+.zb-co-purple{--co-rgb:106,70,226}
+.zb-co-gray{--co-rgb:112,112,112}
+html[data-theme="night"] .zb-co{background:rgba(var(--co-bg),.42);border-color:rgba(var(--co-rgb),.45)}
+html[data-theme="night"] .zb-co-blue{--co-rgb:150,196,255;--co-bg:16,44,92}
+html[data-theme="night"] .zb-co-cyan{--co-rgb:140,216,255;--co-bg:10,46,74}
+html[data-theme="night"] .zb-co-teal{--co-rgb:140,232,228;--co-bg:8,44,42}
+html[data-theme="night"] .zb-co-green{--co-rgb:150,232,175;--co-bg:10,44,24}
+html[data-theme="night"] .zb-co-orange{--co-rgb:255,192,124;--co-bg:62,32,6}
+html[data-theme="night"] .zb-co-amber{--co-rgb:250,206,132;--co-bg:52,34,8}
+html[data-theme="night"] .zb-co-red{--co-rgb:255,172,182;--co-bg:56,12,18}
+html[data-theme="night"] .zb-co-purple{--co-rgb:192,176,255;--co-bg:30,16,62}
+html[data-theme="night"] .zb-co-gray{--co-rgb:198,198,198;--co-bg:26,26,26}
+@media (max-width:640px){.zb-co-body{padding-left:16px}}
+/* Obsidian 双链：指本文标题的走原生锚点、指另一篇的走静态镜像路径；
+   找不到目标时压成虚线文字（镜像里没有悬停提示，靠 title 兜住） */
+.zb-wikilink.is-missing{color:var(--muted);border-bottom:1px dashed currentColor;cursor:help;transition:none}
+.zb-wikilink.is-missing:hover{color:var(--muted)}
+.zb-code-tabs{margin:14px 0}
+.zb-tab-bar{display:flex;flex-wrap:wrap;gap:2px;padding:0 10px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:rgba(255,255,255,.62)}
+.zb-tab{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:7px 14px 8px;color:var(--muted);background:none;border:0;border-bottom:2px solid transparent}
+.zb-tab.on{color:var(--brand);border-bottom-color:var(--brand)}
+.zb-code-tabs pre{margin-top:0;border-top-left-radius:0;border-top-right-radius:0}
+/* :::cont::: 目录：与前台自动「本页目录」同款玻璃卡片（静态阅读版无 style.css，这里自带一套） */
+.toc{margin:24px 0 32px;padding:17px 22px;border-radius:16px;background:rgba(255,255,255,.82);border:1px solid var(--line);box-shadow:0 10px 30px rgba(112,138,190,.10)}
+nav.toc[hidden]{display:none}
+.toc-title{font-size:12.5px;color:var(--muted);letter-spacing:1px;margin-bottom:8px}
+.toc-list{display:flex;flex-wrap:wrap;gap:6px 16px}
+.toc-empty{font-size:12.5px;color:var(--muted)}
+.toc-item{display:inline-block;border:0;background:none;padding:2px 0;cursor:pointer;color:var(--brand);font:inherit;font-size:13px;text-align:left;text-decoration:none}
+.toc-item::before{content:'★';display:inline-block;vertical-align:middle;width:10px;height:10px;margin-right:7px;font-size:9px;line-height:1;color:#e9b45c;opacity:.75}
+.toc-item:hover{text-decoration:underline}
+.back{margin:24px 0 0;font-size:14px}
+.mirror-badge{margin:26px 0 0;padding-top:12px;border-top:1px dashed var(--line);color:var(--muted);font-size:12.5px;letter-spacing:.4px;text-align:center}
+@media (max-width:640px){.wrap{padding:20px 12px 48px}article{padding:22px 18px}h1{font-size:23px}}
+/* 点赞蓄势膨胀 + 数字滚动容器（likes.js 同款） */
+.like{position:relative}
+@keyframes like-pop{0%{transform:scale(1)}26%{transform:scale(.72)}56%{transform:scale(1.55)}74%{transform:scale(.9)}100%{transform:scale(1)}}
+@keyframes like-ring{0%{transform:scale(.55);opacity:.75}100%{transform:scale(2.2);opacity:0}}
+.like.like-pop{animation:like-pop .6s cubic-bezier(.32,.72,.3,1);z-index:2}
+.like.like-pop::after{content:'';position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid #e891ad;animation:like-ring .55s ease-out .1s both;pointer-events:none}
+.zb-roll{display:inline-flex;overflow:hidden;height:1em;line-height:1;vertical-align:baseline}
+.zb-dig{display:block;flex:none}
+.zb-col{display:block;will-change:transform}
+.zb-col span{display:block;height:1em}
+
+/* 字体设置：设置页写入 data-font-en / data-font-cn / data-font-code / data-font-tex。
+   随站点自带 SIL OFL 的等宽字形（许可见 assets/fonts/JetBrainsMono-OFL.txt）：
+   手机、平板与没装本机字体的设备加载同一份 woff2，不再整页回落到默认字体；
+   拉丁字形由随站字体提供，中文回落到系统中文栈。 */
+@font-face {
+  font-family: "ZB Mono";
+  src: url("/assets/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+  font-style: normal; font-weight: 400; font-display: swap;
+}
+@font-face {
+  font-family: "ZB Mono";
+  src: url("/assets/fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2");
+  font-style: normal; font-weight: 700; font-display: swap;
+}
+/* 中文：苹方（PingFang SC）随站自带一份常用字子集。
+   先 local() 认本机已装的苹方（macOS 与装过字体的机器一个字节都不下载），
+   认不到才下载 assets/fonts 里的 woff2；子集只收 GB2312 与常用标点，
+   生僻字按字体栈逐字回落到系统中文，不会变成方块。 */
+@font-face {
+  font-family: "ZB PingFang";
+  src: local("PingFang SC"), local("PingFangSC-Regular"),
+    url("/assets/fonts/pingfang-sc-400.woff2") format("woff2");
+  font-style: normal; font-weight: 400; font-display: swap;
+}
+@font-face {
+  font-family: "ZB PingFang";
+  src: local("PingFang SC Semibold"), local("PingFangSC-Semibold"),
+    url("/assets/fonts/pingfang-sc-600.woff2") format("woff2");
+  font-style: normal; font-weight: 600 700; font-display: swap;
+}
+:root {
+  --font-cn: "ZB PingFang", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-code: "ZB Mono", "JetBrains Maple Mono", "Maple Mono NF CN", "Maple Mono SC CN", "Maple Mono SC", "JetBrains Mono", ui-monospace, Consolas, "Liberation Mono", var(--font-cn), monospace;
+}
+/* 代码字体的中文归属：栈里代码字体在前、var(--font-cn) 在最后。
+   代码字体自带上中文字形（Maple Mono NF CN / SC CN）时中文跟着代码字体走；
+   只有拉丁字形的（ZB Mono / JetBrains Mono / Consolas）中文自然回落到中文字体设置。 */
+/* 中文字体：默认苹方（本机有苹方就直接用，没有就用随站子集）；
+   选「默认」交还系统中文栈，不再优先匹苹方 */
+:root[data-font-cn="pingfang"] {
+  --font-cn: "ZB PingFang", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+:root[data-font-cn="default"] {
+  --font-cn: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+:root[data-font-code="default"] {
+  --font-code: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", var(--font-cn), monospace;
+}
+:root[data-font-code="consolas"] {
+  --font-code: "ZB Mono", ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", var(--font-cn), monospace;
+}
+:root[data-font-code="maple"] {
+  --font-code: "ZB Mono", "JetBrains Maple Mono", "Maple Mono NF CN", "Maple Mono SC CN", "Maple Mono SC", "JetBrains Mono", ui-monospace, Consolas, "Liberation Mono", var(--font-cn), monospace;
+}
+/* 英文字体：选了具体字体则放到栈最前（拉丁字形生效；自带中文的字体也会覆盖页面中文） */
+:root[data-font-en="consolas"] body {
+  font-family: "ZB Mono", Consolas, -apple-system, BlinkMacSystemFont, "Segoe UI", var(--font-cn);
+}
+:root[data-font-en="maple"] body {
+  font-family: "ZB Mono", "JetBrains Maple Mono", "Maple Mono NF CN", "Maple Mono SC CN", "Maple Mono SC", -apple-system, BlinkMacSystemFont, "Segoe UI", var(--font-cn);
+}
+/* JetBrains Mono 只有英文字形：拉丁字形生效，中文自然回落到 var(--font-cn) */
+:root[data-font-en="jbmono"] body {
+  font-family: "ZB Mono", "JetBrains Mono", -apple-system, BlinkMacSystemFont, "Segoe UI", var(--font-cn);
+}
+/* 静态阅读版没有主样式表，这里补一条通用代码字体，让镜像页取到同一套变量 */
+code, pre, pre code { font-family: var(--font-code, "ZB Mono", "JetBrains Maple Mono", "Maple Mono NF CN", "Maple Mono SC CN", ui-monospace, Consolas, var(--font-cn), monospace); }
+
+
+/* 公式排版：站点文章、工坊预览、无 JS 静态镜像共用这一段，
+   build.mjs 会原样抽进 posts/*.html 的内联样式。 */
+/* Computer Modern Unicode（SIL OFL 1.1，随站点自带，许可见 assets/fonts/OFL.txt）。
+   用根相对路径，主站样式表与 posts/ 下的静态页内联样式都能取到同一份字体。 */
+@font-face {
+  font-family: "ZB Computer Modern";
+  src: url("/assets/fonts/cmu-serif-500-roman.woff2") format("woff2");
+  font-style: normal; font-weight: 400; font-display: swap;
+}
+@font-face {
+  font-family: "ZB Computer Modern";
+  src: url("/assets/fonts/cmu-serif-500-italic.woff2") format("woff2");
+  font-style: italic; font-weight: 400; font-display: swap;
+}
+.zb-math { font-family: "ZB Computer Modern", "Computer Modern Serif", "CMU Serif",
+  "Latin Modern Roman", "Cambria Math", "Times New Roman", Georgia,
+  var(--font-cn, "PingFang SC", "Microsoft YaHei", sans-serif), serif;
+  line-height: 1.55; color: var(--ink-strong, #39436a); }
+/* 设置页选「默认」时回到系统数学字体；静态镜像无该属性，始终用 Computer Modern */
+:root[data-font-tex="default"] .zb-math { font-family: "Cambria Math", "Times New Roman",
+  Georgia, var(--font-cn, "PingFang SC", "Microsoft YaHei", sans-serif), serif; }
+/* 表格单元格里的公式（含 $$…$$ 写法）显式钉住同一套字体栈：
+   单元格有自己的小字号与通用排版，不能让公式回落到正文默认字体。 */
+th .zb-math, td .zb-math, .zb-mcell .zb-math {
+  font-family: "ZB Computer Modern", "Computer Modern Serif", "CMU Serif",
+  "Latin Modern Roman", "Cambria Math", "Times New Roman", Georgia,
+  var(--font-cn, "PingFang SC", "Microsoft YaHei", sans-serif), serif;
+  font-size: 1.08em;
+}
+:root[data-font-tex="default"] th .zb-math,
+:root[data-font-tex="default"] td .zb-math,
+:root[data-font-tex="default"] .zb-mcell .zb-math {
+  font-family: "Cambria Math", "Times New Roman", Georgia,
+  var(--font-cn, "PingFang SC", "Microsoft YaHei", sans-serif), serif;
+}
+.zb-math-inline { display: inline; }
+/* KaTeX 字体族（SIL OFL 1.1，随站点自带，来源与许可见 assets/fonts/KaTeX-FONTS-LICENSE.txt）：
+   设置页选「KaTeX（洛谷同款）」时公式用这一族渲染。 */
+@font-face { font-family: "KaTeX_AMS"; src: url("/assets/fonts/KaTeX_AMS-Regular.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_Caligraphic"; src: url("/assets/fonts/KaTeX_Caligraphic-Regular.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_Caligraphic"; src: url("/assets/fonts/KaTeX_Caligraphic-Bold.woff2") format("woff2"); font-style: normal; font-weight: 700; font-display: swap; }
+@font-face { font-family: "KaTeX_Fraktur"; src: url("/assets/fonts/KaTeX_Fraktur-Regular.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_Main"; src: url("/assets/fonts/KaTeX_Main-Regular.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_Main"; src: url("/assets/fonts/KaTeX_Main-Bold.woff2") format("woff2"); font-style: normal; font-weight: 700; font-display: swap; }
+@font-face { font-family: "KaTeX_Main"; src: url("/assets/fonts/KaTeX_Main-Italic.woff2") format("woff2"); font-style: italic; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_Main"; src: url("/assets/fonts/KaTeX_Main-BoldItalic.woff2") format("woff2"); font-style: italic; font-weight: 700; font-display: swap; }
+@font-face { font-family: "KaTeX_Math"; src: url("/assets/fonts/KaTeX_Math-Italic.woff2") format("woff2"); font-style: italic; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_Math"; src: url("/assets/fonts/KaTeX_Math-BoldItalic.woff2") format("woff2"); font-style: italic; font-weight: 700; font-display: swap; }
+@font-face { font-family: "KaTeX_SansSerif"; src: url("/assets/fonts/KaTeX_SansSerif-Regular.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_SansSerif"; src: url("/assets/fonts/KaTeX_SansSerif-Bold.woff2") format("woff2"); font-style: normal; font-weight: 700; font-display: swap; }
+@font-face { font-family: "KaTeX_SansSerif"; src: url("/assets/fonts/KaTeX_SansSerif-Italic.woff2") format("woff2"); font-style: italic; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_Script"; src: url("/assets/fonts/KaTeX_Script-Regular.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_Size1"; src: url("/assets/fonts/KaTeX_Size1-Regular.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_Size2"; src: url("/assets/fonts/KaTeX_Size2-Regular.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_Size3"; src: url("/assets/fonts/KaTeX_Size3-Regular.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_Size4"; src: url("/assets/fonts/KaTeX_Size4-Regular.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "KaTeX_Typewriter"; src: url("/assets/fonts/KaTeX_Typewriter-Regular.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+:root[data-font-tex="katex"] .zb-math { font-family: "KaTeX_Main", "KaTeX_Math", "Cambria Math", "Times New Roman", Georgia, serif; }
+:root[data-font-tex="katex"] .zb-math .zb-var { font-family: "KaTeX_Math", "KaTeX_Main"; }
+:root[data-font-tex="katex"] th .zb-math, :root[data-font-tex="katex"] td .zb-math,
+:root[data-font-tex="katex"] .zb-mcell .zb-math { font-family: "KaTeX_Main", "KaTeX_Math", "Cambria Math", "Times New Roman", Georgia, serif; }
+:root[data-font-tex="katex"] .zb-bb { font-family: "KaTeX_AMS", "KaTeX_Main"; font-weight: 400; }
+:root[data-font-tex="katex"] .zb-cal { font-family: "KaTeX_Caligraphic", "Segoe Script", cursive; }
+:root[data-font-tex="katex"] .zb-math .zb-bold { font-family: "KaTeX_Main"; font-weight: 700; }
+.zb-math-block { display: block; margin: 22px 0; padding: 15px 18px; overflow-x: auto;
+  text-align: center; font-size: 18px; border-radius: 14px;
+  border: 1px solid var(--glass-line, rgba(255, 255, 255, .72));
+  background: var(--code-bg, rgba(255, 255, 255, .30)); }
+.zb-var { font-style: italic; }
+.zb-digit, .zb-num, .zb-text, .zb-textchar, .zb-func, .zb-sym { font-style: normal; }
+.zb-op { margin: 0 .1em; }
+.zb-frac { display: inline-flex; flex-direction: column; align-items: center;
+  vertical-align: middle; margin: 0 .18em; font-size: .92em; line-height: 1.2; }
+.zb-frac > .zb-num { display: block; padding: 0 .3em .08em; border-bottom: 1px solid currentColor; }
+.zb-frac > .zb-den { display: block; padding: .08em .3em 0; }
+.zb-binom .zb-frac > .zb-num { border-bottom: none; }
+.zb-sqrt { display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 .1em; }
+.zb-radical { font-size: 1.25em; line-height: 1; }
+.zb-radicand { border-top: 1px solid currentColor; padding: .06em .18em 0 .06em; }
+.zb-root-deg { font-size: .62em; align-self: flex-start; margin-right: -.25em; }
+/* 上下标：基座必须坐在正文基线上。旧写法 vertical-align:middle 会把基座整体抬高半个行盒，
+   于是同一行里 32_{H} × 32_{W} 的 × 看着比 32 低一截（上下标越靠前越明显）。
+   现在基座走 baseline，脚本列只用相对位移抬降，既不牵动基座基线、也不额外撑高行盒。 */
+.zb-script { display: inline-block; vertical-align: baseline; }
+.zb-base { display: inline-block; vertical-align: baseline; }
+.zb-scripts { display: inline-flex; flex-direction: column; justify-content: center;
+  font-size: .68em; line-height: 1.05; margin-left: .05em;
+  vertical-align: baseline; position: relative; top: -.44em; }
+.zb-sup, .zb-sub { display: block; min-height: .7em; }
+.zb-bigop { display: inline-flex; flex-direction: column; align-items: center;
+  vertical-align: middle; margin: 0 .16em; line-height: 1.05; }
+.zb-bigop > .zb-op { font-size: 1.7em; }
+.zb-bigop .zb-over, .zb-bigop .zb-under { font-size: .66em; }
+.zb-bb { font-weight: 700; }
+.zb-bold { font-weight: 700; }
+.zb-cal { font-family: "Segoe Script", "Brush Script MT", cursive; }
+.zb-quad { display: inline-block; width: 1em; }
+.zb-qquad { display: inline-block; width: 2em; }
+.zb-thinspace { display: inline-block; width: .17em; }
+.zb-nbsp { display: inline-block; width: .3em; }
+.zb-delim { font-size: 1.12em; }
+.zb-unknown { font-style: normal; color: #b0456b; }
+.zb-group { display: inline; }
+.zb-accent { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; }
+.zb-accent-mark { font-size: .7em; height: .55em; }
+.zb-accent-underline { flex-direction: column-reverse; }
+.zb-aligned { display: inline-flex; flex-direction: column; align-items: center; gap: .35em; }
+.zb-line, .zb-cell { display: inline-flex; }
+.zb-mtable { display: inline-flex; flex-direction: column; }
+.zb-mrow { display: inline-flex; }
+.zb-mcell { padding: .1em .4em; text-align: center; }
+.zb-matrix { display: inline-flex; align-items: center; vertical-align: middle; }
+.zb-matrix-pmatrix::before, .zb-matrix-pmatrix::after { font-size: 1.8em; }
+.zb-matrix-pmatrix::before { content: '('; }
+.zb-matrix-pmatrix::after { content: ')'; }
+.zb-matrix-bmatrix::before { content: '['; font-size: 1.8em; }
+.zb-matrix-bmatrix::after { content: ']'; font-size: 1.8em; }
+.zb-matrix-cases::before { content: '\7B'; font-size: 2em; }
+.zb-break { display: block; height: 0; }
+.zb-alignmark { display: inline-block; width: .5em; }
+.zb-task { margin-right: 7px; color: var(--accent-text, #3f5c9c); }
+.zb-task.done { color: var(--accent-3-text, #934268); }
+.zb-code .zb-lang { position: absolute; right: 12px; bottom: 7px; font-size: 10px;
+  letter-spacing: .8px; color: var(--faint, #64708f); pointer-events: none; }
+/* 多语言代码标签组：块组上方一排语言名（C / C++ / Python…），当前项渐变下划线高亮；
+   标签内的代码块不再重复显示右下角语言角标 */
+.zb-code-tabs { margin: 14px 0; }
+.zb-tab-bar { display: flex; flex-wrap: wrap; gap: 2px; padding: 0 10px;
+  border: 1px solid var(--glass-line, rgba(120,140,180,.28)); border-bottom: none;
+  border-radius: 14px 14px 0 0; background: var(--glass-strong, rgba(255,255,255,.5)); }
+.zb-tab { font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  padding: 7px 14px 8px; color: var(--muted, #64708f); background: transparent; border: none;
+  border-bottom: 2px solid transparent; transition: color .25s ease, border-color .25s ease; }
+.zb-tab:hover { color: var(--ink-strong, #2c3a5e); }
+.zb-tab.on { color: var(--accent-text, #3f5c9c); border-bottom-color: var(--accent, #7ea6e0); }
+.zb-code-tabs .zb-code { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+:root[data-theme="night"] .zb-math { color: #e8f0ff; }
+:root[data-theme="night"] .zb-unknown { color: #ffb0c8; }
+/* 代码语法配色：参考 Woodfish-Theme（Woodfish Dark，即 Bearded Theme Arc）。
+   夜空直接用原版色值；晴空底色是雾白玻璃，同色相加深保证可读。
+   低画质不上色：全部 token 回退为正文颜色（只动 color，不需重渲染）。 */
+:root {
+  --syn-cm: #6d7fa8; --syn-st: #0d9e5a; --syn-kw: #9a7c17; --syn-ty: #0b98a3;
+  --syn-nu: #bf5a1d; --syn-cs: #bc3d16; --syn-fn: #1972c2; --syn-cls: #8a4ed6; --syn-pr: #b3541b;
+}
+:root[data-theme="night"] {
+  --syn-cm: #4a5e84; --syn-st: #3cec85; --syn-kw: #eacd61; --syn-ty: #22ecdb;
+  --syn-nu: #ff955c; --syn-cs: #e35535; --syn-fn: #69c3ff; --syn-cls: #b78aff; --syn-pr: #ff955c;
+}
+pre code .tk-cm { color: var(--syn-cm); font-style: italic; }
+pre code .tk-st { color: var(--syn-st); }
+pre code .tk-kw { color: var(--syn-kw); }
+pre code .tk-ty { color: var(--syn-ty); }
+pre code .tk-nu { color: var(--syn-nu); }
+pre code .tk-cs { color: var(--syn-cs); }
+pre code .tk-fn { color: var(--syn-fn); }
+pre code .tk-cls { color: var(--syn-cls); }
+pre code .tk-pr { color: var(--syn-pr); }
+/* 块内多语言源码：围栏行弱色（highlightMulti 输出） */
+pre code .zb-fmeta { color: var(--muted); opacity: .75; }
+/* 代码字体：主站由 :root 定义 --font-code；静态镜像无该变量时回退到 Maple 默认栈。
+   工坊预览（.desk-preview）的行内代码与正文一致使用设置的代码字体 */
+pre, pre > code, .article :not(pre) > code, .desk-preview :not(pre) > code {
+  font-family: var(--font-code, "JetBrains Maple Mono", "Maple Mono NF CN", "Maple Mono SC CN", "Maple Mono SC", "JetBrains Mono", ui-monospace, Consolas, "Liberation Mono", monospace);
+}
+
+</style>
+<script>try{var r=document.documentElement,fe=localStorage.getItem('zb-font-en'),fc=localStorage.getItem('zb-font-code'),fn=localStorage.getItem('zb-font-cn'),ft=localStorage.getItem('zb-font-tex');if(!/^(default|consolas|maple|jbmono)$/.test(fe||''))fe='jbmono';if(!/^(default|consolas|maple)$/.test(fc||''))fc='maple';if(!/^(default|pingfang)$/.test(fn||''))fn='pingfang';if(!/^(default|cm|katex)$/.test(ft||''))ft='cm';r.setAttribute('data-font-en',fe);r.setAttribute('data-font-code',fc);r.setAttribute('data-font-cn',fn);r.setAttribute('data-font-tex',ft);var fsz=localStorage.getItem('zb-fs');if(fsz!=='small'&&fsz!=='large')fsz='normal';r.setAttribute('data-fs',fsz);var ca=localStorage.getItem('zb-click-area');if(ca!=='text')ca='card';r.setAttribute('data-click-area',ca);}catch(e){}</script>
+</head>
+<body>
+<div class="wrap">
+<p class="crumb"><a href="/">星梦Staream</a> / 静态阅读版</p>
+<article>
+<h1>Pt3.张量运算与索引</h1>
+<p class="meta" data-view-post="p-mxoolgts1ed3">2026-12-15 · B / 笔记 / Pytorch · <span class="mirror-likes"><span data-like-stat="post:p-mxoolgts1ed3">0</span> 次点赞</span> · <span class="mirror-views"><span data-view="p-mxoolgts1ed3">0</span> 次浏览（不含站长）</span></p>
+<div class="body"><h1 id="h-pytorch-张量运算与索引">PyTorch 张量运算与索引</h1>
+<h2 id="h-目录">目录</h2>
+<ul><li><a class="zb-wikilink" href="#h-1-知识地图与难度分级" data-wiki="1">1. 知识地图与难度分级</a></li><li><a class="zb-wikilink" href="#h-2-计算图-前向传播与反向传播" data-wiki="1">2. 计算图：前向传播与反向传播</a></li><li><a class="zb-wikilink" href="#h-3-张量与-numpy-的相互转换" data-wiki="1">3. 张量与 NumPy 的相互转换</a></li><li><a class="zb-wikilink" href="#h-4-张量的基本运算" data-wiki="1">4. 张量的基本运算</a></li><li><a class="zb-wikilink" href="#h-5-点乘与矩阵乘法" data-wiki="1">5. 点乘与矩阵乘法</a></li><li><a class="zb-wikilink" href="#h-6-常用运算函数" data-wiki="1">6. 常用运算函数</a></li><li><a class="zb-wikilink" href="#h-7-张量索引-上-" data-wiki="1">7. 张量索引（上）</a></li><li><a class="zb-wikilink" href="#h-8-多维索引" data-wiki="1">8. 多维索引</a></li><li><a class="zb-wikilink" href="#h-9-速查与自测" data-wiki="1">9. 速查与自测</a></li><li><a class="zb-wikilink" href="#h-附录-完整代码" data-wiki="1">附录：完整代码</a></li></ul>
+<h2 id="h-1-知识地图与难度分级">1. 知识地图与难度分级</h2>
+<pre class="zb-code" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code>pytorch 框架总结
+├── 深度学习介绍
+└── pytorch 框架
+    ├── 概念：<span class="tk-cls">Python</span> 中对张量进行处理的库，提供各种模块实现各种功能；
+    │         数据以张量类型存储
+    ├── 创建张量
+    ├── 张量类型转换
+    ├── 张量运算
+    ├── 张量运算函数
+    ├── 张量索引操作
+    ├── 张量形状操作
+    ├── 张量拼接操作
+    ├── 自动微分模块
+    └── pytorch 构建回归模型</code><button class="copy-btn" type="button">复制</button></pre>
+<table><thead><tr><th style="text-align:left">难度</th><th style="text-align:left">内容</th></tr></thead><tbody><tr><td style="text-align:left">1</td><td style="text-align:left">张量类型转换、张量运算、张量运算函数</td></tr><tr><td style="text-align:left">2</td><td style="text-align:left">张量索引操作、张量形状操作、张量拼接操作</td></tr><tr><td style="text-align:left">3</td><td style="text-align:left">自动微分模块、pytorch 构建回归模型</td></tr></tbody></table>
+<p>难度标记为 1～3，1 最易、3 最难。前两组是 API 的直接应用，照着敲几遍即可；<strong>自动微分是唯一「理论 + 实践」都需要的内容</strong>，也是通向后面 ANN / CNN / RNN 的主线。</p>
+<div class="zb-co zb-co-amber zb-co-t-warning" data-callout="warning"><div class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></span><span class="zb-co-title">每一项都是重点</span></div><div class="zb-co-body"><p>大纲里的每一项都重要，但<strong>每项内部的 API 不必全记</strong>，只需记住高频的那几个。判断标准：能不能用运算符 / 已有知识替代。</p></div></div>
+<h2 id="h-2-计算图-前向传播与反向传播">2. 计算图：前向传播与反向传播</h2>
+<h3 id="h-2-1-结构">2.1 结构</h3>
+<pre class="zb-code" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code>                      前向传播（绿色路径）────────────────────────────▶
+
+   x ──────────▶ ┌────────┐      ┌────────┐
+   （特征）       │  × w   │─────▶│  + b   │─────▶ z = x·w + b   （预测值）
+                 └────────┘      └────────┘            │
+                        ▲                              │
+                        │                              ▼
+                        │                    ┌──────────────────────┐
+   y ───────────────────┼───────────────────▶│  <span class="tk-cls">Loss</span> = <span class="tk-fn">loss</span>(z, y)   │
+   （真实值）            │                    └──────────────────────┘
+                        │                              │
+                        │                              ▼
+                        │                    ┌──────────────────────┐
+                        │                    │ 自动微分模块 autograd  │
+                        │                    │   ∂<span class="tk-cls">L</span>/∂w,  ∂<span class="tk-cls">L</span>/∂b      │
+                        │                    └──────────────────────┘
+                        │                              │
+                        └──────── 反向传播 ◀───────────┘
+
+                     w ← w − η · ∂<span class="tk-cls">L</span>/∂w      b ← b − η · ∂<span class="tk-cls">L</span>/∂b</code><button class="copy-btn" type="button">复制</button></pre>
+<h3 id="h-2-2-符号与职责">2.2 符号与职责</h3>
+<table><thead><tr><th style="text-align:left">符号</th><th style="text-align:left">含义</th><th style="text-align:left">说明</th></tr></thead><tbody><tr><td style="text-align:left"><span class="zb-math zb-math-inline"><i class="zb-var">x</i></span></td><td style="text-align:left">特征</td><td style="text-align:left">输入数据</td></tr><tr><td style="text-align:left"><span class="zb-math zb-math-inline"><i class="zb-var">w</i><span class="zb-textchar">,</span><span class="zb-thinspace"></span><i class="zb-var">b</i></span></td><td style="text-align:left">权重、偏置</td><td style="text-align:left">需要被更新的参数</td></tr><tr><td style="text-align:left"><span class="zb-math zb-math-inline"><i class="zb-var">z</i></span></td><td style="text-align:left">预测值</td><td style="text-align:left">即 <span class="zb-math zb-math-inline"><span class="zb-accent zb-accent-hat"><span class="zb-accent-mark">^</span><span class="zb-accent-base"><i class="zb-var">y</i></span></span></span>，图中记作 <span class="zb-math zb-math-inline"><i class="zb-var">z</i></span></td></tr><tr><td style="text-align:left"><span class="zb-math zb-math-inline"><i class="zb-var">y</i></span></td><td style="text-align:left">真实值</td><td style="text-align:left">标签</td></tr><tr><td style="text-align:left"><span class="zb-math zb-math-inline"><i class="zb-var">L</i></span></td><td style="text-align:left">损失</td><td style="text-align:left">衡量预测与真实的差距</td></tr></tbody></table>
+<p>线性部分与激活部分分开写：</p>
+<div class="zb-math zb-math-block"><i class="zb-var">z</i><span class="zb-op">=</span><span class="zb-script"><span class="zb-base"><span class="zb-bold">w</span></span><span class="zb-scripts"><span class="zb-sup"><i class="zb-var">T</i></span><span class="zb-sub"></span></span></span><span class="zb-bold">x</span><span class="zb-op">+</span><i class="zb-var">b</i><span class="zb-textchar">,</span><span class="zb-qquad"></span><i class="zb-var">a</i><span class="zb-op">=</span><span class="zb-sym">σ</span><span class="zb-textchar">(</span><i class="zb-var">z</i><span class="zb-textchar">)</span></div>
+<p>参数更新：</p>
+<div class="zb-math zb-math-block"><i class="zb-var">w</i><span class="zb-sym">←</span><i class="zb-var">w</i><span class="zb-op">-</span><span class="zb-sym">η</span><span class="zb-thinspace"></span><span class="zb-frac"><span class="zb-num"><span class="zb-sym">∂</span><i class="zb-var">L</i></span><span class="zb-den"><span class="zb-sym">∂</span><i class="zb-var">w</i></span></span><span class="zb-textchar">,</span><span class="zb-qquad"></span><i class="zb-var">b</i><span class="zb-sym">←</span><i class="zb-var">b</i><span class="zb-op">-</span><span class="zb-sym">η</span><span class="zb-thinspace"></span><span class="zb-frac"><span class="zb-num"><span class="zb-sym">∂</span><i class="zb-var">L</i></span><span class="zb-den"><span class="zb-sym">∂</span><i class="zb-var">b</i></span></span></div>
+<h3 id="h-2-3-两个方向的区分">2.3 两个方向的区分</h3>
+<table><thead><tr><th style="text-align:left">阶段</th><th style="text-align:left">方向</th><th style="text-align:left">做什么</th><th style="text-align:left">谁负责</th></tr></thead><tbody><tr><td style="text-align:left">前向传播 forward</td><td style="text-align:left">从左到右</td><td style="text-align:left"><span class="zb-math zb-math-inline"><i class="zb-var">x</i><span class="zb-sym">→</span><span class="zb-sym">×</span><i class="zb-var">w</i><span class="zb-sym">→</span><span class="zb-op">+</span><i class="zb-var">b</i><span class="zb-sym">→</span><i class="zb-var">z</i><span class="zb-sym">→</span><i class="zb-var">L</i></span></td><td style="text-align:left">普通张量运算</td></tr><tr><td style="text-align:left">反向传播 backward</td><td style="text-align:left">从右到左</td><td style="text-align:left">由 <span class="zb-math zb-math-inline"><i class="zb-var">L</i></span> 求梯度，回传去更新 <span class="zb-math zb-math-inline"><i class="zb-var">w</i><span class="zb-textchar">,</span><i class="zb-var">b</i></span></td><td style="text-align:left">自动微分模块求导，优化器更新</td></tr></tbody></table>
+<div class="zb-co zb-co-green zb-co-t-success" data-callout="success"><div class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="zb-co-title">循环怎么转</span></div><div class="zb-co-body"><p>一轮训练为一个 <strong>epoch</strong>：</p>
+<ol><li>前向传播算出预测值 <span class="zb-math zb-math-inline"><i class="zb-var">z</i></span>；</li><li>与真实值 <span class="zb-math zb-math-inline"><i class="zb-var">y</i></span> 算出损失 <span class="zb-math zb-math-inline"><i class="zb-var">L</i></span>；</li><li>自动微分求出梯度 <span class="zb-math zb-math-inline"><span class="zb-sym">∂</span><i class="zb-var">L</i><span class="zb-textchar">/</span><span class="zb-sym">∂</span><i class="zb-var">w</i></span>、<span class="zb-math zb-math-inline"><span class="zb-sym">∂</span><i class="zb-var">L</i><span class="zb-textchar">/</span><span class="zb-sym">∂</span><i class="zb-var">b</i></span>；</li><li>反向传播把梯度带回参数处，更新 <span class="zb-math zb-math-inline"><i class="zb-var">w</i></span>、<span class="zb-math zb-math-inline"><i class="zb-var">b</i></span>；</li><li>用更新后的参数进入下一轮前向传播，损失应逐步下降。</li></ol></div></div>
+<div class="zb-co zb-co-blue zb-co-t-info" data-callout="info"><div class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="zb-co-title">易混点</span></div><div class="zb-co-body"><ul><li><strong>自动微分只负责求导</strong>，不负责更新参数；更新由优化器完成，两者别混为一谈。</li><li><span class="zb-math zb-math-inline"><i class="zb-var">z</i></span> 与 <span class="zb-math zb-math-inline"><i class="zb-var">y</i></span> 的角色：<span class="zb-math zb-math-inline"><i class="zb-var">z</i></span> 是算出来的预测值，<span class="zb-math zb-math-inline"><i class="zb-var">y</i></span> 是数据里给定的真实值。</li></ul></div></div>
+<h2 id="h-3-张量与-numpy-的相互转换">3. 张量与 NumPy 的相互转换</h2>
+<h3 id="h-3-1-三种方向">3.1 三种方向</h3>
+<table><thead><tr><th style="text-align:left">场景</th><th style="text-align:left">API</th><th style="text-align:left">是否共享内存</th><th style="text-align:left">语义</th></tr></thead><tbody><tr><td style="text-align:left">张量 → ndarray</td><td style="text-align:left"><code>t.numpy()</code></td><td style="text-align:left">共享</td><td style="text-align:left">浅拷贝</td></tr><tr><td style="text-align:left">张量 → ndarray（副本）</td><td style="text-align:left"><code>t.numpy().copy()</code></td><td style="text-align:left">不共享</td><td style="text-align:left">深拷贝</td></tr><tr><td style="text-align:left">ndarray → 张量</td><td style="text-align:left"><code>torch.from_numpy(nd)</code></td><td style="text-align:left">共享</td><td style="text-align:left">浅拷贝</td></tr><tr><td style="text-align:left">ndarray → 张量</td><td style="text-align:left"><code>torch.tensor(nd)</code></td><td style="text-align:left">不共享</td><td style="text-align:left">深拷贝</td></tr><tr><td style="text-align:left">标量张量 → 数字</td><td style="text-align:left"><code>t.item()</code></td><td style="text-align:left">—</td><td style="text-align:left">取出数值</td></tr></tbody></table>
+<p><strong>共享内存</strong>等价于浅拷贝：只拷第一层，后面的数据仍是同一份，改任一方另一方随之改变。<br><strong>不共享内存</strong>等价于深拷贝：整份数据复制出来，互不影响。</p>
+<h3 id="h-3-2-内存视角">3.2 内存视角</h3>
+<pre class="zb-code" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code>   栈                         堆
+  ┌──────┐            ┌────────────────────┐
+  │  t1  │───────────▶│ <span class="tk-nu">0x401</span>  [<span class="tk-nu">1</span> <span class="tk-nu">2</span> <span class="tk-nu">3</span> <span class="tk-nu">4</span> <span class="tk-nu">5</span>] │
+  └──────┘            └────────────────────┘
+                              ▲
+  ┌──────┐                    │  同一地址
+  │  n1  │────────────────────┘
+  └──────┘
+        n1 = t1.<span class="tk-fn">numpy</span>()          → 共享：n1[<span class="tk-nu">0</span>] = <span class="tk-nu">100</span> 后，t1[<span class="tk-nu">0</span>] 也是 <span class="tk-nu">100</span>
+
+  ┌──────┐            ┌────────────────────┐
+  │  n2  │───────────▶│ <span class="tk-nu">0x402</span>  [<span class="tk-nu">1</span> <span class="tk-nu">2</span> <span class="tk-nu">3</span> <span class="tk-nu">4</span> <span class="tk-nu">5</span>] │   copy 出新的一块
+  └──────┘            └────────────────────┘
+        n2 = t1.<span class="tk-fn">numpy</span>().<span class="tk-fn">copy</span>()   → 不共享：改 n2 不影响 t1</code><button class="copy-btn" type="button">复制</button></pre>
+<h3 id="h-3-3-链式编程">3.3 链式编程</h3>
+<p><code>t1.numpy().copy()</code> 这种「函数返回值还是对象，于是可以继续点下去」的写法叫<strong>链式编程</strong>。</p>
+<table><thead><tr><th style="text-align:left">写法</th><th style="text-align:left">是否链式编程</th><th style="text-align:left">原因</th></tr></thead><tbody><tr><td style="text-align:left"><code>t1.numpy().copy()</code></td><td style="text-align:left">是</td><td style="text-align:left">返回值是对象，继续用 <code>.</code> 调下一个函数</td></tr><tr><td style="text-align:left"><code>len(t1.numpy())</code></td><td style="text-align:left">否</td><td style="text-align:left">只是函数嵌套调用，没有连续的 <code>.</code></td></tr><tr><td style="text-align:left"><code>t1.numpy(copy)</code></td><td style="text-align:left">语法错误</td><td style="text-align:left"><code>.numpy()</code> 不接受该参数</td></tr></tbody></table>
+<h3 id="h-3-4-detach-的必要性">3.4 detach 的必要性</h3>
+<p>若张量设置了自动微分（<code>requires_grad=True</code>），它已经挂在计算图上，<strong>不能直接转 numpy</strong>：</p>
+<pre class="zb-code" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code><span class="tk-cls">RuntimeError</span>: <span class="tk-cls">Can</span>&#39;t call <span class="tk-fn">numpy</span>() on <span class="tk-cls">Tensor</span> that requires grad.
+              <span class="tk-cls">Use</span> tensor.<span class="tk-fn">detach</span>().<span class="tk-fn">numpy</span>() instead.</code><button class="copy-btn" type="button">复制</button></pre>
+<p>标准写法是先脱离计算图再转换：</p>
+<pre class="zb-code" data-lang="Python" data-code-lang="python"><span class="zb-lang">Python</span><code>n1 = t1.<span class="tk-fn">detach</span>().<span class="tk-fn">numpy</span>()      <span class="tk-cm"># 先 detach 复制一份，再转 numpy</span></code><button class="copy-btn" type="button">复制</button></pre>
+<div class="zb-co zb-co-amber zb-co-t-warning" data-callout="warning"><div class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></span><span class="zb-co-title">张量里只能放数值</span></div><div class="zb-co-body"><p><code>torch.tensor(&quot;张三&quot;)</code> 直接抛 <code>TypeError</code>：字符串不是合法元素类型。<br>张量元素只能是<strong>数值</strong>或<strong>布尔值</strong>（布尔值本身可转成 0/1），归根结底只能是数值。</p></div></div>
+<h3 id="h-3-5-代码">3.5 代码</h3>
+<pre class="zb-code" data-lang="Python" data-code-lang="python"><span class="zb-lang">Python</span><code><span class="tk-kw">import</span> torch
+
+<span class="tk-cm"># 1. 定义函数, 演示: 张量 -&gt; numpy</span>
+<span class="tk-ty">def</span> <span class="tk-fn">dm01</span>():
+    <span class="tk-cm"># 1. 创建张量.</span>
+    t1 = torch.<span class="tk-fn">tensor</span>([<span class="tk-nu">1</span>, <span class="tk-nu">2</span>, <span class="tk-nu">3</span>, <span class="tk-nu">4</span>, <span class="tk-nu">5</span>])
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;t1: {t1}, {type(t1)}&#39;</span>)
+
+    <span class="tk-cm"># 2. 张量 -&gt; numpy nd数组对象.  共享内存</span>
+    n1 = t1.<span class="tk-fn">numpy</span>()
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;n1: {n1}, {type(n1)}&#39;</span>)
+
+    <span class="tk-cm"># 3. 演示上述方式是否共享内存: 修改 n1, 看 t1 是否跟着变.</span>
+    n1[<span class="tk-nu">0</span>] = <span class="tk-nu">100</span>
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;n1: {n1}&#39;</span>)
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;t1: {t1}&#39;</span>)        <span class="tk-cm"># 是 100, 说明共享</span>
+
+    <span class="tk-cm"># 4. 不共享内存的写法: 链式编程</span>
+    n2 = t1.<span class="tk-fn">numpy</span>().<span class="tk-fn">copy</span>()
+    n2[<span class="tk-nu">0</span>] = <span class="tk-nu">1</span>
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;n2: {n2}&#39;</span>)
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;t1: {t1}&#39;</span>)        <span class="tk-cm"># 仍是 100, 说明不共享</span>
+
+<span class="tk-cm"># 2. 定义函数, 演示: numpy -&gt; 张量</span>
+<span class="tk-ty">def</span> <span class="tk-fn">dm02</span>():
+    <span class="tk-cm"># 1. 创建 numpy 数组.</span>
+    n1 = np.<span class="tk-fn">array</span>([<span class="tk-nu">11</span>, <span class="tk-nu">22</span>, <span class="tk-nu">33</span>])
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;n1: {n1}, {type(n1)}&#39;</span>)
+
+    <span class="tk-cm"># 2. numpy -&gt; 张量.  from_numpy() 共享内存</span>
+    t1 = torch.<span class="tk-fn">from_numpy</span>(n1)
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;t1: {t1}, {type(t1)}&#39;</span>)      <span class="tk-cm"># 默认 int32</span>
+
+    <span class="tk-cm"># 3. 转换 + 转类型 (链式编程)</span>
+    t1 = torch.<span class="tk-fn">from_numpy</span>(n1).<span class="tk-fn">type</span>(torch.<span class="tk-pr">float32</span>)
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;t1: {t1}&#39;</span>)
+
+    <span class="tk-cm"># 4. torch.tensor() 不共享内存</span>
+    t2 = torch.<span class="tk-fn">tensor</span>(n1)
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;t2: {t2}&#39;</span>)
+
+    <span class="tk-cm"># 5. 演示是否共享内存: 改 n1, 看 t1 / t2 是否跟着变</span>
+    n1[<span class="tk-nu">0</span>] = <span class="tk-nu">100</span>
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;n1: {n1}&#39;</span>)
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;t1: {t1}&#39;</span>)        <span class="tk-cm"># 变 -&gt; 共享</span>
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;t2: {t2}&#39;</span>)        <span class="tk-cm"># 不变 -&gt; 不共享</span>
+
+<span class="tk-cm"># 3. 定义函数, 演示: 从标量张量中提取内容</span>
+<span class="tk-ty">def</span> <span class="tk-fn">dm03</span>():
+    <span class="tk-cm"># 1. 创建张量.</span>
+    t1 = torch.<span class="tk-fn">tensor</span>(<span class="tk-nu">100</span>)
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;t1: {t1}&#39;</span>)
+
+    <span class="tk-cm"># 2. 标量张量 -&gt; 数字</span>
+    a = t1.<span class="tk-fn">item</span>()
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;a: {a}, {type(a)}&#39;</span>)
+
+<span class="tk-kw">if</span> __name__ == <span class="tk-st">&#39;__main__&#39;</span>:
+    <span class="tk-fn">dm01</span>()
+    <span class="tk-cm"># dm02()</span>
+    <span class="tk-cm"># dm03()</span></code><button class="copy-btn" type="button">复制</button></pre>
+<div class="zb-co zb-co-red zb-co-t-danger" data-callout="danger"><div class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h8l-1 8 10-12h-8l1-8Z"/></svg></span><span class="zb-co-title">item 的两个限制</span></div><div class="zb-co-body"><ol><li><strong>只能是单元素张量</strong>。<code>torch.tensor([100, 200]).item()</code> 报错：</li></ol>
+<p><code>a Tensor with 2 elements cannot be converted to Scalar</code>。</p>
+<ol><li><strong>布尔可以取</strong>。<code>torch.tensor(True).item()</code> 得到 <code>1</code>，<code>False</code> 得到 <code>0</code>。</li></ol></div></div>
+<div class="zb-co zb-co-green zb-co-t-success" data-callout="success"><div class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="zb-co-title">必须记住的三个</span></div><div class="zb-co-body"><table><thead><tr><th style="text-align:left">方向</th><th style="text-align:left">写法</th></tr></thead><tbody><tr><td style="text-align:left">张量 → numpy</td><td style="text-align:left"><code>张量对象.numpy()</code></td></tr><tr><td style="text-align:left">numpy → 张量</td><td style="text-align:left"><code>torch.tensor(nd数组)</code></td></tr><tr><td style="text-align:left">标量张量 → 数字</td><td style="text-align:left"><code>标量张量.item()</code></td></tr></tbody></table></div></div>
+<h2 id="h-4-张量的基本运算">4. 张量的基本运算</h2>
+<h3 id="h-4-1-api-与运算符对照">4.1 API 与运算符对照</h3>
+<table><thead><tr><th style="text-align:left">函数</th><th style="text-align:left">英文来源</th><th style="text-align:left">含义</th><th style="text-align:left">原地版本</th></tr></thead><tbody><tr><td style="text-align:left"><code>add()</code></td><td style="text-align:left">add</td><td style="text-align:left">加法</td><td style="text-align:left"><code>add_()</code></td></tr><tr><td style="text-align:left"><code>sub()</code></td><td style="text-align:left">subtract</td><td style="text-align:left">减法</td><td style="text-align:left"><code>sub_()</code></td></tr><tr><td style="text-align:left"><code>mul()</code></td><td style="text-align:left">multiply</td><td style="text-align:left">乘法</td><td style="text-align:left"><code>mul_()</code></td></tr><tr><td style="text-align:left"><code>div()</code></td><td style="text-align:left">divide</td><td style="text-align:left">除法</td><td style="text-align:left"><code>div_()</code></td></tr><tr><td style="text-align:left"><code>neg()</code></td><td style="text-align:left">negative</td><td style="text-align:left">取相反数</td><td style="text-align:left"><code>neg_()</code></td></tr></tbody></table>
+<table><thead><tr><th style="text-align:left">运算符</th><th style="text-align:left">等价写法</th><th style="text-align:left">是否修改原数据</th></tr></thead><tbody><tr><td style="text-align:left"><code>a + b</code></td><td style="text-align:left"><code>a.add(b)</code></td><td style="text-align:left">否</td></tr><tr><td style="text-align:left"><code>a - b</code></td><td style="text-align:left"><code>a.sub(b)</code></td><td style="text-align:left">否</td></tr><tr><td style="text-align:left"><code>a * b</code></td><td style="text-align:left"><code>a.mul(b)</code></td><td style="text-align:left">否</td></tr><tr><td style="text-align:left"><code>a / b</code></td><td style="text-align:left"><code>a.div(b)</code></td><td style="text-align:left">否</td></tr><tr><td style="text-align:left"><code>a // b</code></td><td style="text-align:left"><code>a.div(b, rounding_mode=&#39;floor&#39;)</code> 语义</td><td style="text-align:left">否</td></tr><tr><td style="text-align:left"><code>-a</code></td><td style="text-align:left"><code>a.neg()</code></td><td style="text-align:left">否</td></tr><tr><td style="text-align:left"><code>a += b</code></td><td style="text-align:left"><code>a.add_(b)</code></td><td style="text-align:left"><strong>是</strong></td></tr></tbody></table>
+<h3 id="h-4-2-原地修改的判定">4.2 原地修改的判定</h3>
+<p>函数名末尾的<strong>下划线</strong>表示 in-place，语义等同于 Pandas 的 <code>inplace = True</code>：</p>
+<pre class="zb-code" data-lang="Python" data-code-lang="python"><span class="zb-lang">Python</span><code>t2 = t1.<span class="tk-fn">add</span>(<span class="tk-nu">10</span>)     <span class="tk-cm"># t1 不变, 结果放进 t2</span>
+t1.<span class="tk-fn">add_</span>(<span class="tk-nu">10</span>)         <span class="tk-cm"># t1 被改, 无返回值可用</span></code><button class="copy-btn" type="button">复制</button></pre>
+<div class="zb-co zb-co-amber zb-co-t-warning" data-callout="warning"><div class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></span><span class="zb-co-title">赋值不是原地修改</span></div><div class="zb-co-body"><p><code>t1 = t1 + 10</code> 先算出新张量，再把名字 <code>t1</code> 重新指向它，原张量被丢弃。<br><code>t1 += 10</code> 走的是 <code>add_</code>，直接在原张量的内存上改。<br>两者结果值相同，但对「有没有人还引用着旧对象」的行为不同。</p></div></div>
+<h3 id="h-4-3-张量与标量的运算">4.3 张量与标量的运算</h3>
+<p>张量与数值运算时，该数值会<strong>依次与张量中的每个元素</strong>运算（广播思想）：</p>
+<pre class="zb-code" data-lang="Python" data-code-lang="python"><span class="zb-lang">Python</span><code>t1 = torch.<span class="tk-fn">tensor</span>([<span class="tk-nu">1</span>, <span class="tk-nu">2</span>, <span class="tk-nu">3</span>])
+<span class="tk-fn">print</span>(t1 + <span class="tk-nu">10</span>)      <span class="tk-cm"># tensor([11, 12, 13])</span></code><button class="copy-btn" type="button">复制</button></pre>
+<h3 id="h-4-4-除法与整除">4.4 除法与整除</h3>
+<table><thead><tr><th style="text-align:left">写法</th><th style="text-align:left"><code>[1, 2, 3]</code> 的结果</th><th style="text-align:left">说明</th></tr></thead><tbody><tr><td style="text-align:left"><code>t1 / 2</code></td><td style="text-align:left"><code>[0.5000, 1.0000, 1.5000]</code></td><td style="text-align:left">除法产生浮点</td></tr><tr><td style="text-align:left"><code>t1 // 2</code></td><td style="text-align:left"><code>[0, 1, 1]</code></td><td style="text-align:left">整除，向下取整</td></tr></tbody></table>
+<div class="zb-co zb-co-blue zb-co-t-info" data-callout="info"><div class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="zb-co-title">为什么还要保留函数</span></div><div class="zb-co-body"><p>运算符更简洁，但 PyTorch 仍提供函数版本：一部分用户习惯函数式写法，一套 API 同时满足两种习惯。<br>但<strong>记忆成本上只需记运算符</strong>，函数名认识即可。</p></div></div>
+<h2 id="h-5-点乘与矩阵乘法">5. 点乘与矩阵乘法</h2>
+<h3 id="h-5-1-点乘-hadamard-积-">5.1 点乘（Hadamard 积）</h3>
+<p>定义：<strong>形状相同</strong>的两个张量，对应位置的元素相乘。</p>
+<div class="zb-math zb-math-block"><span class="zb-textchar">(</span><i class="zb-var">A</i><span class="zb-sym">∘</span><i class="zb-var">B</i><span class="zb-script"><span class="zb-base"><span class="zb-textchar">)</span></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i><i class="zb-var">j</i></span></span></span><span class="zb-op">=</span><span class="zb-script"><span class="zb-base"><i class="zb-var">A</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i><i class="zb-var">j</i></span></span></span><span class="zb-sym">×</span><span class="zb-script"><span class="zb-base"><i class="zb-var">B</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i><i class="zb-var">j</i></span></span></span></div>
+<table><thead><tr><th style="text-align:left">项</th><th style="text-align:left">内容</th></tr></thead><tbody><tr><td style="text-align:left">前提</td><td style="text-align:left">两个张量形状（行列数）完全一致</td></tr><tr><td style="text-align:left">结果形状</td><td style="text-align:left">与原张量相同</td></tr><tr><td style="text-align:left">API</td><td style="text-align:left"><code>a * b</code>、<code>a.mul(b)</code></td></tr></tbody></table>
+<p>例：</p>
+<div class="zb-math zb-math-block"><i class="zb-var">A</i><span class="zb-op">=</span><span class="zb-matrix zb-matrix-bmatrix"><span class="zb-mtable"><span class="zb-mrow"><span class="zb-mcell"><span class="zb-digit">1</span></span><span class="zb-mcell"><span class="zb-digit">2</span></span></span><span class="zb-mrow"><span class="zb-mcell"><span class="zb-digit">3</span></span><span class="zb-mcell"><span class="zb-digit">4</span></span></span></span></span><span class="zb-textchar">,</span><span class="zb-quad"></span><i class="zb-var">B</i><span class="zb-op">=</span><span class="zb-matrix zb-matrix-bmatrix"><span class="zb-mtable"><span class="zb-mrow"><span class="zb-mcell"><span class="zb-digit">5</span></span><span class="zb-mcell"><span class="zb-digit">6</span></span></span><span class="zb-mrow"><span class="zb-mcell"><span class="zb-digit">7</span></span><span class="zb-mcell"><span class="zb-digit">8</span></span></span></span></span><span class="zb-quad"></span><span class="zb-sym">⇒</span><span class="zb-quad"></span><i class="zb-var">A</i><span class="zb-sym">∘</span><i class="zb-var">B</i><span class="zb-op">=</span><span class="zb-matrix zb-matrix-bmatrix"><span class="zb-mtable"><span class="zb-mrow"><span class="zb-mcell"><span class="zb-digit">1</span><span class="zb-sym">×</span><span class="zb-digit">5</span></span><span class="zb-mcell"><span class="zb-digit">2</span><span class="zb-sym">×</span><span class="zb-digit">6</span></span></span><span class="zb-mrow"><span class="zb-mcell"><span class="zb-digit">3</span><span class="zb-sym">×</span><span class="zb-digit">7</span></span><span class="zb-mcell"><span class="zb-digit">4</span><span class="zb-sym">×</span><span class="zb-digit">8</span></span></span></span></span><span class="zb-op">=</span><span class="zb-matrix zb-matrix-bmatrix"><span class="zb-mtable"><span class="zb-mrow"><span class="zb-mcell"><span class="zb-digit">5</span></span><span class="zb-mcell"><span class="zb-digit">1</span><span class="zb-digit">2</span></span></span><span class="zb-mrow"><span class="zb-mcell"><span class="zb-digit">2</span><span class="zb-digit">1</span></span><span class="zb-mcell"><span class="zb-digit">3</span><span class="zb-digit">2</span></span></span></span></span></div>
+<p>形状不一致时报错：</p>
+<pre class="zb-code" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code><span class="tk-cls">RuntimeError</span>: <span class="tk-cls">The</span> size <span class="tk-kw">of</span> tensor <span class="tk-fn">a</span> (<span class="tk-nu">3</span>) must match the size <span class="tk-kw">of</span> tensor <span class="tk-fn">b</span> (<span class="tk-nu">2</span>) at non-singleton dimension <span class="tk-nu">0</span></code><button class="copy-btn" type="button">复制</button></pre>
+<h3 id="h-5-2-矩阵乘法">5.2 矩阵乘法</h3>
+<table><thead><tr><th style="text-align:left">项</th><th style="text-align:left">内容</th></tr></thead><tbody><tr><td style="text-align:left">前提</td><td style="text-align:left">前一个矩阵的<strong>列数</strong> = 后一个矩阵的<strong>行数</strong>（<span class="zb-math zb-math-inline"><i class="zb-var">A</i></span> 列 = <span class="zb-math zb-math-inline"><i class="zb-var">B</i></span> 行）</td></tr><tr><td style="text-align:left">结果形状</td><td style="text-align:left"><span class="zb-math zb-math-inline"><i class="zb-var">A</i></span> 的行 × <span class="zb-math zb-math-inline"><i class="zb-var">B</i></span> 的列</td></tr><tr><td style="text-align:left">记号</td><td style="text-align:left"><span class="zb-math zb-math-inline"><span class="zb-textchar">(</span><i class="zb-var">n</i><span class="zb-textchar">,</span><i class="zb-var">m</i><span class="zb-textchar">)</span><span class="zb-sym">×</span><span class="zb-textchar">(</span><i class="zb-var">m</i><span class="zb-textchar">,</span><i class="zb-var">p</i><span class="zb-textchar">)</span><span class="zb-sym">→</span><span class="zb-textchar">(</span><i class="zb-var">n</i><span class="zb-textchar">,</span><i class="zb-var">p</i><span class="zb-textchar">)</span></span></td></tr></tbody></table>
+<p>API 三种写法：</p>
+<pre class="zb-code" data-lang="Python" data-code-lang="python"><span class="zb-lang">Python</span><code>c = a @ b                  <span class="tk-cm"># 运算符</span>
+c = torch.<span class="tk-fn">matmul</span>(a, b)     <span class="tk-cm"># 通用矩阵乘</span>
+c = a.<span class="tk-fn">matmul</span>(b)            <span class="tk-cm"># 方法形式</span></code><button class="copy-btn" type="button">复制</button></pre>
+<div class="zb-co zb-co-amber zb-co-t-warning" data-callout="warning"><div class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></span><span class="zb-co-title">dot 只对一维有效</span></div><div class="zb-co-body"><p><code>torch.dot(a, b)</code> 只接受两个<strong>一维</strong>张量，返回标量；二维会报<br><code>1D tensors expected, but got 2D and 2D tensors</code>。<br>所以矩阵乘统一用 <code>@</code> 或 <code>matmul</code>，<code>dot</code> 当作了解。</p></div></div>
+<h3 id="h-5-3-手算一遍">5.3 手算一遍</h3>
+<div class="zb-math zb-math-block"><i class="zb-var">A</i><span class="zb-op">=</span><span class="zb-script"><span class="zb-base"><span class="zb-matrix zb-matrix-bmatrix"><span class="zb-mtable"><span class="zb-mrow"><span class="zb-mcell"><span class="zb-digit">1</span></span><span class="zb-mcell"><span class="zb-digit">2</span></span><span class="zb-mcell"><span class="zb-digit">3</span></span></span><span class="zb-mrow"><span class="zb-mcell"><span class="zb-digit">4</span></span><span class="zb-mcell"><span class="zb-digit">5</span></span><span class="zb-mcell"><span class="zb-digit">6</span></span></span></span></span></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><span class="zb-digit">2</span><span class="zb-sym">×</span><span class="zb-digit">3</span></span></span></span><span class="zb-textchar">,</span><span class="zb-quad"></span><i class="zb-var">B</i><span class="zb-op">=</span><span class="zb-script"><span class="zb-base"><span class="zb-matrix zb-matrix-bmatrix"><span class="zb-mtable"><span class="zb-mrow"><span class="zb-mcell"><span class="zb-digit">1</span></span><span class="zb-mcell"><span class="zb-digit">2</span></span></span><span class="zb-mrow"><span class="zb-mcell"><span class="zb-digit">3</span></span><span class="zb-mcell"><span class="zb-digit">4</span></span></span><span class="zb-mrow"><span class="zb-mcell"><span class="zb-digit">5</span></span><span class="zb-mcell"><span class="zb-digit">6</span></span></span></span></span></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><span class="zb-digit">3</span><span class="zb-sym">×</span><span class="zb-digit">2</span></span></span></span></div>
+<div class="zb-math zb-math-block"><i class="zb-var">C</i><span class="zb-op">=</span><i class="zb-var">A</i><i class="zb-var">B</i><span class="zb-op">=</span><span class="zb-matrix zb-matrix-bmatrix"><span class="zb-mtable"><span class="zb-mrow"><span class="zb-mcell"><span class="zb-digit">1</span><span class="zb-sym">·</span><span class="zb-digit">1</span><span class="zb-op">+</span><span class="zb-digit">2</span><span class="zb-sym">·</span><span class="zb-digit">3</span><span class="zb-op">+</span><span class="zb-digit">3</span><span class="zb-sym">·</span><span class="zb-digit">5</span></span><span class="zb-mcell"><span class="zb-digit">1</span><span class="zb-sym">·</span><span class="zb-digit">2</span><span class="zb-op">+</span><span class="zb-digit">2</span><span class="zb-sym">·</span><span class="zb-digit">4</span><span class="zb-op">+</span><span class="zb-digit">3</span><span class="zb-sym">·</span><span class="zb-digit">6</span></span></span><span class="zb-mrow"><span class="zb-mcell"><span class="zb-digit">4</span><span class="zb-sym">·</span><span class="zb-digit">1</span><span class="zb-op">+</span><span class="zb-digit">5</span><span class="zb-sym">·</span><span class="zb-digit">3</span><span class="zb-op">+</span><span class="zb-digit">6</span><span class="zb-sym">·</span><span class="zb-digit">5</span></span><span class="zb-mcell"><span class="zb-digit">4</span><span class="zb-sym">·</span><span class="zb-digit">2</span><span class="zb-op">+</span><span class="zb-digit">5</span><span class="zb-sym">·</span><span class="zb-digit">4</span><span class="zb-op">+</span><span class="zb-digit">6</span><span class="zb-sym">·</span><span class="zb-digit">6</span></span></span></span></span><span class="zb-op">=</span><span class="zb-matrix zb-matrix-bmatrix"><span class="zb-mtable"><span class="zb-mrow"><span class="zb-mcell"><span class="zb-digit">2</span><span class="zb-digit">2</span></span><span class="zb-mcell"><span class="zb-digit">2</span><span class="zb-digit">8</span></span></span><span class="zb-mrow"><span class="zb-mcell"><span class="zb-digit">4</span><span class="zb-digit">9</span></span><span class="zb-mcell"><span class="zb-digit">6</span><span class="zb-digit">4</span></span></span></span></span></div>
+<p>计算规则：结果的第 <span class="zb-math zb-math-inline"><span class="zb-textchar">(</span><i class="zb-var">i</i><span class="zb-textchar">,</span><i class="zb-var">j</i><span class="zb-textchar">)</span></span> 个元素 = <span class="zb-math zb-math-inline"><i class="zb-var">A</i></span> 的第 <span class="zb-math zb-math-inline"><i class="zb-var">i</i></span> 行与 <span class="zb-math zb-math-inline"><i class="zb-var">B</i></span> 的第 <span class="zb-math zb-math-inline"><i class="zb-var">j</i></span> 列做<strong>点乘再求和</strong>。</p>
+<h3 id="h-5-4-高维情形">5.4 高维情形</h3>
+<p><code>torch.matmul</code> 对形状没有硬性限定，规则是：<strong>最后两维</strong>必须满足矩阵乘条件，前面的维度按批次（batch）分别做矩阵乘。</p>
+<pre class="zb-code" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code>(batch, n, m) @ (batch, m, p)  -&gt;  (batch, n, p)</code><button class="copy-btn" type="button">复制</button></pre>
+<p>实际开发中绝大多数场景仍是二维矩阵乘。</p>
+<h2 id="h-6-常用运算函数">6. 常用运算函数</h2>
+<h3 id="h-6-1-dim-的含义-与-numpy-的-axis-对照-">6.1 dim 的含义（与 NumPy 的 axis 对照）</h3>
+<table><thead><tr><th style="text-align:left">参数</th><th style="text-align:left">含义</th><th style="text-align:left">效果</th></tr></thead><tbody><tr><td style="text-align:left"><code>dim = 0</code></td><td style="text-align:left">沿 0 轴（行方向）压缩，即<strong>按列</strong>计算</td><td style="text-align:left">结果长度 = 列数</td></tr><tr><td style="text-align:left"><code>dim = 1</code></td><td style="text-align:left">沿 1 轴（列方向）压缩，即<strong>按行</strong>计算</td><td style="text-align:left">结果长度 = 行数</td></tr><tr><td style="text-align:left">省略 <code>dim</code></td><td style="text-align:left">对全部元素计算</td><td style="text-align:left">返回标量</td></tr></tbody></table>
+<div class="zb-co zb-co-amber zb-co-t-warning" data-callout="warning"><div class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></span><span class="zb-co-title">dim 与 axis 的直觉相反</span></div><div class="zb-co-body"><p>NumPy / Pandas 里的 <code>axis</code> 易混（一会儿 0 是行、一会儿 0 是列）；PyTorch 统一叫 <code>dim</code>，记法固定：<strong>dim=0 按列，dim=1 按行</strong>。</p></div></div>
+<h3 id="h-6-2-函数清单">6.2 函数清单</h3>
+<table><thead><tr><th style="text-align:left">函数</th><th style="text-align:left">含义</th><th style="text-align:left">是否支持 dim</th></tr></thead><tbody><tr><td style="text-align:left"><code>sum()</code></td><td style="text-align:left">求和</td><td style="text-align:left">是</td></tr><tr><td style="text-align:left"><code>max()</code></td><td style="text-align:left">最大值</td><td style="text-align:left">是</td></tr><tr><td style="text-align:left"><code>min()</code></td><td style="text-align:left">最小值</td><td style="text-align:left">是</td></tr><tr><td style="text-align:left"><code>mean()</code></td><td style="text-align:left">平均值</td><td style="text-align:left">是（需浮点类型）</td></tr><tr><td style="text-align:left"><code>pow(n)</code></td><td style="text-align:left"><span class="zb-math zb-math-inline"><i class="zb-var">n</i></span> 次幂</td><td style="text-align:left">否</td></tr><tr><td style="text-align:left"><code>sqrt()</code></td><td style="text-align:left">平方根（仅开二次方）</td><td style="text-align:left">否</td></tr><tr><td style="text-align:left"><code>exp()</code></td><td style="text-align:left"><span class="zb-math zb-math-inline"><span class="zb-script"><span class="zb-base"><i class="zb-var">e</i></span><span class="zb-scripts"><span class="zb-sup"><i class="zb-var">x</i></span><span class="zb-sub"></span></span></span></span></td><td style="text-align:left">否</td></tr><tr><td style="text-align:left"><code>log()</code></td><td style="text-align:left">以 <span class="zb-math zb-math-inline"><i class="zb-var">e</i></span> 为底的对数</td><td style="text-align:left">否</td></tr><tr><td style="text-align:left"><code>log2()</code></td><td style="text-align:left">以 2 为底的对数</td><td style="text-align:left">否</td></tr><tr><td style="text-align:left"><code>log10()</code></td><td style="text-align:left">以 10 为底的对数</td><td style="text-align:left">否</td></tr></tbody></table>
+<h3 id="h-6-3-有-dim-的四件套">6.3 有 dim 的四件套</h3>
+<p>以 <span class="zb-math zb-math-inline"><i class="zb-var">T</i><span class="zb-op">=</span><span class="zb-matrix zb-matrix-bmatrix"><span class="zb-mtable"><span class="zb-mrow"><span class="zb-mcell"><span class="zb-digit">1</span></span><span class="zb-mcell"><span class="zb-digit">2</span></span><span class="zb-mcell"><span class="zb-digit">3</span></span></span><span class="zb-mrow"><span class="zb-mcell"><span class="zb-digit">4</span></span><span class="zb-mcell"><span class="zb-digit">5</span></span><span class="zb-mcell"><span class="zb-digit">6</span></span></span></span></span></span> 为例：</p>
+<table><thead><tr><th style="text-align:left">表达式</th><th style="text-align:left">结果</th><th style="text-align:left">说明</th></tr></thead><tbody><tr><td style="text-align:left"><code>t.sum(dim=0)</code></td><td style="text-align:left"><code>[5, 7, 9]</code></td><td style="text-align:left">按列：<span class="zb-math zb-math-inline"><span class="zb-digit">1</span><span class="zb-op">+</span><span class="zb-digit">4</span><span class="zb-textchar">,</span><span class="zb-thinspace"></span><span class="zb-digit">2</span><span class="zb-op">+</span><span class="zb-digit">5</span><span class="zb-textchar">,</span><span class="zb-thinspace"></span><span class="zb-digit">3</span><span class="zb-op">+</span><span class="zb-digit">6</span></span></td></tr><tr><td style="text-align:left"><code>t.sum(dim=1)</code></td><td style="text-align:left"><code>[6, 15]</code></td><td style="text-align:left">按行：<span class="zb-math zb-math-inline"><span class="zb-digit">1</span><span class="zb-op">+</span><span class="zb-digit">2</span><span class="zb-op">+</span><span class="zb-digit">3</span><span class="zb-textchar">,</span><span class="zb-thinspace"></span><span class="zb-digit">4</span><span class="zb-op">+</span><span class="zb-digit">5</span><span class="zb-op">+</span><span class="zb-digit">6</span></span></td></tr><tr><td style="text-align:left"><code>t.sum()</code></td><td style="text-align:left"><code>21</code></td><td style="text-align:left">全部元素</td></tr><tr><td style="text-align:left"><code>t.max(dim=0)</code></td><td style="text-align:left"><code>[4, 5, 6]</code></td><td style="text-align:left">每列最大值</td></tr><tr><td style="text-align:left"><code>t.max(dim=1)</code></td><td style="text-align:left"><code>[3, 6]</code></td><td style="text-align:left">每行最大值</td></tr><tr><td style="text-align:left"><code>t.max()</code></td><td style="text-align:left"><code>6</code></td><td style="text-align:left">全局最大值</td></tr></tbody></table>
+<div class="zb-co zb-co-amber zb-co-t-warning" data-callout="warning"><div class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></span><span class="zb-co-title">mean 要求浮点类型</span></div><div class="zb-co-body"><p>整数张量直接求均值会报错：<br><code>RuntimeError: mean(): could not infer output dtype. Input dtype must be either a floating point or complex dtype. Got: Long</code><br>先转类型再求：<br><code>t.float().mean(dim=0)</code> → <code>[2.5000, 3.5000, 4.5000]</code><br><code>t.float().mean(dim=1)</code> → <code>[2., 5.]</code><br><code>t.float().mean()</code> → <code>3.5000</code></p>
+<p>后面 ANN / CNN / RNN 底层计算全部用浮点型，这个细节会反复出现。</p></div></div>
+<h3 id="h-6-4-无-dim-的函数">6.4 无 dim 的函数</h3>
+<table><thead><tr><th style="text-align:left">表达式</th><th style="text-align:left">结果</th><th style="text-align:left">说明</th></tr></thead><tbody><tr><td style="text-align:left"><code>t.pow(2)</code></td><td style="text-align:left"><code>[1, 4, 9, 16, 25, 36]</code></td><td style="text-align:left">每个元素平方；等价 <code>t ** 2</code></td></tr><tr><td style="text-align:left"><code>t.sqrt()</code></td><td style="text-align:left"><code>[1.0000, 1.4142, 1.7321, 2.0000, 2.2361, 2.4495]</code></td><td style="text-align:left">只能开平方根，不能指定次数</td></tr><tr><td style="text-align:left"><code>t.exp()</code></td><td style="text-align:left"><span class="zb-math zb-math-inline"><span class="zb-script"><span class="zb-base"><i class="zb-var">e</i></span><span class="zb-scripts"><span class="zb-sup"><span class="zb-digit">1</span></span><span class="zb-sub"></span></span></span><span class="zb-textchar">,</span><span class="zb-script"><span class="zb-base"><i class="zb-var">e</i></span><span class="zb-scripts"><span class="zb-sup"><span class="zb-digit">2</span></span><span class="zb-sub"></span></span></span><span class="zb-textchar">,</span><span class="zb-sym">…</span></span> 约 <code>[2.7183, 7.3891, …]</code></td><td style="text-align:left">自然常数 <span class="zb-math zb-math-inline"><i class="zb-var">e</i><span class="zb-sym">≈</span><span class="zb-digit">2</span><span class="zb-textchar">.</span><span class="zb-digit">7</span><span class="zb-digit">1</span><span class="zb-digit">8</span><span class="zb-digit">2</span><span class="zb-digit">8</span></span></td></tr><tr><td style="text-align:left"><code>t.log()</code></td><td style="text-align:left">以 <span class="zb-math zb-math-inline"><i class="zb-var">e</i></span> 为底</td><td style="text-align:left">定义域 <span class="zb-math zb-math-inline"><i class="zb-var">x</i><span class="zb-op">&gt;</span><span class="zb-digit">0</span></span></td></tr><tr><td style="text-align:left"><code>t.log2()</code></td><td style="text-align:left">以 2 为底</td><td style="text-align:left"><code>log2(8) = 3</code></td></tr><tr><td style="text-align:left"><code>t.log10()</code></td><td style="text-align:left">以 10 为底</td><td style="text-align:left">—</td></tr></tbody></table>
+<div class="zb-co zb-co-blue zb-co-t-info" data-callout="info"><div class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="zb-co-title">输出中出现的 -inf</span></div><div class="zb-co-body"><p>对数输出里会出现 <code>-inf</code>，因为数据中存在 <code>0</code>：<span class="zb-math zb-math-inline"><span class="zb-func">log</span><span class="zb-digit">0</span><span class="zb-sym">→</span><span class="zb-op">-</span><span class="zb-sym">∞</span></span>。<br>这不是程序的 bug，是对数定义域边界，遇到时先检查数据里是否有 0 或负数。</p></div></div>
+<div class="zb-co zb-co-green zb-co-t-success" data-callout="success"><div class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="zb-co-title">幂运算可以完全用运算符替代</span></div><div class="zb-co-body"><p><code>t.pow(3)</code> 与 <code>t ** 3</code> 结果一致，实际书写时用 <code>**</code>。<br><code>sqrt</code> 无法用运算符替代（没有「几次根」的运算符），只有它需要记函数名。</p></div></div>
+<h2 id="h-7-张量索引-上-">7. 张量索引（上）</h2>
+<h3 id="h-7-1-五类索引">7.1 五类索引</h3>
+<table><thead><tr><th style="text-align:left">类别</th><th style="text-align:left">说明</th><th style="text-align:left">掌握要求</th></tr></thead><tbody><tr><td style="text-align:left">简单行列索引</td><td style="text-align:left">按行号 / 列号取</td><td style="text-align:left">必须掌握</td></tr><tr><td style="text-align:left">列表索引</td><td style="text-align:left">按指定的行列表、列列表取</td><td style="text-align:left">掌握到「配对」级别</td></tr><tr><td style="text-align:left">范围索引</td><td style="text-align:left">切片，含步长</td><td style="text-align:left">必须掌握</td></tr><tr><td style="text-align:left">布尔索引</td><td style="text-align:left">按条件筛选</td><td style="text-align:left">了解</td></tr><tr><td style="text-align:left">多维索引</td><td style="text-align:left">按轴取</td><td style="text-align:left">必须掌握</td></tr></tbody></table>
+<p>示例数据（固定随机种子，保证结果可复现）：</p>
+<pre class="zb-code" data-lang="Python" data-code-lang="python"><span class="zb-lang">Python</span><code>torch.<span class="tk-fn">manual_seed</span>(<span class="tk-nu">24</span>)
+t1 = torch.<span class="tk-fn">randint</span>(<span class="tk-nu">1</span>, <span class="tk-nu">10</span>, (<span class="tk-nu">5</span>, <span class="tk-nu">5</span>))</code><button class="copy-btn" type="button">复制</button></pre>
+<pre class="zb-code" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code>t1: <span class="tk-fn">tensor</span>([[<span class="tk-nu">6</span>, <span class="tk-nu">9</span>, <span class="tk-nu">9</span>, <span class="tk-nu">2</span>, <span class="tk-nu">8</span>],
+            [<span class="tk-nu">7</span>, <span class="tk-nu">8</span>, <span class="tk-nu">5</span>, <span class="tk-nu">8</span>, <span class="tk-nu">4</span>],
+            [<span class="tk-nu">7</span>, <span class="tk-nu">4</span>, <span class="tk-nu">3</span>, <span class="tk-nu">9</span>, <span class="tk-nu">3</span>],
+            [<span class="tk-nu">6</span>, <span class="tk-nu">1</span>, <span class="tk-nu">4</span>, <span class="tk-nu">2</span>, <span class="tk-nu">8</span>],
+            [<span class="tk-nu">1</span>, <span class="tk-nu">2</span>, <span class="tk-nu">5</span>, <span class="tk-nu">7</span>, <span class="tk-nu">4</span>]])</code><button class="copy-btn" type="button">复制</button></pre>
+<p>行、列下标均从 0 开始。</p>
+<h3 id="h-7-2-简单行列索引">7.2 简单行列索引</h3>
+<p>格式：<code>张量对象[行, 列]</code>，<code>:</code> 表示该维全部。</p>
+<table><thead><tr><th style="text-align:left">表达式</th><th style="text-align:left">结果</th><th style="text-align:left">含义</th></tr></thead><tbody><tr><td style="text-align:left"><code>t1[1]</code></td><td style="text-align:left"><code>[7, 8, 5, 8, 4]</code></td><td style="text-align:left">第 2 行</td></tr><tr><td style="text-align:left"><code>t1[1, :]</code></td><td style="text-align:left"><code>[7, 8, 5, 8, 4]</code></td><td style="text-align:left">同上，显式写全列</td></tr><tr><td style="text-align:left"><code>t1[:, 2]</code></td><td style="text-align:left"><code>[9, 5, 3, 4, 5]</code></td><td style="text-align:left">第 3 列</td></tr></tbody></table>
+<div class="zb-co zb-co-red zb-co-t-danger" data-callout="danger"><div class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h8l-1 8 10-12h-8l1-8Z"/></svg></span><span class="zb-co-title">少一个冒号就换了方向</span></div><div class="zb-co-body"><p><code>t1[2]</code> 是<strong>第 3 行</strong>（一维，长度 5）；<br><code>t1[:, 2]</code> 是<strong>第 3 列</strong>（一维，长度 5）。<br>少写一个冒号，取到的就是另一个方向。</p></div></div>
+<h3 id="h-7-3-列表索引">7.3 列表索引</h3>
+<p><code>t1[[行索引列表], [列索引列表]]</code> 的匹配规则是<strong>按位置配对</strong>，不是笛卡尔积：<br>第 <span class="zb-math zb-math-inline"><i class="zb-var">k</i></span> 个行索引与第 <span class="zb-math zb-math-inline"><i class="zb-var">k</i></span> 个列索引组合成一个点。</p>
+<table><thead><tr><th style="text-align:left">表达式</th><th style="text-align:left">结果</th><th style="text-align:left">含义</th></tr></thead><tbody><tr><td style="text-align:left"><code>t1[[0, 1], [1, 2]]</code></td><td style="text-align:left"><code>[9, 5]</code></td><td style="text-align:left"><span class="zb-math zb-math-inline"><span class="zb-textchar">(</span><span class="zb-digit">0</span><span class="zb-textchar">,</span><span class="zb-digit">1</span><span class="zb-textchar">)</span></span> 与 <span class="zb-math zb-math-inline"><span class="zb-textchar">(</span><span class="zb-digit">1</span><span class="zb-textchar">,</span><span class="zb-digit">2</span><span class="zb-textchar">)</span></span> 两个点</td></tr><tr><td style="text-align:left"><code>t1[[0, 1], [3, 4]]</code></td><td style="text-align:left"><code>[2, 4]</code></td><td style="text-align:left"><span class="zb-math zb-math-inline"><span class="zb-textchar">(</span><span class="zb-digit">0</span><span class="zb-textchar">,</span><span class="zb-digit">3</span><span class="zb-textchar">)</span></span> 与 <span class="zb-math zb-math-inline"><span class="zb-textchar">(</span><span class="zb-digit">1</span><span class="zb-textchar">,</span><span class="zb-digit">4</span><span class="zb-textchar">)</span></span></td></tr><tr><td style="text-align:left"><code>t1[[0, 1, 2, 3], [1, 2, 3, 4]]</code></td><td style="text-align:left"><code>[9, 5, 9, 8]</code></td><td style="text-align:left">四个点</td></tr></tbody></table>
+<pre class="zb-code" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code>       列<span class="tk-nu">0</span>  列<span class="tk-nu">1</span>  列<span class="tk-nu">2</span>  列<span class="tk-nu">3</span>  列<span class="tk-nu">4</span>
+行<span class="tk-nu">0</span> [   <span class="tk-nu">6</span>    <span class="tk-nu">9</span>    <span class="tk-nu">9</span>    <span class="tk-nu">2</span>    <span class="tk-nu">8</span> ]    ← (<span class="tk-nu">0</span>,<span class="tk-nu">1</span>)=<span class="tk-nu">9</span>
+行<span class="tk-nu">1</span> [   <span class="tk-nu">7</span>    <span class="tk-nu">8</span>    <span class="tk-nu">5</span>    <span class="tk-nu">8</span>    <span class="tk-nu">4</span> ]    ← (<span class="tk-nu">1</span>,<span class="tk-nu">2</span>)=<span class="tk-nu">5</span>
+行<span class="tk-nu">2</span> [   <span class="tk-nu">7</span>    <span class="tk-nu">4</span>    <span class="tk-nu">3</span>    <span class="tk-nu">9</span>    <span class="tk-nu">3</span> ]
+行<span class="tk-nu">3</span> [   <span class="tk-nu">6</span>    <span class="tk-nu">1</span>    <span class="tk-nu">4</span>    <span class="tk-nu">2</span>    <span class="tk-nu">8</span> ]
+行<span class="tk-nu">4</span> [   <span class="tk-nu">1</span>    <span class="tk-nu">2</span>    <span class="tk-nu">5</span>    <span class="tk-nu">7</span>    <span class="tk-nu">4</span> ]
+              ↑ 取 (<span class="tk-nu">0</span>,<span class="tk-nu">1</span>) 和 (<span class="tk-nu">1</span>,<span class="tk-nu">2</span>)，得到 [<span class="tk-nu">9</span>, <span class="tk-nu">5</span>]</code><button class="copy-btn" type="button">复制</button></pre>
+<div class="zb-co zb-co-amber zb-co-t-warning" data-callout="warning"><div class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></span><span class="zb-co-title">行、列索引个数必须相等</span></div><div class="zb-co-body"><p><code>t1[[0, 1], [1, 2, 4]]</code> 报 <code>IndexError</code>：前面几个行索引，后面就必须几个列索引。</p></div></div>
+<p>取「多行 × 多列」的矩形区域，要在行索引外再套一层中括号：</p>
+<pre class="zb-code" data-lang="Python" data-code-lang="python"><span class="zb-lang">Python</span><code><span class="tk-fn">print</span>(t1[[[<span class="tk-nu">0</span>, <span class="tk-nu">1</span>]], [<span class="tk-nu">1</span>, <span class="tk-nu">2</span>]])     <span class="tk-cm"># tensor([[9, 9], [8, 5]])</span></code><button class="copy-btn" type="button">复制</button></pre>
+<p>含义变为「先取第 0、1 行，再在这些行里取第 1、2 列」。此写法会触发警告，实际用<strong>范围索引</strong>更清晰。</p>
+<h3 id="h-7-4-范围索引-切片-">7.4 范围索引（切片）</h3>
+<p><code>[start:stop:step]</code>，左闭右开，与 Python 切片一致。</p>
+<table><thead><tr><th style="text-align:left">表达式</th><th style="text-align:left">结果</th><th style="text-align:left">含义</th></tr></thead><tbody><tr><td style="text-align:left"><code>t1[:3, :2]</code></td><td style="text-align:left"><code>[[6,9],[7,8],[7,4]]</code></td><td style="text-align:left">前三行、前两列</td></tr><tr><td style="text-align:left"><code>t1[1:, :2]</code></td><td style="text-align:left"><code>[[7,8],[7,4],[6,1],[1,2]]</code></td><td style="text-align:left">第 2 行到最后一行、前两列</td></tr><tr><td style="text-align:left"><code>t1[1::2, ::2]</code></td><td style="text-align:left"><code>[[7,5,4],[6,4,8]]</code></td><td style="text-align:left">奇数行（索引 1、3）、偶数列（索引 0、2、4）</td></tr></tbody></table>
+<div class="zb-co zb-co-blue zb-co-t-info" data-callout="info"><div class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="zb-co-title">奇偶看的是索引，不是第几个</span></div><div class="zb-co-body"><p>「奇数行」指行<strong>索引</strong>为 1、3；「偶数列」指列<strong>索引</strong>为 0、2、4。<br>因为索引从 0 开始，第 1 行的索引是 0（偶数），这一点最容易数错。</p></div></div>
+<h3 id="h-7-5-布尔索引">7.5 布尔索引</h3>
+<p>括号内写条件，Python 原生 <code>True/False</code> 列表不行，必须用张量形式的布尔值。</p>
+<pre class="zb-code" data-lang="Python" data-code-lang="python"><span class="zb-lang">Python</span><code><span class="tk-fn">print</span>(t1[:, <span class="tk-nu">2</span>] &gt; <span class="tk-nu">5</span>)              <span class="tk-cm"># tensor([ True, False, False, False, False])</span>
+<span class="tk-fn">print</span>(t1[t1[:, <span class="tk-nu">2</span>] &gt; <span class="tk-nu">5</span>])          <span class="tk-cm"># tensor([[6, 9, 9, 2, 8]])  取满足条件的整行</span></code><button class="copy-btn" type="button">复制</button></pre>
+<table><thead><tr><th style="text-align:left">表达式</th><th style="text-align:left">结果</th><th style="text-align:left">含义</th></tr></thead><tbody><tr><td style="text-align:left"><code>t1[:, 2] &gt; 5</code></td><td style="text-align:left"><code>[True,False,False,False,False]</code></td><td style="text-align:left">第 3 列逐行判断</td></tr><tr><td style="text-align:left"><code>t1[t1[:, 2] &gt; 5]</code></td><td style="text-align:left"><code>[[6,9,9,2,8]]</code></td><td style="text-align:left">第 3 列 &gt; 5 的那些行</td></tr><tr><td style="text-align:left"><code>t1[:, t1[1] &gt; 5]</code></td><td style="text-align:left"><code>[[6,9,2],[7,8,8],[7,4,9],[6,1,2],[1,2,7]]</code></td><td style="text-align:left">第 2 行 &gt; 5 的那些列，<strong>所有行</strong></td></tr><tr><td style="text-align:left"><code>t1[1, t1[1] &gt; 5]</code></td><td style="text-align:left"><code>[7, 8, 8]</code></td><td style="text-align:left">只在第 2 行内部筛选</td></tr><tr><td style="text-align:left"><code>t1[torch.tensor([True,False,False,True,True]), :]</code></td><td style="text-align:left">第 0、3、4 行</td><td style="text-align:left">直接给布尔张量选行</td></tr></tbody></table>
+<div class="zb-co zb-co-amber zb-co-t-warning" data-callout="warning"><div class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></span><span class="zb-co-title">同一句需求可以有两种读法</span></div><div class="zb-co-body"><p>「第 2 行大于 5 的列数据」：</p>
+<ul><li>读法一：先定位第 2 行中 &gt; 5 的<strong>列</strong>，再取所有行在这些列上的元素 → 5×3；</li><li>读法二：只在第 2 行内部取值 → <code>[7, 8, 8]</code>。</li></ul>
+<p>两种都写出代码即可，需求本身有歧义，不必纠结哪一种「正确」。</p></div></div>
+<h2 id="h-8-多维索引">8. 多维索引</h2>
+<h3 id="h-8-1-轴的定义">8.1 轴的定义</h3>
+<pre class="zb-code" data-lang="Python" data-code-lang="python"><span class="zb-lang">Python</span><code>t2 = torch.<span class="tk-fn">randint</span>(<span class="tk-nu">1</span>, <span class="tk-nu">10</span>, (<span class="tk-nu">2</span>, <span class="tk-nu">3</span>, <span class="tk-nu">4</span>))    <span class="tk-cm"># 2 个 3 行 4 列的矩阵</span></code><button class="copy-btn" type="button">复制</button></pre>
+<pre class="zb-code" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code>t2: <span class="tk-fn">tensor</span>([[[<span class="tk-nu">3</span>, <span class="tk-nu">4</span>, <span class="tk-nu">6</span>, <span class="tk-nu">5</span>],
+             [<span class="tk-nu">8</span>, <span class="tk-nu">8</span>, <span class="tk-nu">8</span>, <span class="tk-nu">3</span>],
+             [<span class="tk-nu">4</span>, <span class="tk-nu">9</span>, <span class="tk-nu">6</span>, <span class="tk-nu">7</span>]],
+            [[<span class="tk-nu">2</span>, <span class="tk-nu">8</span>, <span class="tk-nu">8</span>, <span class="tk-nu">5</span>],
+             [<span class="tk-nu">6</span>, <span class="tk-nu">4</span>, <span class="tk-nu">2</span>, <span class="tk-nu">2</span>],
+             [<span class="tk-nu">2</span>, <span class="tk-nu">7</span>, <span class="tk-nu">9</span>, <span class="tk-nu">4</span>]]])</code><button class="copy-btn" type="button">复制</button></pre>
+<pre class="zb-code" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code>shape = (<span class="tk-nu">2</span>, <span class="tk-nu">3</span>, <span class="tk-nu">4</span>)
+         │  │  └── <span class="tk-nu">2</span> 轴：<span class="tk-nu">4</span> 个元素（最内层，一个向量）
+         │  └───── <span class="tk-nu">1</span> 轴：<span class="tk-nu">3</span> 个元素（若干行）
+         └──────── <span class="tk-nu">0</span> 轴：<span class="tk-nu">2</span> 个元素（若干矩阵）</code><button class="copy-btn" type="button">复制</button></pre>
+<table><thead><tr><th style="text-align:left">轴</th><th style="text-align:left">元素个数</th><th style="text-align:left">每个元素是什么</th></tr></thead><tbody><tr><td style="text-align:left">0 轴</td><td style="text-align:left">2</td><td style="text-align:left">一个 3×4 矩阵</td></tr><tr><td style="text-align:left">1 轴</td><td style="text-align:left">3</td><td style="text-align:left">一个长度 4 的向量（一行）</td></tr><tr><td style="text-align:left">2 轴</td><td style="text-align:left">4</td><td style="text-align:left">一个标量</td></tr></tbody></table>
+<p><strong>维数 = 轴的个数</strong>；张量的 <code>shape</code> 就是从外到内每一轴的元素个数。</p>
+<h3 id="h-8-2-按轴取数据">8.2 按轴取数据</h3>
+<p>固定某一轴的下标、其余轴用 <code>:</code> 全取：</p>
+<table><thead><tr><th style="text-align:left">表达式</th><th style="text-align:left">结果</th><th style="text-align:left">含义</th></tr></thead><tbody><tr><td style="text-align:left"><code>t2[0, :, :]</code></td><td style="text-align:left"><code>[[3,4,6,5],[8,8,8,3],[4,9,6,7]]</code></td><td style="text-align:left">0 轴的第 1 个（整个矩阵），形状 <code>(3,4)</code></td></tr><tr><td style="text-align:left"><code>t2[:, 0, :]</code></td><td style="text-align:left"><code>[[3,4,6,5],[2,8,8,5]]</code></td><td style="text-align:left">1 轴的第 1 个（每个矩阵的第 1 行），形状 <code>(2,4)</code></td></tr><tr><td style="text-align:left"><code>t2[:, :, 0]</code></td><td style="text-align:left"><code>[[3,8,4],[2,6,2]]</code></td><td style="text-align:left">2 轴的第 1 个（每个向量的第 1 个数），形状 <code>(2,3)</code></td></tr></tbody></table>
+<pre class="zb-code" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code>t2[:, <span class="tk-nu">0</span>, :]  取「每个矩阵的第 <span class="tk-nu">1</span> 行」
+  ┌ 矩阵<span class="tk-nu">0</span> ─────────┐      ┌ 矩阵<span class="tk-nu">1</span> ─────────┐
+  │ [<span class="tk-nu">3</span>, <span class="tk-nu">4</span>, <span class="tk-nu">6</span>, <span class="tk-nu">5</span>]  ◀──取   │ [<span class="tk-nu">2</span>, <span class="tk-nu">8</span>, <span class="tk-nu">8</span>, <span class="tk-nu">5</span>]  ◀──取
+  │ [<span class="tk-nu">8</span>, <span class="tk-nu">8</span>, <span class="tk-nu">8</span>, <span class="tk-nu">3</span>]          │ [<span class="tk-nu">6</span>, <span class="tk-nu">4</span>, <span class="tk-nu">2</span>, <span class="tk-nu">2</span>]
+  │ [<span class="tk-nu">4</span>, <span class="tk-nu">9</span>, <span class="tk-nu">6</span>, <span class="tk-nu">7</span>]          │ [<span class="tk-nu">2</span>, <span class="tk-nu">7</span>, <span class="tk-nu">9</span>, <span class="tk-nu">4</span>]
+  └────────────────┘      └────────────────┘
+               结果: [[<span class="tk-nu">3</span>,<span class="tk-nu">4</span>,<span class="tk-nu">6</span>,<span class="tk-nu">5</span>], [<span class="tk-nu">2</span>,<span class="tk-nu">8</span>,<span class="tk-nu">8</span>,<span class="tk-nu">5</span>]]</code><button class="copy-btn" type="button">复制</button></pre>
+<div class="zb-co zb-co-green zb-co-t-success" data-callout="success"><div class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="zb-co-title">省略写法</span></div><div class="zb-co-body"><p>末尾的 <code>:</code> 可以省略：<code>t2[0]</code> 等价 <code>t2[0, :, :]</code>，<code>t2[:, 0]</code> 等价 <code>t2[:, 0, :]</code>。<br>但<strong>中间的轴不能省</strong>，省略只会被当作从最外层开始的下标。</p></div></div>
+<h2 id="h-9-速查与自测">9. 速查与自测</h2>
+<h3 id="h-9-1-一页速查">9.1 一页速查</h3>
+<table><thead><tr><th style="text-align:left">主题</th><th style="text-align:left">关键点</th></tr></thead><tbody><tr><td style="text-align:left">张量 → numpy</td><td style="text-align:left"><code>t.numpy()</code> 共享；<code>t.numpy().copy()</code> 不共享；<code>t.detach().numpy()</code> 脱图</td></tr><tr><td style="text-align:left">numpy → 张量</td><td style="text-align:left"><code>torch.from_numpy(nd)</code> 共享；<code>torch.tensor(nd)</code> 不共享</td></tr><tr><td style="text-align:left">标量取值</td><td style="text-align:left"><code>t.item()</code>，仅单元素</td></tr><tr><td style="text-align:left">基本运算</td><td style="text-align:left"><code>add/sub/mul/div/neg</code>，加 <code>_</code> 为原地；运算符等价</td></tr><tr><td style="text-align:left">与标量运算</td><td style="text-align:left">标量广播到每个元素</td></tr><tr><td style="text-align:left">点乘</td><td style="text-align:left">同形状、对应元素乘，<code>a * b</code></td></tr><tr><td style="text-align:left">矩阵乘</td><td style="text-align:left"><span class="zb-math zb-math-inline"><i class="zb-var">A</i></span> 列 = <span class="zb-math zb-math-inline"><i class="zb-var">B</i></span> 行，结果 <span class="zb-math zb-math-inline"><i class="zb-var">A</i></span> 行 × <span class="zb-math zb-math-inline"><i class="zb-var">B</i></span> 列；<code>a @ b</code>、<code>torch.matmul</code></td></tr><tr><td style="text-align:left">常用函数</td><td style="text-align:left"><code>sum/max/min/mean</code> 有 <code>dim</code>；<code>pow/sqrt/exp/log/log2/log10</code> 无</td></tr><tr><td style="text-align:left">dim</td><td style="text-align:left">0 按列，1 按行</td></tr><tr><td style="text-align:left">索引</td><td style="text-align:left"><code>[行, 列]</code>；<code>:</code> 全取；列表配对；切片左闭右开；布尔写条件</td></tr><tr><td style="text-align:left">多维</td><td style="text-align:left">固定某轴下标、其余写 <code>:</code></td></tr></tbody></table>
+<h3 id="h-9-2-易错清单">9.2 易错清单</h3>
+<div class="zb-co zb-co-red zb-co-t-danger" data-callout="danger"><div class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h8l-1 8 10-12h-8l1-8Z"/></svg></span><span class="zb-co-title">六个高频错误</span></div><div class="zb-co-body"><ol><li><strong>共享内存</strong>：<code>t.numpy()</code> 后改 numpy，张量跟着变；要隔离必须 <code>.copy()</code>。</li><li><strong>requires_grad 的张量不能直接转 numpy</strong>：必须 <code>detach()</code>。</li><li><strong><code>t1[2]</code> 是行，<code>t1[:, 2]</code> 是列</strong>：少写冒号方向就错。</li><li><strong>列表索引是配对，不是笛卡尔积</strong>：<code>t1[[0,1],[1,2]]</code> 只有 2 个元素。</li><li><strong>mean 必须浮点</strong>：整数张量先 <code>.float()</code>。</li><li><strong><code>torch.dot</code> 只支持一维</strong>：矩阵乘用 <code>@</code>。</li></ol></div></div>
+<h3 id="h-9-3-自测">9.3 自测</h3>
+<details class="zb-co zb-co-green zb-co-t-success" data-callout="success"><summary class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="zb-co-title">参考答案要点</span></summary><div class="zb-co-body"><ol><li><code>t = torch.tensor([1,2,3])</code>，写出三条把它转成 numpy 且不共享内存的写法。</li></ol>
+<p>→ <code>t.numpy().copy()</code>；<code>t.clone().numpy()</code>；<code>t.detach().numpy().copy()</code></p>
+<ol><li><code>a = torch.tensor([2,4,6])</code>，<code>a.add(2)</code> 与 <code>a.add_(2)</code> 的区别？</li></ol>
+<p>→ 前者返回新张量、<code>a</code> 不变；后者原地修改、<code>a</code> 变为 <code>[4,6,8]</code>。</p>
+<ol><li><code>(2,3)</code> 与 <code>(3,4)</code> 的张量能做点乘吗？能做矩阵乘吗？结果形状？</li></ol>
+<p>→ 点乘不能（形状不同）；矩阵乘可以，结果 <code>(2,4)</code>。</p>
+<ol><li><code>t</code> 形状 <code>(4,5)</code>，要取第 2 行第 3 列、以及第 3 列全部，分别怎么写？</li></ol>
+<p>→ <code>t[1, 2]</code>；<code>t[:, 2]</code>。</p>
+<ol><li><code>t2</code> 形状 <code>(2,3,4)</code>，<code>t2[:, 1, 2]</code> 的形状是什么？</li></ol>
+<p>→ <code>(2,)</code>，即每个矩阵第 2 行第 3 列的那个数。</p>
+<ol><li>对 <code>(2,3,4)</code> 的张量做 <code>mean(dim=0)</code>，结果的形状？</li></ol>
+<p>→ <code>(3,4)</code>：沿 0 轴压缩掉，剩下 <code>3×4</code>。</p></div></details>
+<h2 id="h-附录-完整代码">附录：完整代码</h2>
+<h3 id="h-01_张量和numpy之间相互转换-py">01_张量和numpy之间相互转换.py</h3>
+<pre class="zb-code" data-lang="Python" data-code-lang="python"><span class="zb-lang">Python</span><code><span class="tk-st">&quot;&quot;&quot;  
+案例：  
+    演示张量和numpy之间如何想换转换, 以及如何从标量张量中提取其内容.  
+  
+涉及到的API:  
+    场景1: 张量 -&gt; numpy nd数组  
+       张量对象.numpy()        共享内存  
+       张量对象.numpy().copy() 不共享内存 链式编程写法  
+    场景2: numpy nd数组 -&gt; 张量  
+       from_numpy()         共享内存  
+       torch.tensor(nd数组) 不共享内存  
+    场景3: 从标量张量中提取其内容  
+       标量张量.item()  
+  
+掌握:  
+    张量 -&gt; numpy: 张量对象.numpy(如果设置了自动微分需要通过.detach())  
+    numpy -&gt; 张量: torch.tensor(nd数组)  
+    从标量张量中提取起内容: 标量张量.item()  
+&quot;&quot;&quot;</span>  
+<span class="tk-kw">import</span> torch  
+<span class="tk-kw">import</span> numpy <span class="tk-kw">as</span> np  
+  
+  
+<span class="tk-cm"># 1. 定义函数, 演示: 张量 -&gt; numpy  </span>
+<span class="tk-ty">def</span> <span class="tk-fn">dm01</span>():  
+    <span class="tk-cm"># 1. 创建张量.  </span>
+    t1 = torch.<span class="tk-fn">tensor</span>([<span class="tk-nu">1</span>, <span class="tk-nu">2</span>, <span class="tk-nu">3</span>, <span class="tk-nu">4</span>, <span class="tk-nu">5</span>])  
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;t1: {t1}, type: {type(t1)}&#39;</span>)  
+  
+    <span class="tk-cm"># 2. 张量 -&gt; numpy    # n1 = t1.numpy()      #共享内存  </span>
+    n1 = t1.<span class="tk-fn">numpy</span>().<span class="tk-fn">copy</span>()  <span class="tk-cm"># 不共享内存  </span>
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;n1: {n1}, type: {type(n1)}&#39;</span>)  
+  
+    <span class="tk-cm"># 3. 演示上述方式是否共享内存  </span>
+    n1[<span class="tk-nu">0</span>] = <span class="tk-nu">100</span>  
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;n1: {n1}&#39;</span>)  <span class="tk-cm"># [100, 2, 3, 4, 5]  </span>
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;t1: {t1}&#39;</span>)  <span class="tk-cm"># [ ？, 2, 3, 4, 5]  </span>
+  
+  
+<span class="tk-cm"># 2. 定义函数, 演示: numpy -&gt; 张量  </span>
+  
+<span class="tk-ty">def</span> <span class="tk-fn">dm02</span>():  
+    <span class="tk-cm"># 1. 创建numpy数组  </span>
+    n1 = np.<span class="tk-fn">array</span>([<span class="tk-nu">11</span>, <span class="tk-nu">22</span>, <span class="tk-nu">33</span>])  
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;n1: {n1}, type: {type(n1)}&#39;</span>)  
+  
+    <span class="tk-cm"># 2. 把上述的numpy数组，转换成张量  </span>
+    <span class="tk-cm"># t1 = torch.tensor(n1).type(torch.float) # 转换+转类型  </span>
+    t1 = torch.<span class="tk-fn">from_numpy</span>(n1)  <span class="tk-cm"># 共享内存  </span>
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;t1: {t1}, type: {type(t1)}&#39;</span>)  
+  
+    t2 = torch.<span class="tk-fn">tensor</span>(n1)  <span class="tk-cm"># 不共享内存  </span>
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;t2: {t2}, type: {type(t2)}&#39;</span>)  
+  
+    <span class="tk-cm"># 3. 演示上述方式是否共享内存  </span>
+    n1[<span class="tk-nu">0</span>] = <span class="tk-nu">100</span>  
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;n1: {n1}&#39;</span>)  <span class="tk-cm"># 100, 22, 33  </span>
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;t1: {t1}&#39;</span>)  <span class="tk-cm"># 100, 22, 33  </span>
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;t2: {t2}&#39;</span>)  <span class="tk-cm"># 11, 22, 33  </span>
+  
+  
+<span class="tk-cm"># 3. 定义函数, 演示: 从标量张量 (只有1个值) 中提取其内容  </span>
+  
+<span class="tk-ty">def</span> <span class="tk-fn">dm03</span>():  
+    <span class="tk-cm"># 1. 创建张量  </span>
+    t1 = torch.<span class="tk-fn">tensor</span>(<span class="tk-nu">100</span>)  <span class="tk-cm"># 可以  </span>
+    <span class="tk-cm"># t1 = torch.tensor([100, ])    # 可以  </span>
+    <span class="tk-cm"># t1 = torch.tensor([100, 200]) # 不可以  </span>
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;t1: {t1}, type: {type(t1)}&#39;</span>)  
+  
+    <span class="tk-cm"># 2. 从张量中提取内容.  </span>
+    a = t1.<span class="tk-fn">item</span>()  
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;value: {a}, type: {type(a)}&#39;</span>)  
+  
+  
+<span class="tk-cm"># 4. 测试  </span>
+<span class="tk-kw">if</span> __name__ == <span class="tk-st">&#39;__main__&#39;</span>:  
+    <span class="tk-cm"># dm01()  </span>
+    <span class="tk-cm"># dm02()</span>
+    <span class="tk-fn">dm03</span>()</code><button class="copy-btn" type="button">复制</button></pre>
+<h3 id="h-02_张量的基本运算-py">02_张量的基本运算.py</h3>
+<pre class="zb-code" data-lang="Python" data-code-lang="python"><span class="zb-lang">Python</span><code><span class="tk-st">&quot;&quot;&quot;  
+案例:  
+    演示张量的基本运算.  
+  
+涉及到的API:  
+    add(), sub(), mul(), div()，neg() -&gt; 加减乘除, 取反, substract, multiply, device,  
+    add_(), sub_(), mul_(), div_(), neg_() -&gt; 功能同上， 只不过可以修改原数据， 类似于Pandas部分的inplace =  True
+
+需要记忆的:  
+    1. 可以用 +, -, *, / 符号来替代上述的加减乘除函数.  
+    2. 如果是张量和数值运算, 则: 该数值会和张量中的每个值依次进行对应的运算  
+&quot;&quot;&quot;</span>  
+  
+<span class="tk-cm"># 导包  </span>
+<span class="tk-kw">import</span> torch  
+  
+<span class="tk-cm"># 1. 创建张量  </span>
+t1 = torch.<span class="tk-fn">tensor</span>([<span class="tk-nu">1</span>, <span class="tk-nu">2</span>, <span class="tk-nu">3</span>])  
+  
+<span class="tk-cm"># 2. 演示加法  </span>
+<span class="tk-cm"># t2 = t1.add(10) # 不会修改原数据.  </span>
+<span class="tk-cm"># t2 = t1 + 10 # 效果同上  </span>
+  
+<span class="tk-cm"># t1.add_(10) # 会修改原数据  </span>
+<span class="tk-cm"># t1 += 10 # 效果同上  </span>
+  
+<span class="tk-cm"># 其他函数效果同上  </span>
+<span class="tk-cm"># t2 = t1.sub(1) # 减法  </span>
+<span class="tk-cm"># t2 = t1.mul(2) # 乘法  </span>
+<span class="tk-cm"># t2 = t1.div(2) # 除法 [0.5000, 1.0000, 1.5000]# t2 = t1.neg()  # 取反  </span>
+  
+t2 = t1 // <span class="tk-nu">2</span>  
+  
+<span class="tk-cm"># 3. 打印结果  </span>
+<span class="tk-fn">print</span>(f<span class="tk-st">&#39;t1: {t1}&#39;</span>)  
+<span class="tk-fn">print</span>(f<span class="tk-st">&#39;t2: {t2}&#39;</span>)</code><button class="copy-btn" type="button">复制</button></pre>
+<h3 id="h-03_张量的点乘和矩阵乘法-py">03_张量的点乘和矩阵乘法.py</h3>
+<pre class="zb-code" data-lang="Python" data-code-lang="python"><span class="zb-lang">Python</span><code><span class="tk-st">&quot;&quot;&quot;  
+案例:  
+    演示张量的点乘和矩阵乘法操作.  
+点乘:  
+    要求: 两个张量的维度保持一致, 对应元素直接做相应的操作  
+    API:
+      t1 * t2
+      t1.mul(t2)
+矩阵乘法:  
+    要求: 两个张量, 第一个张量的列数等于第二个张量的行数(A列 = B行)  
+    结果: A行B列  
+    API:
+      t1 @ t2
+      t1.matmul(t2)
+      t1.dot(t2) 扩展: 只针对于一维张量有效  
+&quot;&quot;&quot;</span>  
+  
+<span class="tk-cm"># 导包  </span>
+<span class="tk-kw">import</span> torch  
+  
+  
+<span class="tk-cm"># 1. 定义函数, 演示张量: 点乘  </span>
+  
+<span class="tk-ty">def</span> <span class="tk-fn">dm01</span>():  
+    <span class="tk-cm"># 1. 定义张量, 2行3列  </span>
+    t1 = torch.<span class="tk-fn">tensor</span>([[<span class="tk-nu">1</span>, <span class="tk-nu">2</span>, <span class="tk-nu">3</span>], [<span class="tk-nu">4</span>, <span class="tk-nu">5</span>, <span class="tk-nu">6</span>]])  
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;t1: {t1}&#39;</span>)  
+  
+    <span class="tk-cm"># 2. 定义张量, 2行3列  </span>
+    t2 = torch.<span class="tk-fn">tensor</span>([[<span class="tk-nu">1</span>, <span class="tk-nu">2</span>, <span class="tk-nu">3</span>], [<span class="tk-nu">4</span>, <span class="tk-nu">5</span>, <span class="tk-nu">6</span>]])  
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;t1: {t2}&#39;</span>)  
+  
+    <span class="tk-cm"># 3. 演示张量点乘操作  </span>
+    t3 = t1 * t2  
+    <span class="tk-cm"># t3 = t1.mul(t2) # 效果同上  </span>
+  
+    <span class="tk-cm"># 4. 打印结果  </span>
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;t3: {t3}&#39;</span>)  
+  
+    <span class="tk-fn">print</span>(<span class="tk-st">&#39;*&#39;</span> * <span class="tk-nu">30</span>)  
+  
+  
+<span class="tk-cm"># 2. 定义函数, 演示张量: 矩阵乘法  </span>
+  
+<span class="tk-ty">def</span> <span class="tk-fn">dm02</span>():  
+    <span class="tk-cm"># 条件: A列=B行, 结果: A行B列  </span>
+    <span class="tk-cm"># 1. 定义张量, 2行3列  </span>
+    t1 = torch.<span class="tk-fn">tensor</span>([[<span class="tk-nu">1</span>, <span class="tk-nu">2</span>, <span class="tk-nu">3</span>], [<span class="tk-nu">4</span>, <span class="tk-nu">5</span>, <span class="tk-nu">6</span>]])  
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;t1: {t1}&#39;</span>)  
+  
+    <span class="tk-cm"># 2. 定义张量, 3行2列  </span>
+    t2 = torch.<span class="tk-fn">tensor</span>([[<span class="tk-nu">1</span>, <span class="tk-nu">2</span>], [<span class="tk-nu">3</span>, <span class="tk-nu">4</span>], [<span class="tk-nu">5</span>, <span class="tk-nu">6</span>]])  
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;t1: {t2}&#39;</span>)  
+  
+    <span class="tk-cm"># 3. 演示张量矩阵乘法操作  </span>
+    t3 = t1 @ t2  
+    <span class="tk-cm"># t3 = t1.matmul(t2) # 效果同上, matrix multiply  </span>
+  
+    <span class="tk-cm"># t3 = t1.dot(t2) # 报错, dot() 只针对于一位张量有效  </span>
+  
+    <span class="tk-cm"># 4. 打印结果  </span>
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;t3: {t3}&#39;</span>)  
+  
+    <span class="tk-cm"># 5. 演示dot()函数  </span>
+    t4 = torch.<span class="tk-fn">tensor</span>([<span class="tk-nu">1</span>, <span class="tk-nu">2</span>, <span class="tk-nu">3</span>])  
+    t5 = torch.<span class="tk-fn">tensor</span>([<span class="tk-nu">4</span>, <span class="tk-nu">5</span>, <span class="tk-nu">6</span>])  
+    t6 = t4.<span class="tk-fn">dot</span>(t5)  
+    <span class="tk-fn">print</span>(f<span class="tk-st">&#39;t6: {t6}&#39;</span>)  
+  
+    <span class="tk-fn">print</span>(<span class="tk-st">&#39;*&#39;</span> * <span class="tk-nu">30</span>)  
+  
+  
+<span class="tk-cm"># 3. 测试  </span>
+<span class="tk-kw">if</span> __name__ == <span class="tk-st">&#39;__main__&#39;</span>:  
+    <span class="tk-cm"># dm01()  </span>
+    <span class="tk-fn">dm02</span>()</code><button class="copy-btn" type="button">复制</button></pre>
+<h3 id="h-04_张量的常用运算函数-py">04_张量的常用运算函数.py</h3>
+<pre class="zb-code" data-lang="Python" data-code-lang="python"><span class="zb-lang">Python</span><code><span class="tk-st">&quot;&quot;&quot;  
+案例:  
+    演示张量常用的运算函数.
+  
+涉及到的 API(函数)如下:  
+    sum(), max(), min(), mean() -&gt; 都有dim参数, 0表示列, 1表示行  
+    pow(), sqrt(), exp(), log(), log2(), log10() -&gt; 没有dim参数  
+掌握的函数:  
+    sum(), max(), min(), mean()&quot;&quot;&quot;</span>  
+  
+<span class="tk-cm"># 导包  </span>
+<span class="tk-kw">import</span> torch  
+  
+<span class="tk-cm"># 1. 定义张量, 记录初值.  </span>
+t1 = torch.<span class="tk-fn">tensor</span>(  
+    [        [<span class="tk-nu">1</span>, <span class="tk-nu">2</span>, <span class="tk-nu">3</span>],  
+        [<span class="tk-nu">4</span>, <span class="tk-nu">5</span>, <span class="tk-nu">6</span>],  
+    ], dtype=torch.<span class="tk-pr">float</span>,  
+)  
+<span class="tk-fn">print</span>(f<span class="tk-st">&#39;t1: {t1}&#39;</span>)  
+  
+<span class="tk-cm"># 2. 演示有dim参数的函数  </span>
+<span class="tk-cm"># sum() 求和  </span>
+<span class="tk-fn">print</span>(t1.<span class="tk-fn">sum</span>(dim=<span class="tk-nu">0</span>))  <span class="tk-cm"># 按列求和  </span>
+<span class="tk-fn">print</span>(t1.<span class="tk-fn">sum</span>(dim=<span class="tk-nu">1</span>))  <span class="tk-cm"># 按行求和  </span>
+<span class="tk-fn">print</span>(t1.<span class="tk-fn">sum</span>())  <span class="tk-cm"># 整体求和  </span>
+<span class="tk-fn">print</span>(<span class="tk-st">&#39;-&#39;</span> * <span class="tk-nu">30</span>)  
+  
+<span class="tk-cm"># max()求最大值, min()同理, 这里不演示  </span>
+<span class="tk-fn">print</span>(t1.<span class="tk-fn">max</span>(dim=<span class="tk-nu">0</span>))  <span class="tk-cm"># 按列求最大值  </span>
+<span class="tk-fn">print</span>(t1.<span class="tk-fn">max</span>(dim=<span class="tk-nu">1</span>))  <span class="tk-cm"># 按行求最大值  </span>
+<span class="tk-fn">print</span>(t1.<span class="tk-fn">max</span>())  <span class="tk-cm"># 整体求最大值  </span>
+<span class="tk-fn">print</span>(<span class="tk-st">&#39;-&#39;</span> * <span class="tk-nu">30</span>)  
+  
+<span class="tk-cm"># mean(), 计算平均值  </span>
+<span class="tk-fn">print</span>(t1.<span class="tk-fn">mean</span>(dim=<span class="tk-nu">0</span>))  <span class="tk-cm"># 按列求平均值  </span>
+<span class="tk-fn">print</span>(t1.<span class="tk-fn">mean</span>(dim=<span class="tk-nu">1</span>))  <span class="tk-cm"># 按行求平均值  </span>
+<span class="tk-fn">print</span>(t1.<span class="tk-fn">mean</span>())  <span class="tk-cm"># 整体求平均值  </span>
+<span class="tk-fn">print</span>(<span class="tk-st">&#39;*&#39;</span> * <span class="tk-nu">30</span>)  
+  
+<span class="tk-cm"># 3. 演示没有dim参数的函数.  </span>
+<span class="tk-fn">print</span>(t1.<span class="tk-fn">pow</span>(<span class="tk-nu">2</span>))  <span class="tk-cm"># 求每个数的平方  </span>
+<span class="tk-fn">print</span>(t1.<span class="tk-fn">pow</span>(<span class="tk-nu">3</span>))  <span class="tk-cm"># 求每个数的立方  </span>
+<span class="tk-fn">print</span>(t1 ** <span class="tk-nu">3</span>)  <span class="tk-cm"># 效果同上  </span>
+<span class="tk-fn">print</span>(<span class="tk-st">&#39;-&#39;</span> * <span class="tk-nu">30</span>)  
+  
+<span class="tk-cm"># sqrt() 平方根  </span>
+<span class="tk-fn">print</span>(t1.<span class="tk-fn">sqrt</span>())  <span class="tk-cm"># 求每个数的平方根  </span>
+<span class="tk-fn">print</span>(<span class="tk-st">&#39;-&#39;</span> * <span class="tk-nu">30</span>)  
+  
+<span class="tk-cm"># exp() e的n次幂, n就是矩阵中的每个元素  </span>
+<span class="tk-fn">print</span>(t1.<span class="tk-fn">exp</span>())  
+<span class="tk-fn">print</span>(<span class="tk-st">&#39;-&#39;</span> * <span class="tk-nu">30</span>)  
+  
+<span class="tk-cm"># log() ,log2(), log10() 对数  </span>
+<span class="tk-fn">print</span>(t1.<span class="tk-fn">log</span>())  
+<span class="tk-fn">print</span>(t1.<span class="tk-fn">log2</span>())  
+<span class="tk-fn">print</span>(t1.<span class="tk-fn">log10</span>())  
+<span class="tk-fn">print</span>(<span class="tk-st">&#39;-&#39;</span> * <span class="tk-nu">30</span>)</code><button class="copy-btn" type="button">复制</button></pre>
+<h3 id="h-05_张量的索引操作-py">05_张量的索引操作.py</h3>
+<pre class="zb-code" data-lang="Python" data-code-lang="python"><span class="zb-lang">Python</span><code><span class="tk-st">&quot;&quot;&quot;  
+案例:  
+    演示张量的索引操作.
+分类:  
+    简单行列索引  
+    列表索引
+    范围索引
+    布尔索引
+    多维索引  
+掌握:  
+    简单行列索引, 范围索引, 多维索引  
+&quot;&quot;&quot;</span>  
+  
+<span class="tk-cm"># 导包  </span>
+<span class="tk-kw">import</span> torch  
+  
+<span class="tk-cm"># 1. 设置随机种子  </span>
+torch.<span class="tk-fn">manual_seed</span>(<span class="tk-nu">24</span>)  
+  
+<span class="tk-cm"># 2. 创建随机张量.  </span>
+t1 = torch.<span class="tk-fn">randint</span>(<span class="tk-nu">1</span>, <span class="tk-nu">10</span>, (<span class="tk-nu">5</span>, <span class="tk-nu">5</span>))  
+<span class="tk-fn">print</span>(f<span class="tk-st">&#39;t1: {t1}&#39;</span>)  
+<span class="tk-fn">print</span>(<span class="tk-st">&#39;-&#39;</span> * <span class="tk-nu">30</span>)  
+  
+<span class="tk-cm"># 3. 演示张量的索引操作  </span>
+<span class="tk-cm"># 场景1: 简单行列索引, 格式: 张量对象[行, 列]  </span>
+<span class="tk-cm"># 获取第2行的数据.  </span>
+<span class="tk-fn">print</span>(t1[<span class="tk-nu">1</span>])  
+<span class="tk-fn">print</span>(t1[<span class="tk-nu">1</span>, :])  <span class="tk-cm"># 效果同上, 这里的:表示所有列  </span>
+<span class="tk-fn">print</span>(t1[:, <span class="tk-nu">2</span>])  <span class="tk-cm"># 所有行的第3列数据  </span>
+<span class="tk-fn">print</span>(<span class="tk-st">&#39;-&#39;</span> * <span class="tk-nu">30</span>)  
+  
+<span class="tk-cm"># 场景2: 列表索引, 前边的表示行, 后面的表示列  </span>
+<span class="tk-cm"># 需求1: 返回(0, 1), (1, 2)两个位置的元素  </span>
+<span class="tk-fn">print</span>(t1[[<span class="tk-nu">0</span>, <span class="tk-nu">1</span>], [<span class="tk-nu">1</span>, <span class="tk-nu">2</span>]])  
+  
+<span class="tk-cm"># 需求2: 返回(1, 2), (3, 4)两个位置的元素  </span>
+<span class="tk-fn">print</span>(t1[[<span class="tk-nu">1</span>, <span class="tk-nu">3</span>], [<span class="tk-nu">2</span>, <span class="tk-nu">4</span>]])  
+  
+<span class="tk-cm"># 需求3: 获取第0, 1行的 1, 2列共4个元素  </span>
+<span class="tk-fn">print</span>(t1[[[<span class="tk-nu">0</span>], [<span class="tk-nu">1</span>]], [<span class="tk-nu">1</span>, <span class="tk-nu">2</span>]])  
+<span class="tk-fn">print</span>(<span class="tk-st">&#39;-&#39;</span> * <span class="tk-nu">30</span>)  
+  
+<span class="tk-cm"># 场景3: 范围索引  </span>
+<span class="tk-cm"># 需求1: 前3行, 前2列  </span>
+<span class="tk-fn">print</span>(t1[:<span class="tk-nu">3</span>, :<span class="tk-nu">2</span>])  
+  
+<span class="tk-cm"># 需求2: 第2行到最后一行, 前2列的数据  </span>
+<span class="tk-fn">print</span>(t1[<span class="tk-nu">1</span>:, :<span class="tk-nu">2</span>])  
+  
+<span class="tk-cm"># 需求3: 所有奇数行, 偶数列 (起始索引::步长)  </span>
+<span class="tk-fn">print</span>(t1[<span class="tk-nu">1</span>::<span class="tk-nu">2</span>, ::<span class="tk-nu">2</span>])  
+  
+<span class="tk-cm"># 场景4: 布尔索引  </span>
+<span class="tk-cm"># 需求1: 第3列大于5的行数据  </span>
+<span class="tk-cm"># print(t1[torch.tensor([True, False, False, True, True]), :]) # 演示布尔写法, 无关  </span>
+<span class="tk-fn">print</span>(t1[t1[:, <span class="tk-nu">2</span>] &gt; <span class="tk-nu">5</span>])  
+  
+<span class="tk-cm"># 需求2: 第2行大于5的列数据  </span>
+<span class="tk-cm"># 理解1: 在第2行基础上, 找到该行中大于5的索引，然后找所有行对应的列元素  </span>
+<span class="tk-fn">print</span>(t1[:, t1[<span class="tk-nu">1</span>, :] &gt; <span class="tk-nu">5</span>])  
+<span class="tk-fn">print</span>(t1[:, t1[<span class="tk-nu">1</span>] &gt; <span class="tk-nu">5</span>])  <span class="tk-cm"># 效果同上  </span>
+  
+<span class="tk-cm"># 理解2: 在第2行的基础上, 找到改行所有列中大于5的元素  </span>
+<span class="tk-fn">print</span>(t1[<span class="tk-nu">1</span>, t1[<span class="tk-nu">1</span>, :] &gt; <span class="tk-nu">5</span>])  
+<span class="tk-fn">print</span>(<span class="tk-st">&#39;-&#39;</span> * <span class="tk-nu">30</span>)  
+  
+<span class="tk-cm"># 场景5: 多维索引  </span>
+<span class="tk-cm"># 创建3维张量, 即: 2个3行4列的矩阵  </span>
+t2 = torch.<span class="tk-fn">randint</span>(<span class="tk-nu">1</span>, <span class="tk-nu">10</span>, (<span class="tk-nu">2</span>, <span class="tk-nu">3</span>, <span class="tk-nu">4</span>))  
+<span class="tk-fn">print</span>(f<span class="tk-st">&#39;t2: {t2}&#39;</span>)  
+  
+<span class="tk-cm">#   [ 0维度, 2个元素  </span>
+<span class="tk-cm">#       [ 1维度, 3个元素  </span>
+<span class="tk-cm">#           [ 2维度, 4个元素  </span>
+<span class="tk-cm">#               3,  </span>
+<span class="tk-cm">#               4,  </span>
+<span class="tk-cm">#               6,  </span>
+<span class="tk-cm">#               5  </span>
+<span class="tk-cm">#           ],  </span>
+<span class="tk-cm">#           [8, 8, 8, 3], 2维度, 4个元素  </span>
+<span class="tk-cm">#           [4, 9, 6, 7]  2维度, 4个元素  </span>
+<span class="tk-cm">#       ],  </span>
+<span class="tk-cm">#  </span>
+<span class="tk-cm">#       [ 1维度, 3个元素  </span>
+<span class="tk-cm">#           [2, 8, 8, 5], 2维度, 4个元素  </span>
+<span class="tk-cm">#           [6, 4, 2, 2], 2维度, 4个元素  </span>
+<span class="tk-cm">#           [2, 7, 9, 4]  2维度, 4个元素  </span>
+<span class="tk-cm">#       ]  </span>
+<span class="tk-cm">#   ]  </span>
+  
+<span class="tk-cm"># 需求1: 获取0维度上的第1个数据  </span>
+<span class="tk-fn">print</span>(t2[<span class="tk-nu">0</span>, :, :])  
+  
+<span class="tk-cm"># 需求2: 获取1维度上的第1个数据  </span>
+<span class="tk-fn">print</span>(t2[:, <span class="tk-nu">0</span>, :])  
+  
+<span class="tk-cm"># 需求3: 获取2维度上的第1个数据  </span>
+<span class="tk-fn">print</span>(t2[:, :, <span class="tk-nu">0</span>])</code><button class="copy-btn" type="button">复制</button></pre></div>
+<section class="interactions" aria-label="互动区">
+<div class="interactions-head"><span class="interactions-star" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M 44.3 14.0 Q 50.0 6.0 55.7 14.0 L 61.1 21.5 Q 65.9 28.2 73.7 30.6 L 82.5 33.4 Q 91.8 36.4 86.0 44.3 L 80.5 51.8 Q 75.7 58.3 75.7 66.5 L 75.8 75.8 Q 75.9 85.6 66.6 82.5 L 57.8 79.6 Q 50.0 77.0 42.2 79.6 L 33.4 82.5 Q 24.1 85.6 24.2 75.8 L 24.3 66.5 Q 24.3 58.3 19.5 51.8 L 14.0 44.3 Q 8.2 36.4 17.5 33.4 L 26.3 30.6 Q 34.1 28.2 38.9 21.5 Z"/></svg></span><div>
+<h2>留言</h2><p>留言直接显示在这里，写在页面上、用 GitHub 账号确认发布；👍 点赞、在 Issue 下回复，留言会长期存档到本站仓库；无广告、无追踪。</p></div></div>
+<div class="zb-composer" id="zb-composer"><div class="zb-composer-label-row"><label class="zb-composer-label" for="zb-composer-input">写下想说的话</label><button class="zb-composer-md" type="button" id="zb-composer-md" aria-pressed="false" title="支持 Markdown 语法：**加粗**、*斜体*、~~删除线~~、`代码`、[链接](url)、引用、列表等">预览 Markdown</button></div><textarea class="zb-composer-input" id="zb-composer-input" rows="3" maxlength="2000" placeholder="路过、读后感，或者只是打个招呼…（支持 Markdown 语法）"></textarea><div class="zb-composer-preview" id="zb-composer-preview" hidden aria-live="polite"></div><div class="zb-composer-bar"><span class="zb-composer-tip">支持 Markdown · 提交后需站长确认再公开 · 发布需 GitHub 账号</span><span class="zb-composer-count" id="zb-composer-count">0 / 2000</span><button class="interactions-btn primary" type="button" id="zb-composer-submit">发布留言</button></div><p class="zb-composer-after" id="zb-composer-after" hidden>已打开 GitHub 发布页，登录后确认提交；站长审核通过后才会显示在这里。</p></div>
+<div class="zb-slot" id="zb-slot"><div id="zb-live-host"></div>
+<!-- ZB_ARCHIVE:BEGIN -->
+<div class="zb-archive zb-empty" id="zb-archive"><span class="zb-empty-star" aria-hidden="true">✦</span><p class="zb-empty-title">还没有留言</p><p class="zb-empty-note">在上方写下第一句话吧，留言会长期保存在本站仓库里，站长确认后公开。</p></div>
+<!-- ZB_ARCHIVE:END -->
+<p class="zb-live-note" id="zb-live-note" hidden>实时同步暂不可用 · 已显示站内存档</p>
+</div>
+<p class="interactions-hint" id="interactions-hint" hidden></p>
+<div class="interactions-links"><a href="https://github.com/ZXY-cc/zxy-cc.github.io/issues" target="_blank" rel="noopener nofollow">留言仓库 ↗</a><span aria-hidden="true">·</span><a href="https://github.com/ZXY-cc/zxy-cc.github.io/issues/new?title=%E7%95%99%E8%A8%80%20%7C%20p-mxoolgts1ed3" target="_blank" rel="noopener nofollow">在 GitHub 写 ↗</a></div>
+</section>
+</article>
+<p class="back"><a href="/#/post/p-mxoolgts1ed3">在站点中打开 →</a></p>
+<footer class="mirror-badge">静态页面 · 无追踪 · 轻量交互 · 有星光、有梦想</footer>
+</div>
+<script src="../assets/comments-data.js?v=v11.8.9-04c91e7b3dde4bf1"></script>
+<script src="../assets/comment-archive.js?v=v11.8.9-04c91e7b3dde4bf1"></script>
+<script src="../assets/interactions-config.js?v=v11.8.9-04c91e7b3dde4bf1"></script>
+<script src="../assets/interactions.js?v=v11.8.9-04c91e7b3dde4bf1"></script>
+<script src="../assets/issues-live.js?v=v11.8.9-04c91e7b3dde4bf1"></script>
+<script src="../assets/likes.js?v=v11.8.9-04c91e7b3dde4bf1"></script>
+<script>window.ZBInteractions && window.ZBInteractions.mount("p-mxoolgts1ed3");
+window.ZBLive && window.ZBLive.mount("p-mxoolgts1ed3");
+window.ZBLikes && window.ZBLikes.mount();</script>
+<script>document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var a=t.closest('a[data-md-link="inner"]');if(!a)return;if(e.preventDefault)e.preventDefault();location.href=location.origin+(a.getAttribute('href')||'/')});
+(function(){var navs=document.querySelectorAll('nav.toc[data-toc-levels]');if(!navs.length)return;var hs=document.querySelectorAll('h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]'),all=[];var e=function(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};for(var i=0;i<hs.length;i++){var id=hs[i].getAttribute('id');if(id&&id.indexOf('h-')===0)all.push({lev:parseInt(String(hs[i].tagName||'h2').slice(1),10)||2,id:id,text:String(hs[i].textContent||'').trim()})}for(var j=0;j<navs.length;j++){var nav=navs[j],list=nav.querySelector('.toc-list');if(!list)continue;var raw=String(nav.getAttribute('data-toc-levels')||'').split(/[,,，\s]+/),lv=[];for(var k=0;k<raw.length;k++){var n=parseInt(raw[k],10);if(n>=1&&n<=6&&lv.indexOf(n)<0)lv.push(n)}var picked=all.filter(function(it){return !lv.length||lv.indexOf(it.lev)>=0});list.innerHTML=picked.length?picked.map(function(it){return '<a class="toc-item" href="#'+e(it.id)+'">'+e(it.text)+'</a>'}).join(''):'<span class="toc-empty">还没有符合条件的标题</span>';if(picked.length)nav.removeAttribute('hidden');else nav.setAttribute('hidden','')}})();
+/* 多语言代码标签组切换（与 markdown.js bindCodeTabs 同款委托，静态阅读版无 ZBMD 时兜底） */
+document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var b=t.closest('.zb-tab');if(!b)return;var bar=b.parentNode,box=bar&&bar.parentNode;if(!box)return;var k=b.getAttribute('data-zbtab');Array.prototype.forEach.call(box.children,function(el){if(!el||el.tagName!=='PRE')return;if(el.getAttribute('data-zbpre')===k)el.removeAttribute('hidden');else el.setAttribute('hidden','')});Array.prototype.forEach.call(bar.children,function(el){if(el.classList)el.classList.toggle('on',el===b)})});</script>
+</body>
+</html>
