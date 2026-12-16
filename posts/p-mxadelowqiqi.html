@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://zxy-blog.top/assets/og-card.jpg">
 <meta property="article:published_time" content="2026-12-05">
-<link rel="stylesheet" href="../assets/interactions.css?v=v11.8.9-04c91e7b3dde4bf1">
+<link rel="stylesheet" href="../assets/interactions.css?v=v11.8.10-8eac31f55a19122a">
 <style>
 @font-face{font-family:"ZB PingFang";src:local("PingFang SC"),local("PingFangSC-Regular"),url("/assets/fonts/pingfang-sc-400.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
 @font-face{font-family:"ZB PingFang";src:local("PingFang SC Semibold"),local("PingFangSC-Semibold"),url("/assets/fonts/pingfang-sc-600.woff2") format("woff2");font-style:normal;font-weight:600 700;font-display:swap}
@@ -115,6 +115,8 @@ html[data-theme="night"] .zb-co-gray{--co-rgb:198,198,198;--co-bg:26,26,26}
 .zb-tab{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:7px 14px 8px;color:var(--muted);background:none;border:0;border-bottom:2px solid transparent}
 .zb-tab.on{color:var(--brand);border-bottom-color:var(--brand)}
 .zb-code-tabs pre{margin-top:0;border-top-left-radius:0;border-top-right-radius:0}
+/* 长代码折叠：静态阅读版行高 1.7、上下内边距 16px，前 5 行比主站略矮，单独校准 */
+.zb-codewrap.is-collapsed > pre.zb-code,.zb-code-tabs.is-collapsed > pre.zb-code{max-height:calc(5 * 1.7em + 34px);overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 46%,rgba(0,0,0,.55) 72%,rgba(0,0,0,.12) 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 46%,rgba(0,0,0,.55) 72%,rgba(0,0,0,.12) 100%)}
 /* :::cont::: 目录：与前台自动「本页目录」同款玻璃卡片（静态阅读版无 style.css，这里自带一套） */
 .toc{margin:24px 0 32px;padding:17px 22px;border-radius:16px;background:rgba(255,255,255,.82);border:1px solid var(--line);box-shadow:0 10px 30px rgba(112,138,190,.10)}
 nav.toc[hidden]{display:none}
@@ -167,6 +169,13 @@ nav.toc[hidden]{display:none}
   src: local("PingFang SC Semibold"), local("PingFangSC-Semibold"),
     url("/assets/fonts/pingfang-sc-600.woff2") format("woff2");
   font-style: normal; font-weight: 600 700; font-display: swap;
+}
+/* 制表符图案里的箭头、三角、数学符号子集（JetBrains Maple Mono，OFL）：
+   格子宽度与拉丁等宽一致，各设备上不因回落字体不同而错格 */
+@font-face {
+  font-family: "ZB Art";
+  src: url("/assets/fonts/zb-art.woff2") format("woff2");
+  font-style: normal; font-weight: 400; font-display: swap;
 }
 :root {
   --font-cn: "ZB PingFang", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
@@ -319,12 +328,13 @@ th .zb-math, td .zb-math, .zb-mcell .zb-math {
 .zb-mrow { display: inline-flex; }
 .zb-mcell { padding: .1em .4em; text-align: center; }
 .zb-matrix { display: inline-flex; align-items: center; vertical-align: middle; }
-.zb-matrix-pmatrix::before, .zb-matrix-pmatrix::after { font-size: 1.8em; }
-.zb-matrix-pmatrix::before { content: '('; }
-.zb-matrix-pmatrix::after { content: ')'; }
-.zb-matrix-bmatrix::before { content: '['; font-size: 1.8em; }
-.zb-matrix-bmatrix::after { content: ']'; font-size: 1.8em; }
-.zb-matrix-cases::before { content: '\7B'; font-size: 2em; }
+/* 可伸缩括号：.zb-fence 横向排开，左右括号纵向 stretch 撑满内容高度，
+   中间正文的自然高度由矩阵 / 分式决定；括号 SVG 纵向拉伸但笔画粗细不缩放 */
+.zb-fence { display: inline-flex; align-items: stretch; vertical-align: middle; }
+.zb-matrix.zb-fence { align-items: stretch; }
+.zb-fence-body { display: inline-flex; align-items: center; line-height: 1.2; padding: .03em 0; }
+.zb-dv { display: inline-flex; align-items: stretch; flex: 0 0 auto; width: .38em; margin: 0 .01em; }
+.zb-dv svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .zb-break { display: block; height: 0; }
 .zb-alignmark { display: inline-block; width: .5em; }
 .zb-task { margin-right: 7px; color: var(--accent-text, #3f5c9c); }
@@ -343,6 +353,57 @@ th .zb-math, td .zb-math, .zb-mcell .zb-math {
 .zb-tab:hover { color: var(--ink-strong, #2c3a5e); }
 .zb-tab.on { color: var(--accent-text, #3f5c9c); border-bottom-color: var(--accent, #7ea6e0); }
 .zb-code-tabs .zb-code { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+/* 制表符图案：text 围栏里的框图按格输出（markdown.js 的 artHtml）。
+   拉丁与箭头走随站等宽（0.6em / 格）、中文按 1.2em 排（正好 2 格），
+   制表符用整格背景线画出来，上下左右与邻格严丝合缝，不依赖系统回落字体。 */
+.zb-art > code { font-family: "ZB Art", "ZB Mono", var(--font-cn), monospace;
+  line-height: 1.45; font-variant-ligatures: none; font-kerning: none; letter-spacing: 0;
+  --zb-lw: 1.4px; }
+.zb-art .zb-b { display: inline-block; width: .6em; height: 1.45em; vertical-align: top;
+  background-repeat: no-repeat; }
+.zb-art .zb-cw { font-family: var(--font-cn); font-size: 1.2em; line-height: 1; }
+.zb-art .zb-u1 { display: inline-block; width: .6em; text-align: center;
+  font-family: "ZB Art", var(--font-cn); vertical-align: baseline; }
+.zb-art .zb-h { background-image: linear-gradient(currentColor,currentColor);
+  background-position: 0 50%; background-size: 100% var(--zb-lw); }
+.zb-art .zb-v { background-image: linear-gradient(currentColor,currentColor);
+  background-position: 50% 0; background-size: var(--zb-lw) 100%; }
+.zb-art .zb-rd { background-image: linear-gradient(currentColor,currentColor), linear-gradient(currentColor,currentColor);
+  background-position: 100% 50%, 50% 100%; background-size: 50% var(--zb-lw), var(--zb-lw) 50%; }
+.zb-art .zb-ld { background-image: linear-gradient(currentColor,currentColor), linear-gradient(currentColor,currentColor);
+  background-position: 0 50%, 50% 100%; background-size: 50% var(--zb-lw), var(--zb-lw) 50%; }
+.zb-art .zb-ru { background-image: linear-gradient(currentColor,currentColor), linear-gradient(currentColor,currentColor);
+  background-position: 100% 50%, 50% 0; background-size: 50% var(--zb-lw), var(--zb-lw) 50%; }
+.zb-art .zb-lu { background-image: linear-gradient(currentColor,currentColor), linear-gradient(currentColor,currentColor);
+  background-position: 0 50%, 50% 0; background-size: 50% var(--zb-lw), var(--zb-lw) 50%; }
+.zb-art .zb-vr { background-image: linear-gradient(currentColor,currentColor), linear-gradient(currentColor,currentColor);
+  background-position: 50% 0, 100% 50%; background-size: var(--zb-lw) 100%, 50% var(--zb-lw); }
+.zb-art .zb-vl { background-image: linear-gradient(currentColor,currentColor), linear-gradient(currentColor,currentColor);
+  background-position: 50% 0, 0 50%; background-size: var(--zb-lw) 100%, 50% var(--zb-lw); }
+.zb-art .zb-hd { background-image: linear-gradient(currentColor,currentColor), linear-gradient(currentColor,currentColor);
+  background-position: 0 50%, 50% 100%; background-size: 100% var(--zb-lw), var(--zb-lw) 50%; }
+.zb-art .zb-hu { background-image: linear-gradient(currentColor,currentColor), linear-gradient(currentColor,currentColor);
+  background-position: 0 50%, 50% 0; background-size: 100% var(--zb-lw), var(--zb-lw) 50%; }
+.zb-art .zb-hv { background-image: linear-gradient(currentColor,currentColor), linear-gradient(currentColor,currentColor);
+  background-position: 0 50%, 50% 0; background-size: 100% var(--zb-lw), var(--zb-lw) 100%; }
+/* 长代码折叠：代码块后加 {fold} / {1} 时默认只露前 5 行，越往下越淡；
+   底部胶囊按钮展开全部 / 再点收起（点击由 bindCodeTabs 委托） */
+.zb-codewrap, .zb-code-tabs { position: relative; }
+.zb-codewrap.is-collapsed > .zb-code,
+.zb-code-tabs.is-collapsed > .zb-code {
+  max-height: calc(5 * 1.75em + 38px);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 46%, rgba(0,0,0,.55) 72%, rgba(0,0,0,.12) 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 46%, rgba(0,0,0,.55) 72%, rgba(0,0,0,.12) 100%);
+}
+.zb-code-toggle { display: block; position: relative; z-index: 2; margin: -28px auto 8px;
+  padding: 5px 16px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--glass-line, rgba(120,140,180,.28));
+  background: var(--glass-strong, rgba(255,255,255,.78)); color: var(--accent-text, #3f5c9c);
+  font: inherit; font-size: 12.5px; font-weight: 600; line-height: 1.4;
+  box-shadow: 0 6px 16px rgba(112,138,190,.16);
+  transition: transform .2s ease, color .2s ease; }
+.zb-code-toggle:hover { color: var(--accent-3-text, #934268); transform: translateY(-1px); }
 :root[data-theme="night"] .zb-math { color: #e8f0ff; }
 :root[data-theme="night"] .zb-unknown { color: #ffb0c8; }
 /* 代码语法配色：参考 Woodfish-Theme（Woodfish Dark，即 Bearded Theme Arc）。
@@ -387,18 +448,18 @@ pre, pre > code, .article :not(pre) > code, .desk-preview :not(pre) > code {
 <ul><li><a class="zb-wikilink" href="#h-0-导读-这一节在整门课中的位置" data-wiki="1">0. 导读：这一节在整门课中的位置</a></li><li><a class="zb-wikilink" href="#h-1-起点-机器学习的两处短板" data-wiki="1">1. 起点：机器学习的两处短板</a></li><li><a class="zb-wikilink" href="#h-2-概念体系-ai-ml-与-dl" data-wiki="1">2. 概念体系：AI、ML 与 DL</a></li><li><a class="zb-wikilink" href="#h-3-张量-统一的数据表示" data-wiki="1">3. 张量：统一的数据表示</a></li><li><a class="zb-wikilink" href="#h-4-深度学习的四个特点" data-wiki="1">4. 深度学习的四个特点</a></li><li><a class="zb-wikilink" href="#h-5-常见深度学习模型谱系" data-wiki="1">5. 常见深度学习模型谱系</a></li><li><a class="zb-wikilink" href="#h-6-应用场景-四大方向" data-wiki="1">6. 应用场景：四大方向</a></li><li><a class="zb-wikilink" href="#h-7-发展史-四个阶段" data-wiki="1">7. 发展史：四个阶段</a></li><li><a class="zb-wikilink" href="#h-8-训练机制初探-正向传播与反向传播" data-wiki="1">8. 训练机制初探：正向传播与反向传播</a></li><li><a class="zb-wikilink" href="#h-9-知识地图总览" data-wiki="1">9. 知识地图总览</a></li><li><a class="zb-wikilink" href="#h-10-速记与自测" data-wiki="1">10. 速记与自测</a></li><li><a class="zb-wikilink" href="#h-附录" data-wiki="1">附录</a></li></ul>
 <h2 id="h-0-导读-这一节在整门课中的位置">0. 导读：这一节在整门课中的位置</h2>
 <div class="zb-co zb-co-green zb-co-t-success" data-callout="success"><div class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="zb-co-title">一句话概括</span></div><div class="zb-co-body"><p>机器学习在<strong>图像</strong>和<strong>文本</strong>两类数据上能力较弱，于是分别发展出 <strong>CNN</strong> 与 <strong>RNN</strong>；两者共同的底层是 <strong>ANN</strong>，共同的数学载体是<strong>张量</strong>，共同的实现工具是 <strong>PyTorch</strong>。</p></div></div>
-<pre class="zb-code" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code>张量（<span class="tk-cls">PyTorch</span>）
-   │  一切运算的载体
-   ▼
-<span class="tk-cls">ANN</span> 人工神经网络
-   │  所有网络的公共骨架
-   ├──────────────┐
-   ▼              ▼
- <span class="tk-cls">CNN</span>            <span class="tk-cls">RNN</span>
-（图像）        （文本 / 语音）
-   │              │
-   ▼              ▼
-  <span class="tk-cls">CV</span>             <span class="tk-cls">NLP</span></code><button class="copy-btn" type="button">复制</button></pre>
+<pre class="zb-code zb-art" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code><span class="zb-cw">张量（</span>PyTorch<span class="zb-cw">）</span>
+   <span class="zb-b zb-v"></span>  <span class="zb-cw">一切运算的载体</span>
+   <span class="zb-u1">▼</span>
+ANN <span class="zb-cw">人工神经网络</span>
+   <span class="zb-b zb-v"></span>  <span class="zb-cw">所有网络的公共骨架</span>
+   <span class="zb-b zb-vr"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-ld"></span>
+   <span class="zb-u1">▼</span>              <span class="zb-u1">▼</span>
+ CNN            RNN
+<span class="zb-cw">（图像）</span>        <span class="zb-cw">（文本</span> / <span class="zb-cw">语音）</span>
+   <span class="zb-b zb-v"></span>              <span class="zb-b zb-v"></span>
+   <span class="zb-u1">▼</span>              <span class="zb-u1">▼</span>
+  CV             NLP</code><button class="copy-btn" type="button">复制</button></pre>
 <div class="zb-co zb-co-blue zb-co-t-info" data-callout="info"><div class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="zb-co-title">为什么要先学 ANN</span></div><div class="zb-co-body"><p>CNN 与 RNN 的结构不同，但<strong>都包含全连接层</strong>，而全连接层正是 ANN 的基本组成。因此课程把 ANN 安排在 CNN、RNN 之前，作为二者的公共基础。</p></div></div>
 <h2 id="h-1-起点-机器学习的两处短板">1. 起点：机器学习的两处短板</h2>
 <h3 id="h-1-1-问题的提出">1.1 问题的提出</h3>
@@ -421,9 +482,9 @@ pre, pre > code, .article :not(pre) > code, .desk-preview :not(pre) > code {
 <blockquote><p><strong>记忆点</strong>：HWC 是给人看的（图像文件的习惯），CHW 是给网络看的（框架的习惯）。</p></blockquote>
 <h2 id="h-2-概念体系-ai-ml-与-dl">2. 概念体系：AI、ML 与 DL</h2>
 <h3 id="h-2-1-三层包含关系">2.1 三层包含关系</h3>
-<pre class="zb-code" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code>人工智能 <span class="tk-cls">Artificial</span> <span class="tk-fn">Intelligence</span> (<span class="tk-cls">AI</span>)
-└── 机器学习 <span class="tk-cls">Machine</span> <span class="tk-fn">Learning</span> (<span class="tk-cls">ML</span>)
-    └── 深度学习 <span class="tk-cls">Deep</span> <span class="tk-fn">Learning</span> (<span class="tk-cls">DL</span>)</code><button class="copy-btn" type="button">复制</button></pre>
+<pre class="zb-code zb-art" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code><span class="zb-cw">人工智能</span> Artificial Intelligence (AI)
+<span class="zb-b zb-ru"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span> <span class="zb-cw">机器学习</span> Machine Learning (ML)
+    <span class="zb-b zb-ru"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span> <span class="zb-cw">深度学习</span> Deep Learning (DL)</code><button class="copy-btn" type="button">复制</button></pre>
 <p>三者的定义：</p>
 <table><thead><tr><th style="text-align:left">概念</th><th style="text-align:left">定义</th></tr></thead><tbody><tr><td style="text-align:left">人工智能</td><td style="text-align:left">用计算机模拟人类，使机器能够像人一样理性地思考和行动</td></tr><tr><td style="text-align:left">机器学习</td><td style="text-align:left">实现人工智能的<strong>一种途径</strong></td></tr><tr><td style="text-align:left">深度学习</td><td style="text-align:left">机器学习的<strong>一个子集</strong>，是机器学习中一种基于对数据进行<strong>表征学习</strong>的算法</td></tr></tbody></table>
 <blockquote><p>深度学习基于人工神经网络，<strong>深度</strong>是指网络中使用的<strong>多层</strong>，每层都通过<strong>非线性变换</strong>处理数据，并逐渐提取出更复杂、更抽象的特征。</p></blockquote>
@@ -521,24 +582,24 @@ pre, pre > code, .article :not(pre) > code, .desk-preview :not(pre) > code {
 <h3 id="h-7-1-阶段划分">7.1 阶段划分</h3>
 <table><thead><tr><th style="text-align:left">阶段</th><th style="text-align:left">时间</th><th style="text-align:left">主导思想</th><th style="text-align:left">标志性事件</th></tr></thead><tbody><tr><td style="text-align:left">符号主义</td><td style="text-align:left">20 世纪 50–70 年代</td><td style="text-align:left">专家系统占主导，听专家的</td><td style="text-align:left">1950 图灵设计国际象棋程序；1962 Samuel 跳棋程序战胜人类高手（<strong>第一次浪潮</strong>）</td></tr><tr><td style="text-align:left">统计主义</td><td style="text-align:left">20 世纪 80–2000 年</td><td style="text-align:left">用统计模型解决问题</td><td style="text-align:left">1993 Vapnik 提出 SVM；1997 IBM 深蓝战胜卡斯帕罗夫（<strong>第二次浪潮</strong>）</td></tr><tr><td style="text-align:left">神经网络</td><td style="text-align:left">21 世纪初期</td><td style="text-align:left">神经网络、深度学习流派</td><td style="text-align:left">2012 AlexNet（深度学习开山之作）；2016 AlphaGo 战胜李世石（<strong>第三次浪潮</strong>）</td></tr><tr><td style="text-align:left">大规模预训练模型</td><td style="text-align:left">2017 至今</td><td style="text-align:left">预训练 + 微调</td><td style="text-align:left">2017 Transformer；2018 BERT 与 GPT；2022 ChatGPT，进入大模型阶段</td></tr></tbody></table>
 <h3 id="h-7-2-关键节点的时间线">7.2 关键节点的时间线</h3>
-<pre class="zb-code" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code>1940s  模仿生物神经系统 → 神经元模型
-  │
-  ▼
-感知机 <span class="tk-cls">Perceptron</span>
-  ✗ 只能正向传播，无法反向更新参数 → 拟合效果差
-  │
-  ▼
-<span class="tk-nu">1986</span>   反向传播 <span class="tk-cls">BP</span>（<span class="tk-cls">Back</span> <span class="tk-cls">Propagation</span>）发表
-  ✗ 未立即走红：算力不足（<span class="tk-cls">AI</span> = 数据 + 算法 + 算力）
-  │
-  ▼
-<span class="tk-nu">2012</span>   <span class="tk-cls">AlexNet</span> 在 <span class="tk-cls">ImageNet</span> 图像识别挑战赛夺冠 → 深度学习复兴
-  │
-  ▼
-<span class="tk-nu">2016</span>   <span class="tk-cls">AlphaGo</span> 战胜李世石 → <span class="tk-cls">CNN</span> / <span class="tk-cls">CV</span> 全面爆发
-  │
-  ▼
-<span class="tk-nu">2017</span>+  <span class="tk-cls">Transformer</span> → <span class="tk-cls">NLP</span> → <span class="tk-cls">AIGC</span></code><button class="copy-btn" type="button">复制</button></pre>
+<pre class="zb-code zb-art" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code>1940s  <span class="zb-cw">模仿生物神经系统</span> <span class="zb-u1">→</span> <span class="zb-cw">神经元模型</span>
+  <span class="zb-b zb-v"></span>
+  <span class="zb-u1">▼</span>
+<span class="zb-cw">感知机</span> Perceptron
+  <span class="zb-u1">✗</span> <span class="zb-cw">只能正向传播，无法反向更新参数</span> <span class="zb-u1">→</span> <span class="zb-cw">拟合效果差</span>
+  <span class="zb-b zb-v"></span>
+  <span class="zb-u1">▼</span>
+1986   <span class="zb-cw">反向传播</span> BP<span class="zb-cw">（</span>Back Propagation<span class="zb-cw">）发表</span>
+  <span class="zb-u1">✗</span> <span class="zb-cw">未立即走红：算力不足（</span>AI = <span class="zb-cw">数据</span> + <span class="zb-cw">算法</span> + <span class="zb-cw">算力）</span>
+  <span class="zb-b zb-v"></span>
+  <span class="zb-u1">▼</span>
+2012   AlexNet <span class="zb-cw">在</span> ImageNet <span class="zb-cw">图像识别挑战赛夺冠</span> <span class="zb-u1">→</span> <span class="zb-cw">深度学习复兴</span>
+  <span class="zb-b zb-v"></span>
+  <span class="zb-u1">▼</span>
+2016   AlphaGo <span class="zb-cw">战胜李世石</span> <span class="zb-u1">→</span> CNN / CV <span class="zb-cw">全面爆发</span>
+  <span class="zb-b zb-v"></span>
+  <span class="zb-u1">▼</span>
+2017+  Transformer <span class="zb-u1">→</span> NLP <span class="zb-u1">→</span> AIGC</code><button class="copy-btn" type="button">复制</button></pre>
 <div class="zb-co zb-co-blue zb-co-t-info" data-callout="info"><div class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="zb-co-title">为什么 BP 发表后没有立刻火</span></div><div class="zb-co-body"><p>因为当时<strong>算力不够</strong>。课程用一句话概括：<strong>人工智能 = 数据 + 算法 + 算力</strong>。算法早在 1986 年就有了，但受限于计算机资源，无法处理图像、语音这类复杂数据，深度学习因此沉寂，仍是机器学习的天下。直到 2010 年代算力提升，才迎来复兴。</p></div></div>
 <h3 id="h-7-3-aigc">7.3 AIGC</h3>
 <p><strong>AIGC</strong> = AI Generated Content，人工智能生成内容。</p>
@@ -573,25 +634,25 @@ pre, pre > code, .article :not(pre) > code, .desk-preview :not(pre) > code {
 <div class="zb-co zb-co-amber zb-co-t-warning" data-callout="warning"><div class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></span><span class="zb-co-title">这个公式后面天天用</span></div><div class="zb-co-body"><p>它是动量法、AdaGrad、RMSProp、Adam 等一系列优化算法的共同起点。后续讲梯度下降优化时，所有变体都是在这个式子上改&quot;梯度怎么算&quot;或&quot;步长怎么取&quot;。</p></div></div>
 <h2 id="h-9-知识地图总览">9. 知识地图总览</h2>
 <p>把本篇所有概念压缩成一张图：</p>
-<pre class="zb-code" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code>人工智能 <span class="tk-cls">AI</span>
-└── 机器学习 <span class="tk-cls">ML</span>（特征工程由人做）
-    └── 深度学习 <span class="tk-cls">DL</span>（特征工程由算法做）
-        ├── 数据载体：张量 <span class="tk-cls">Tensor</span>（只能是数值）
-        ├── 基本单元：神经元（加权求和 + 激活函数）
-        ├── 基本结构：输入层 → 隐藏层 × n → 输出层
-        │              └── 深度 = 隐藏层层数
-        ├── 连接方式：全连接（每个神经元连上一层全部）
-        ├── 训练方式：正向传播 → 算损失 → 反向传播更新参数
-        ├── 四大特点：多层非线性 / 自动提特征 / 大数据算力 / 黑盒
-        ├── 主要模型
-        │   ├── <span class="tk-cls">CNN</span> → 图像 → <span class="tk-cls">CV</span>
-        │   ├── <span class="tk-cls">RNN</span> → 文本语音 → <span class="tk-cls">NLP</span>
-        │   ├── <span class="tk-cls">AutoEncoder</span> → 降维
-        │   ├── <span class="tk-cls">GAN</span> → 生成
-        │   ├── <span class="tk-cls">Transformer</span> → 大模型底座
-        │   ├── <span class="tk-cls">DRL</span> → 决策
-        │   └── <span class="tk-cls">GNN</span> → 图数据
-        └── 四大场景：<span class="tk-cls">CV</span> / <span class="tk-cls">NLP</span> / 推荐系统 / 多模态大模型</code><button class="copy-btn" type="button">复制</button></pre>
+<pre class="zb-code zb-art" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code><span class="zb-cw">人工智能</span> AI
+<span class="zb-b zb-ru"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span> <span class="zb-cw">机器学习</span> ML<span class="zb-cw">（特征工程由人做）</span>
+    <span class="zb-b zb-ru"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span> <span class="zb-cw">深度学习</span> DL<span class="zb-cw">（特征工程由算法做）</span>
+        <span class="zb-b zb-vr"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span> <span class="zb-cw">数据载体：张量</span> Tensor<span class="zb-cw">（只能是数值）</span>
+        <span class="zb-b zb-vr"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span> <span class="zb-cw">基本单元：神经元（加权求和</span> + <span class="zb-cw">激活函数）</span>
+        <span class="zb-b zb-vr"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span> <span class="zb-cw">基本结构：输入层</span> <span class="zb-u1">→</span> <span class="zb-cw">隐藏层</span> <span class="zb-u1">×</span> n <span class="zb-u1">→</span> <span class="zb-cw">输出层</span>
+        <span class="zb-b zb-v"></span>              <span class="zb-b zb-ru"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span> <span class="zb-cw">深度</span> = <span class="zb-cw">隐藏层层数</span>
+        <span class="zb-b zb-vr"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span> <span class="zb-cw">连接方式：全连接（每个神经元连上一层全部）</span>
+        <span class="zb-b zb-vr"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span> <span class="zb-cw">训练方式：正向传播</span> <span class="zb-u1">→</span> <span class="zb-cw">算损失</span> <span class="zb-u1">→</span> <span class="zb-cw">反向传播更新参数</span>
+        <span class="zb-b zb-vr"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span> <span class="zb-cw">四大特点：多层非线性</span> / <span class="zb-cw">自动提特征</span> / <span class="zb-cw">大数据算力</span> / <span class="zb-cw">黑盒</span>
+        <span class="zb-b zb-vr"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span> <span class="zb-cw">主要模型</span>
+        <span class="zb-b zb-v"></span>   <span class="zb-b zb-vr"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span> CNN <span class="zb-u1">→</span> <span class="zb-cw">图像</span> <span class="zb-u1">→</span> CV
+        <span class="zb-b zb-v"></span>   <span class="zb-b zb-vr"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span> RNN <span class="zb-u1">→</span> <span class="zb-cw">文本语音</span> <span class="zb-u1">→</span> NLP
+        <span class="zb-b zb-v"></span>   <span class="zb-b zb-vr"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span> AutoEncoder <span class="zb-u1">→</span> <span class="zb-cw">降维</span>
+        <span class="zb-b zb-v"></span>   <span class="zb-b zb-vr"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span> GAN <span class="zb-u1">→</span> <span class="zb-cw">生成</span>
+        <span class="zb-b zb-v"></span>   <span class="zb-b zb-vr"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span> Transformer <span class="zb-u1">→</span> <span class="zb-cw">大模型底座</span>
+        <span class="zb-b zb-v"></span>   <span class="zb-b zb-vr"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span> DRL <span class="zb-u1">→</span> <span class="zb-cw">决策</span>
+        <span class="zb-b zb-v"></span>   <span class="zb-b zb-ru"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span> GNN <span class="zb-u1">→</span> <span class="zb-cw">图数据</span>
+        <span class="zb-b zb-ru"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span> <span class="zb-cw">四大场景：</span>CV / NLP / <span class="zb-cw">推荐系统</span> / <span class="zb-cw">多模态大模型</span></code><button class="copy-btn" type="button">复制</button></pre>
 <h2 id="h-10-速记与自测">10. 速记与自测</h2>
 <h3 id="h-10-1-必背清单">10.1 必背清单</h3>
 <table><thead><tr><th style="text-align:center">编号</th><th style="text-align:left">内容</th><th style="text-align:left">关键词</th></tr></thead><tbody><tr><td style="text-align:center">1</td><td style="text-align:left">三个缩写</td><td style="text-align:left">CNN 图像 / RNN 文本 / ANN 基础</td></tr><tr><td style="text-align:center">2</td><td style="text-align:left">四个特点</td><td style="text-align:left">多层非线性、自动提特征、大数据算力、可解释性差</td></tr><tr><td style="text-align:center">3</td><td style="text-align:left">四个场景</td><td style="text-align:left">CV、NLP、推荐系统、多模态大模型</td></tr><tr><td style="text-align:center">4</td><td style="text-align:left">四个阶段</td><td style="text-align:left">符号主义 → 统计主义 → 神经网络 → 大模型</td></tr><tr><td style="text-align:center">5</td><td style="text-align:left">两个公式</td><td style="text-align:left"><span class="zb-math zb-math-inline"><i class="zb-var">z</i><span class="zb-op">=</span><span class="zb-script"><span class="zb-base"><i class="zb-var">w</i></span><span class="zb-scripts"><span class="zb-sup"><i class="zb-var">T</i></span><span class="zb-sub"></span></span></span><i class="zb-var">x</i><span class="zb-op">+</span><i class="zb-var">b</i></span>；<span class="zb-math zb-math-inline"><i class="zb-var">w</i><span class="zb-sym">←</span><i class="zb-var">w</i><span class="zb-op">-</span><span class="zb-sym">η</span><span class="zb-sym">∇</span><i class="zb-var">L</i></span></td></tr></tbody></table>
@@ -620,12 +681,12 @@ pre, pre > code, .article :not(pre) > code, .desk-preview :not(pre) > code {
 <p class="back"><a href="/#/post/p-mxadelowqiqi">在站点中打开 →</a></p>
 <footer class="mirror-badge">静态页面 · 无追踪 · 轻量交互 · 有星光、有梦想</footer>
 </div>
-<script src="../assets/comments-data.js?v=v11.8.9-04c91e7b3dde4bf1"></script>
-<script src="../assets/comment-archive.js?v=v11.8.9-04c91e7b3dde4bf1"></script>
-<script src="../assets/interactions-config.js?v=v11.8.9-04c91e7b3dde4bf1"></script>
-<script src="../assets/interactions.js?v=v11.8.9-04c91e7b3dde4bf1"></script>
-<script src="../assets/issues-live.js?v=v11.8.9-04c91e7b3dde4bf1"></script>
-<script src="../assets/likes.js?v=v11.8.9-04c91e7b3dde4bf1"></script>
+<script src="../assets/comments-data.js?v=v11.8.10-8eac31f55a19122a"></script>
+<script src="../assets/comment-archive.js?v=v11.8.10-8eac31f55a19122a"></script>
+<script src="../assets/interactions-config.js?v=v11.8.10-8eac31f55a19122a"></script>
+<script src="../assets/interactions.js?v=v11.8.10-8eac31f55a19122a"></script>
+<script src="../assets/issues-live.js?v=v11.8.10-8eac31f55a19122a"></script>
+<script src="../assets/likes.js?v=v11.8.10-8eac31f55a19122a"></script>
 <script>window.ZBInteractions && window.ZBInteractions.mount("p-mxadelowqiqi");
 window.ZBLive && window.ZBLive.mount("p-mxadelowqiqi");
 window.ZBLikes && window.ZBLikes.mount();</script>

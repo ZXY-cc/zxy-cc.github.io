@@ -78,6 +78,8 @@ const rehlHtml = (html) =>
   String(html || '').replace(/<pre[^>]*>[\s\S]*?<\/pre>/g, (blk) => {
     if (!blk.includes('<code')) return blk;
     if (blk.includes('zb-cline')) return blk;
+    /* 制表符图案按格输出 .zb-b/.zb-cw/.zb-u1，重刷高亮会拆掉框线与宽字符标记 */
+    if (blk.includes('zb-art')) return blk;
     let lang = (blk.match(/data-code-lang="([^"]*)"/) || [])[1] ||
       (blk.match(/data-lang="([^"]*)"/) || [])[1] ||
       (blk.match(/class="zb-lang">([^<]*)</) || [])[1] || '';
@@ -781,6 +783,8 @@ html[data-theme="night"] .zb-co-gray{--co-rgb:198,198,198;--co-bg:26,26,26}
 .zb-tab{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:7px 14px 8px;color:var(--muted);background:none;border:0;border-bottom:2px solid transparent}
 .zb-tab.on{color:var(--brand);border-bottom-color:var(--brand)}
 .zb-code-tabs pre{margin-top:0;border-top-left-radius:0;border-top-right-radius:0}
+/* 长代码折叠：静态阅读版行高 1.7、上下内边距 16px，前 5 行比主站略矮，单独校准 */
+.zb-codewrap.is-collapsed > pre.zb-code,.zb-code-tabs.is-collapsed > pre.zb-code{max-height:calc(5 * 1.7em + 34px);overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 46%,rgba(0,0,0,.55) 72%,rgba(0,0,0,.12) 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 46%,rgba(0,0,0,.55) 72%,rgba(0,0,0,.12) 100%)}
 /* :::cont::: 目录：与前台自动「本页目录」同款玻璃卡片（静态阅读版无 style.css，这里自带一套） */
 .toc{margin:24px 0 32px;padding:17px 22px;border-radius:16px;background:rgba(255,255,255,.82);border:1px solid var(--line);box-shadow:0 10px 30px rgba(112,138,190,.10)}
 nav.toc[hidden]{display:none}

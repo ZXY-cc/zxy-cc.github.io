@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://zxy-blog.top/assets/og-card.jpg">
 <meta property="article:published_time" content="2026-11-18">
-<link rel="stylesheet" href="../assets/interactions.css?v=v11.8.9-04c91e7b3dde4bf1">
+<link rel="stylesheet" href="../assets/interactions.css?v=v11.8.10-8eac31f55a19122a">
 <style>
 @font-face{font-family:"ZB PingFang";src:local("PingFang SC"),local("PingFangSC-Regular"),url("/assets/fonts/pingfang-sc-400.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
 @font-face{font-family:"ZB PingFang";src:local("PingFang SC Semibold"),local("PingFangSC-Semibold"),url("/assets/fonts/pingfang-sc-600.woff2") format("woff2");font-style:normal;font-weight:600 700;font-display:swap}
@@ -115,6 +115,8 @@ html[data-theme="night"] .zb-co-gray{--co-rgb:198,198,198;--co-bg:26,26,26}
 .zb-tab{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:7px 14px 8px;color:var(--muted);background:none;border:0;border-bottom:2px solid transparent}
 .zb-tab.on{color:var(--brand);border-bottom-color:var(--brand)}
 .zb-code-tabs pre{margin-top:0;border-top-left-radius:0;border-top-right-radius:0}
+/* 长代码折叠：静态阅读版行高 1.7、上下内边距 16px，前 5 行比主站略矮，单独校准 */
+.zb-codewrap.is-collapsed > pre.zb-code,.zb-code-tabs.is-collapsed > pre.zb-code{max-height:calc(5 * 1.7em + 34px);overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 46%,rgba(0,0,0,.55) 72%,rgba(0,0,0,.12) 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 46%,rgba(0,0,0,.55) 72%,rgba(0,0,0,.12) 100%)}
 /* :::cont::: 目录：与前台自动「本页目录」同款玻璃卡片（静态阅读版无 style.css，这里自带一套） */
 .toc{margin:24px 0 32px;padding:17px 22px;border-radius:16px;background:rgba(255,255,255,.82);border:1px solid var(--line);box-shadow:0 10px 30px rgba(112,138,190,.10)}
 nav.toc[hidden]{display:none}
@@ -167,6 +169,13 @@ nav.toc[hidden]{display:none}
   src: local("PingFang SC Semibold"), local("PingFangSC-Semibold"),
     url("/assets/fonts/pingfang-sc-600.woff2") format("woff2");
   font-style: normal; font-weight: 600 700; font-display: swap;
+}
+/* 制表符图案里的箭头、三角、数学符号子集（JetBrains Maple Mono，OFL）：
+   格子宽度与拉丁等宽一致，各设备上不因回落字体不同而错格 */
+@font-face {
+  font-family: "ZB Art";
+  src: url("/assets/fonts/zb-art.woff2") format("woff2");
+  font-style: normal; font-weight: 400; font-display: swap;
 }
 :root {
   --font-cn: "ZB PingFang", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
@@ -319,12 +328,13 @@ th .zb-math, td .zb-math, .zb-mcell .zb-math {
 .zb-mrow { display: inline-flex; }
 .zb-mcell { padding: .1em .4em; text-align: center; }
 .zb-matrix { display: inline-flex; align-items: center; vertical-align: middle; }
-.zb-matrix-pmatrix::before, .zb-matrix-pmatrix::after { font-size: 1.8em; }
-.zb-matrix-pmatrix::before { content: '('; }
-.zb-matrix-pmatrix::after { content: ')'; }
-.zb-matrix-bmatrix::before { content: '['; font-size: 1.8em; }
-.zb-matrix-bmatrix::after { content: ']'; font-size: 1.8em; }
-.zb-matrix-cases::before { content: '\7B'; font-size: 2em; }
+/* 可伸缩括号：.zb-fence 横向排开，左右括号纵向 stretch 撑满内容高度，
+   中间正文的自然高度由矩阵 / 分式决定；括号 SVG 纵向拉伸但笔画粗细不缩放 */
+.zb-fence { display: inline-flex; align-items: stretch; vertical-align: middle; }
+.zb-matrix.zb-fence { align-items: stretch; }
+.zb-fence-body { display: inline-flex; align-items: center; line-height: 1.2; padding: .03em 0; }
+.zb-dv { display: inline-flex; align-items: stretch; flex: 0 0 auto; width: .38em; margin: 0 .01em; }
+.zb-dv svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .zb-break { display: block; height: 0; }
 .zb-alignmark { display: inline-block; width: .5em; }
 .zb-task { margin-right: 7px; color: var(--accent-text, #3f5c9c); }
@@ -343,6 +353,57 @@ th .zb-math, td .zb-math, .zb-mcell .zb-math {
 .zb-tab:hover { color: var(--ink-strong, #2c3a5e); }
 .zb-tab.on { color: var(--accent-text, #3f5c9c); border-bottom-color: var(--accent, #7ea6e0); }
 .zb-code-tabs .zb-code { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+/* 制表符图案：text 围栏里的框图按格输出（markdown.js 的 artHtml）。
+   拉丁与箭头走随站等宽（0.6em / 格）、中文按 1.2em 排（正好 2 格），
+   制表符用整格背景线画出来，上下左右与邻格严丝合缝，不依赖系统回落字体。 */
+.zb-art > code { font-family: "ZB Art", "ZB Mono", var(--font-cn), monospace;
+  line-height: 1.45; font-variant-ligatures: none; font-kerning: none; letter-spacing: 0;
+  --zb-lw: 1.4px; }
+.zb-art .zb-b { display: inline-block; width: .6em; height: 1.45em; vertical-align: top;
+  background-repeat: no-repeat; }
+.zb-art .zb-cw { font-family: var(--font-cn); font-size: 1.2em; line-height: 1; }
+.zb-art .zb-u1 { display: inline-block; width: .6em; text-align: center;
+  font-family: "ZB Art", var(--font-cn); vertical-align: baseline; }
+.zb-art .zb-h { background-image: linear-gradient(currentColor,currentColor);
+  background-position: 0 50%; background-size: 100% var(--zb-lw); }
+.zb-art .zb-v { background-image: linear-gradient(currentColor,currentColor);
+  background-position: 50% 0; background-size: var(--zb-lw) 100%; }
+.zb-art .zb-rd { background-image: linear-gradient(currentColor,currentColor), linear-gradient(currentColor,currentColor);
+  background-position: 100% 50%, 50% 100%; background-size: 50% var(--zb-lw), var(--zb-lw) 50%; }
+.zb-art .zb-ld { background-image: linear-gradient(currentColor,currentColor), linear-gradient(currentColor,currentColor);
+  background-position: 0 50%, 50% 100%; background-size: 50% var(--zb-lw), var(--zb-lw) 50%; }
+.zb-art .zb-ru { background-image: linear-gradient(currentColor,currentColor), linear-gradient(currentColor,currentColor);
+  background-position: 100% 50%, 50% 0; background-size: 50% var(--zb-lw), var(--zb-lw) 50%; }
+.zb-art .zb-lu { background-image: linear-gradient(currentColor,currentColor), linear-gradient(currentColor,currentColor);
+  background-position: 0 50%, 50% 0; background-size: 50% var(--zb-lw), var(--zb-lw) 50%; }
+.zb-art .zb-vr { background-image: linear-gradient(currentColor,currentColor), linear-gradient(currentColor,currentColor);
+  background-position: 50% 0, 100% 50%; background-size: var(--zb-lw) 100%, 50% var(--zb-lw); }
+.zb-art .zb-vl { background-image: linear-gradient(currentColor,currentColor), linear-gradient(currentColor,currentColor);
+  background-position: 50% 0, 0 50%; background-size: var(--zb-lw) 100%, 50% var(--zb-lw); }
+.zb-art .zb-hd { background-image: linear-gradient(currentColor,currentColor), linear-gradient(currentColor,currentColor);
+  background-position: 0 50%, 50% 100%; background-size: 100% var(--zb-lw), var(--zb-lw) 50%; }
+.zb-art .zb-hu { background-image: linear-gradient(currentColor,currentColor), linear-gradient(currentColor,currentColor);
+  background-position: 0 50%, 50% 0; background-size: 100% var(--zb-lw), var(--zb-lw) 50%; }
+.zb-art .zb-hv { background-image: linear-gradient(currentColor,currentColor), linear-gradient(currentColor,currentColor);
+  background-position: 0 50%, 50% 0; background-size: 100% var(--zb-lw), var(--zb-lw) 100%; }
+/* 长代码折叠：代码块后加 {fold} / {1} 时默认只露前 5 行，越往下越淡；
+   底部胶囊按钮展开全部 / 再点收起（点击由 bindCodeTabs 委托） */
+.zb-codewrap, .zb-code-tabs { position: relative; }
+.zb-codewrap.is-collapsed > .zb-code,
+.zb-code-tabs.is-collapsed > .zb-code {
+  max-height: calc(5 * 1.75em + 38px);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 46%, rgba(0,0,0,.55) 72%, rgba(0,0,0,.12) 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 46%, rgba(0,0,0,.55) 72%, rgba(0,0,0,.12) 100%);
+}
+.zb-code-toggle { display: block; position: relative; z-index: 2; margin: -28px auto 8px;
+  padding: 5px 16px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--glass-line, rgba(120,140,180,.28));
+  background: var(--glass-strong, rgba(255,255,255,.78)); color: var(--accent-text, #3f5c9c);
+  font: inherit; font-size: 12.5px; font-weight: 600; line-height: 1.4;
+  box-shadow: 0 6px 16px rgba(112,138,190,.16);
+  transition: transform .2s ease, color .2s ease; }
+.zb-code-toggle:hover { color: var(--accent-3-text, #934268); transform: translateY(-1px); }
 :root[data-theme="night"] .zb-math { color: #e8f0ff; }
 :root[data-theme="night"] .zb-unknown { color: #ffb0c8; }
 /* 代码语法配色：参考 Woodfish-Theme（Woodfish Dark，即 Bearded Theme Arc）。
@@ -407,9 +468,9 @@ pre, pre > code, .article :not(pre) > code, .desk-preview :not(pre) > code {
 <table><thead><tr><th style="text-align:center">位置 i</th><th style="text-align:center">lowbit(i)</th><th style="text-align:center">管的范围</th><th style="text-align:center">管几个数</th></tr></thead><tbody><tr><td style="text-align:center">1</td><td style="text-align:center">1</td><td style="text-align:center"><code>[1, 1]</code></td><td style="text-align:center">1 个</td></tr><tr><td style="text-align:center">2</td><td style="text-align:center">2</td><td style="text-align:center"><code>[1, 2]</code></td><td style="text-align:center">2 个</td></tr><tr><td style="text-align:center">3</td><td style="text-align:center">1</td><td style="text-align:center"><code>[3, 3]</code></td><td style="text-align:center">1 个</td></tr><tr><td style="text-align:center">4</td><td style="text-align:center">4</td><td style="text-align:center"><code>[1, 4]</code></td><td style="text-align:center">4 个</td></tr><tr><td style="text-align:center">5</td><td style="text-align:center">1</td><td style="text-align:center"><code>[5, 5]</code></td><td style="text-align:center">1 个</td></tr><tr><td style="text-align:center">6</td><td style="text-align:center">2</td><td style="text-align:center"><code>[5, 6]</code></td><td style="text-align:center">2 个</td></tr><tr><td style="text-align:center">7</td><td style="text-align:center">1</td><td style="text-align:center"><code>[7, 7]</code></td><td style="text-align:center">1 个</td></tr><tr><td style="text-align:center">8</td><td style="text-align:center">8</td><td style="text-align:center"><code>[1, 8]</code></td><td style="text-align:center">8 个</td></tr></tbody></table>
 <blockquote><p>简单发现：偶数位置管得多（因为低位有 0），奇数位置管得少（最低位 1 就在个位，只管自己）。2 的幂次方位置管得最多（如 4 管 1~4，8 管 1~8）。</p></blockquote>
 <p>我们可以把树状数组的&quot;管辖关系&quot;可视化：</p>
-<pre class="zb-code"><code>位置:      <span class="tk-nu">1</span>     <span class="tk-nu">2</span>    <span class="tk-nu">3</span>      <span class="tk-nu">4</span>       <span class="tk-nu">5</span>     <span class="tk-nu">6</span>    <span class="tk-nu">7</span>          <span class="tk-nu">8</span>
-    ┌┴┐  ┌─┴─┐ ┌┴┐  ┌──┴───┐  ┌┴┐  ┌─┴─┐ ┌┴┐  ┌──────┴───────┐
-管辖范围: [<span class="tk-nu">1</span>]  [<span class="tk-nu">1</span>,<span class="tk-nu">2</span>] [<span class="tk-nu">3</span>]  [<span class="tk-nu">1</span>,<span class="tk-nu">2</span>,<span class="tk-nu">3</span>,<span class="tk-nu">4</span>] [<span class="tk-nu">5</span>]  [<span class="tk-nu">5</span>,<span class="tk-nu">6</span>] [<span class="tk-nu">7</span>] [<span class="tk-nu">1</span>,<span class="tk-nu">2</span>,<span class="tk-nu">3</span>,<span class="tk-nu">4</span>,<span class="tk-nu">5</span>,<span class="tk-nu">6</span>,<span class="tk-nu">7</span>,<span class="tk-nu">8</span>]</code><button class="copy-btn" type="button">复制</button></pre>
+<pre class="zb-code zb-art"><code><span class="zb-cw">位置</span>:      1     2    3      4       5     6    7          8
+    <span class="zb-b zb-rd"></span><span class="zb-b zb-hu"></span><span class="zb-b zb-ld"></span>  <span class="zb-b zb-rd"></span><span class="zb-b zb-h"></span><span class="zb-b zb-hu"></span><span class="zb-b zb-h"></span><span class="zb-b zb-ld"></span> <span class="zb-b zb-rd"></span><span class="zb-b zb-hu"></span><span class="zb-b zb-ld"></span>  <span class="zb-b zb-rd"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-hu"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-ld"></span>  <span class="zb-b zb-rd"></span><span class="zb-b zb-hu"></span><span class="zb-b zb-ld"></span>  <span class="zb-b zb-rd"></span><span class="zb-b zb-h"></span><span class="zb-b zb-hu"></span><span class="zb-b zb-h"></span><span class="zb-b zb-ld"></span> <span class="zb-b zb-rd"></span><span class="zb-b zb-hu"></span><span class="zb-b zb-ld"></span>  <span class="zb-b zb-rd"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-hu"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-h"></span><span class="zb-b zb-ld"></span>
+<span class="zb-cw">管辖范围</span>: [1]  [1,2] [3]  [1,2,3,4] [5]  [5,6] [7] [1,2,3,4,5,6,7,8]</code><button class="copy-btn" type="button">复制</button></pre>
 <hr>
 <p>现在我们的目标是求 <code>[1, x]</code> 的总和<br>我们可以采用以下策略：<strong>从 x 出发，不断跳到&quot;更大的管辖块&quot;，把沿途的值累加起来。</strong></p>
 <p>跳转规则如下：</p>
@@ -488,7 +549,7 @@ res = tree[<span class="tk-nu">7</span>] + tree[<span class="tk-nu">6</span>] + 
 <ul><li>我们要查的是&quot;严格小于 a[i]&quot;的数量。</li><li>偏移后，a[i] 变成了 <code>a[i]+1</code>。</li><li><code>query(a[i])</code> 查的是偏移后索引 1 到 a[i] 的和，对应原始值 0 到 a[i]-1。</li><li>这恰好就是<strong>严格小于 a[i]</strong> 的数量！</li></ul>
 <p><strong><code>add(a[i] + 1, 1)</code></strong>：</p>
 <ul><li>把偏移后的索引 <code>a[i]+1</code> 位置 +1，表示这个可爱度值出现了一次。</li><li>后面的奶龙查询时就能看到这个记录了。</li></ul>
-<div class="zb-code-tabs"><div class="zb-tab-bar"><button class="zb-tab on" type="button" data-zbtab="0">C</button><button class="zb-tab" type="button" data-zbtab="1">C++</button></div><pre class="zb-code" data-zbpre="0" data-lang="C" data-code-lang="c"><code><span class="tk-kw">#include</span> &lt;stdio.<span class="tk-pr">h</span>&gt;
+<div class="zb-code-tabs"><div class="zb-tab-bar"><button class="zb-tab on" type="button" data-zbtab="0">C</button><button class="zb-tab" type="button" data-zbtab="1">C++</button></div><pre data-zbpre="0" class="zb-code" data-lang="C" data-code-lang="c"><code><span class="tk-kw">#include</span> &lt;stdio.<span class="tk-pr">h</span>&gt;
 <span class="tk-kw">#define</span> <span class="tk-cls">MAX</span> <span class="tk-nu">105</span>
 <span class="tk-ty">int</span> n;
 <span class="tk-ty">int</span> a[<span class="tk-cls">MAX</span>], ans[<span class="tk-cls">MAX</span>];
@@ -515,7 +576,7 @@ res = tree[<span class="tk-nu">7</span>] + tree[<span class="tk-nu">6</span>] + 
     <span class="tk-kw">for</span> (<span class="tk-ty">int</span> i = <span class="tk-nu">1</span>; i &lt;= n; i++)
         <span class="tk-fn">printf</span>(<span class="tk-st">&quot;%d &quot;</span>, ans[i]);
     <span class="tk-kw">return</span> <span class="tk-nu">0</span>;
-}</code><button class="copy-btn" type="button">复制</button></pre><pre class="zb-code" data-zbpre="1" hidden data-lang="C++" data-code-lang="cpp"><code><span class="tk-kw">#include</span> &lt;bits/stdc++.<span class="tk-pr">h</span>&gt;
+}</code><button class="copy-btn" type="button">复制</button></pre><pre data-zbpre="1" hidden class="zb-code" data-lang="C++" data-code-lang="cpp"><code><span class="tk-kw">#include</span> &lt;bits/stdc++.<span class="tk-pr">h</span>&gt;
 <span class="tk-kw">using</span> <span class="tk-kw">namespace</span> std;
 <span class="tk-ty">const</span> <span class="tk-ty">int</span> <span class="tk-cls">MAX</span> = <span class="tk-nu">105</span>;
 <span class="tk-ty">int</span> n;
@@ -592,7 +653,7 @@ res = tree[<span class="tk-nu">7</span>] + tree[<span class="tk-nu">6</span>] + 
 <ul><li>有重复元素怎么办？</li></ul>
 <p>题目中<span class="zb-math zb-math-inline"><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span></span>可能重复（<span class="zb-math zb-math-inline"><span class="zb-digit">0</span><span class="zb-sym">≤</span><span class="zb-script"><span class="zb-base"><i class="zb-var">a</i></span><span class="zb-scripts"><span class="zb-sup"></span><span class="zb-sub"><i class="zb-var">i</i></span></span></span><span class="zb-sym">≤</span><span class="zb-digit">1</span><span class="zb-script"><span class="zb-base"><span class="zb-digit">0</span></span><span class="zb-scripts"><span class="zb-sup"><span class="zb-digit">9</span></span><span class="zb-sub"></span></span></span></span>）。对于相同值的元素，它们之间可以任意排列，因此我们要<strong>最大化环的数量</strong>。</p>
 <p>贪心策略：<strong>相同值的元素按照原来的相对顺序分配目标位置</strong>（即稳定排序）。这样相同值的元素尽量留在原位形成自环，环数最多，交换最少。</p>
-<div class="zb-code-tabs"><div class="zb-tab-bar"><button class="zb-tab on" type="button" data-zbtab="0">C</button><button class="zb-tab" type="button" data-zbtab="1">C++</button></div><pre class="zb-code" data-zbpre="0" data-lang="C" data-code-lang="c"><code><span class="tk-kw">#include</span> &lt;stdio.<span class="tk-pr">h</span>&gt;
+<div class="zb-code-tabs"><div class="zb-tab-bar"><button class="zb-tab on" type="button" data-zbtab="0">C</button><button class="zb-tab" type="button" data-zbtab="1">C++</button></div><pre data-zbpre="0" class="zb-code" data-lang="C" data-code-lang="c"><code><span class="tk-kw">#include</span> &lt;stdio.<span class="tk-pr">h</span>&gt;
 <span class="tk-kw">#include</span> &lt;stdlib.<span class="tk-pr">h</span>&gt;
 <span class="tk-kw">#define</span> <span class="tk-cls">MAX</span> <span class="tk-nu">300005</span>
 <span class="tk-ty">int</span> n;
@@ -642,7 +703,7 @@ res = tree[<span class="tk-nu">7</span>] + tree[<span class="tk-nu">6</span>] + 
     <span class="tk-kw">for</span> (<span class="tk-ty">int</span> i = <span class="tk-nu">0</span>; i &lt; n; i++)
         <span class="tk-fn">printf</span>(<span class="tk-st">&quot;%d &quot;</span>, _a[i].<span class="tk-pr">val</span>);
     <span class="tk-kw">return</span> <span class="tk-nu">0</span>;
-}</code><button class="copy-btn" type="button">复制</button></pre><pre class="zb-code" data-zbpre="1" hidden data-lang="C++" data-code-lang="cpp"><code><span class="tk-kw">#include</span> &lt;bits/stdc++.<span class="tk-pr">h</span>&gt;
+}</code><button class="copy-btn" type="button">复制</button></pre><pre data-zbpre="1" hidden class="zb-code" data-lang="C++" data-code-lang="cpp"><code><span class="tk-kw">#include</span> &lt;bits/stdc++.<span class="tk-pr">h</span>&gt;
 <span class="tk-kw">using</span> <span class="tk-kw">namespace</span> std;
 <span class="tk-ty">int</span> n;
 <span class="tk-ty">struct</span> <span class="tk-cls">Num</span> {
@@ -725,12 +786,12 @@ res = tree[<span class="tk-nu">7</span>] + tree[<span class="tk-nu">6</span>] + 
 <p class="back"><a href="/#/post/p-mwg23n3vy3gg">在站点中打开 →</a></p>
 <footer class="mirror-badge">静态页面 · 无追踪 · 轻量交互 · 有星光、有梦想</footer>
 </div>
-<script src="../assets/comments-data.js?v=v11.8.9-04c91e7b3dde4bf1"></script>
-<script src="../assets/comment-archive.js?v=v11.8.9-04c91e7b3dde4bf1"></script>
-<script src="../assets/interactions-config.js?v=v11.8.9-04c91e7b3dde4bf1"></script>
-<script src="../assets/interactions.js?v=v11.8.9-04c91e7b3dde4bf1"></script>
-<script src="../assets/issues-live.js?v=v11.8.9-04c91e7b3dde4bf1"></script>
-<script src="../assets/likes.js?v=v11.8.9-04c91e7b3dde4bf1"></script>
+<script src="../assets/comments-data.js?v=v11.8.10-8eac31f55a19122a"></script>
+<script src="../assets/comment-archive.js?v=v11.8.10-8eac31f55a19122a"></script>
+<script src="../assets/interactions-config.js?v=v11.8.10-8eac31f55a19122a"></script>
+<script src="../assets/interactions.js?v=v11.8.10-8eac31f55a19122a"></script>
+<script src="../assets/issues-live.js?v=v11.8.10-8eac31f55a19122a"></script>
+<script src="../assets/likes.js?v=v11.8.10-8eac31f55a19122a"></script>
 <script>window.ZBInteractions && window.ZBInteractions.mount("p-mwg23n3vy3gg");
 window.ZBLive && window.ZBLive.mount("p-mwg23n3vy3gg");
 window.ZBLikes && window.ZBLikes.mount();</script>

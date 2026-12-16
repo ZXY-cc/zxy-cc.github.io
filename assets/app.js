@@ -51,6 +51,8 @@
       if (blk.indexOf('<code') < 0) return blk;
       /* l=a-b 的行高亮块已逐行分词，重刷会拍平 zb-cline 结构，跳过 */
       if (blk.indexOf('zb-cline') >= 0) return blk;
+      /* 制表符图案已按格排成 .zb-b/.zb-cw/.zb-u1 标记，重刷会把框线/中文拆丢，必须整块保留 */
+      if (blk.indexOf('zb-art') >= 0) return blk;
       var lang = (blk.match(/data-code-lang="([^"]*)"/) || [])[1] ||
         (blk.match(/data-lang="([^"]*)"/) || [])[1] ||
         (blk.match(/class="zb-lang">([^<]*)</) || [])[1] || '';

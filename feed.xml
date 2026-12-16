@@ -5,8 +5,16 @@
   <id>https://zxy-blog.top/</id>
   <link rel="self" href="https://zxy-blog.top/feed.xml"/>
   <link href="https://zxy-blog.top/"/>
-  <updated>2026-12-13T00:00:00Z</updated>
+  <updated>2026-12-16T00:00:00Z</updated>
   <author><name>星梦Staream</name></author>
+  <entry>
+    <title>博客版本日志</title>
+    <id>https://zxy-blog.top/posts/blog-changelog.html</id>
+    <link rel="alternate" href="https://zxy-blog.top/posts/blog-changelog.html"/>
+    <link rel="alternate" type="text/html" href="https://zxy-blog.top/#/post/blog-changelog"/>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <summary>每次更新都记在这里：改了什么、什么时候改的。</summary>
+  </entry>
   <entry>
     <title>Pt3.张量运算与索引</title>
     <id>https://zxy-blog.top/posts/p-mxoolgts1ed3.html</id>
@@ -14,14 +22,6 @@
     <link rel="alternate" type="text/html" href="https://zxy-blog.top/#/post/p-mxoolgts1ed3"/>
     <updated>2026-12-15T00:00:00Z</updated>
     <summary>PyTorch 张量运算与索引 目录 1. 知识地图与难度分级 2. 计算图：前向传播与反向传播 3. 张量与 NumPy 的相互转换 4. 张量的基本运算 5. 点乘与矩阵乘法 6. 常用运算函数 7. 张量索引（上） 8. 多维索引 9. 速查与自测 附录：完整代码 1. 知识地图与难度分级 难度 内容 : : 1 张量类型转换、张量运算、张量运算函数 2 张量索引操作、张量形状操作、张量……</summary>
-  </entry>
-  <entry>
-    <title>博客版本日志</title>
-    <id>https://zxy-blog.top/posts/blog-changelog.html</id>
-    <link rel="alternate" href="https://zxy-blog.top/posts/blog-changelog.html"/>
-    <link rel="alternate" type="text/html" href="https://zxy-blog.top/#/post/blog-changelog"/>
-    <updated>2026-12-13T00:00:00Z</updated>
-    <summary>每次更新都记在这里：改了什么、什么时候改的。</summary>
   </entry>
   <entry>
     <title>Pt1.深度学习概念与知识框架</title>

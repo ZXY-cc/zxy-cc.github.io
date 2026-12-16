@@ -173,6 +173,11 @@
     return '<span class="zb-bigop"><span class="zb-over">' + sup + '</span>' +
       '<span class="zb-op">' + op + '</span><span class="zb-under">' + sub + '</span></span>';
   }
+  /* 矩阵环境的括号：与内容同高，由边框式可伸缩括号包住（见 delimHtml） */
+  var ENV_FENCE = {
+    pmatrix: ['(', ')'], bmatrix: ['[', ']'], Bmatrix: ['{', '}'],
+    vmatrix: ['|', '|'], Vmatrix: ['‖', '‖'], cases: ['{', '']
+  };
   function envHtml(name, body) {
     var rows = String(body).split(/\\\\/).map(function (r) { return r.trim(); }).filter(function (r) { return r !== ''; });
     var isAligned = /^(aligned|align|split|gathered|gather)$/.test(name);
@@ -185,17 +190,58 @@
       }).join('') + '</span>';
     }
     var cells = rows.map(parseRow);
-    return '<span class="zb-matrix zb-matrix-' + esc(name) + '"><span class="zb-mtable">' +
+    var table = '<span class="zb-mtable">' +
       cells.map(function (r) {
         return '<span class="zb-mrow">' + r.map(function (c) {
           return '<span class="zb-mcell">' + c + '</span>';
         }).join('') + '</span>';
-      }).join('') + '</span></span>';
+      }).join('') + '</span>';
+    var fd = ENV_FENCE[name];
+    if (fd) {
+      return '<span class="zb-matrix zb-matrix-' + esc(name) + ' zb-fence">' +
+        delimHtml(fd[0]) + '<span class="zb-fence-body">' + table + '</span>' +
+        (fd[1] ? delimHtml(fd[1]) : '') + '</span>';
+    }
+    return '<span class="zb-matrix zb-matrix-' + esc(name) + '">' + table + '</span>';
+  }
+
+  /* ---------------- 可伸缩括号 ----------------
+     括号按内容高度自动撑满：在 10×60 的视图里画一条折线，SVG 横向不变、纵向拉长，
+     vector-effect="non-scaling-stroke" 让笔画粗细不被拉粗——矩阵、分式、\left…\right
+     里的括号都随内容变高，和 LaTeX / 洛谷的括号一样笔锋均匀、上下贴合。 */
+  var DELIM_PATH = {
+    '(': 'M8.5 1.5 C3.2 15 3.2 45 8.5 58.5',
+    ')': 'M1.5 1.5 C6.8 15 6.8 45 1.5 58.5',
+    '[': 'M8.5 1.5 H3 V58.5 H8.5',
+    ']': 'M1.5 1.5 H7 V58.5 H1.5',
+    '{': 'M8.2 1.5 C4.6 1.5 5.2 8.5 5.2 17 C5.2 25.5 2.8 28.4 1.2 30 C2.8 31.6 5.2 34.5 5.2 43 C5.2 51.5 4.6 58.5 8.2 58.5',
+    '}': 'M1.8 1.5 C5.4 1.5 4.8 8.5 4.8 17 C4.8 25.5 7.2 28.4 8.8 30 C7.2 31.6 4.8 34.5 4.8 43 C4.8 51.5 5.4 58.5 1.8 58.5',
+    '|': 'M5 0 V60',
+    '‖': 'M3.4 0 V60 M6.6 0 V60',
+    '⟨': 'M8.2 1.5 L2 30 L8.2 58.5',
+    '⟩': 'M1.8 1.5 L8 30 L1.8 58.5',
+    '⌊': 'M3 1.5 V58.5 H8.5',
+    '⌋': 'M7 1.5 V58.5 H1.5',
+    '⌈': 'M3 58.5 V1.5 H8.5',
+    '⌉': 'M7 58.5 V1.5 H1.5'
+  };
+  function delimHtml(d) {
+    if (!d) return '';
+    var p = DELIM_PATH[d];
+    if (!p) return '<span class="zb-delim">' + esc(d) + '</span>';
+    return '<span class="zb-dv"><svg viewBox="0 0 10 60" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path d="' + p + '" fill="none" stroke="currentColor" stroke-width="1.35" ' +
+      'vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+  }
+  function fenceHtml(open, close, inner) {
+    return '<span class="zb-fence">' + delimHtml(open) +
+      '<span class="zb-fence-body">' + inner + '</span>' + delimHtml(close) + '</span>';
   }
 
   function texToHtml(src) {
     var s = String(src == null ? '' : src);
     var i = 0;
+    var rightStack = [];   /* 嵌套的 \left…\right：栈顶收集自己的右括号 */
     function skip() { while (i < s.length && /\s/.test(s[i])) i++; }
     function readArg() {
       skip();
@@ -203,6 +249,24 @@
       if (s[i] === '{') { i++; return parseSeq('}'); }
       var a = parseAtom();
       return a ? a.html : '';
+    }
+    /* 读一个定界符：普通字符或用反斜杠转义的 \{ \} \langle \rangle \| 等；. 表示空 */
+    function readDelim() {
+      skip();
+      if (i >= s.length) return '';
+      var c = s[i];
+      if (c === '\\') {
+        i++;
+        if (i >= s.length) return '';
+        var dn = '';
+        while (i < s.length && /[A-Za-z]/.test(s[i])) { dn += s[i]; i++; }
+        if (!dn) { var ch = s[i]; i++; return ch === '.' ? '' : ch; }
+        return ({ lbrace: '{', rbrace: '}', lvert: '|', rvert: '|', langle: '⟨', rangle: '⟩',
+          lfloor: '⌊', rfloor: '⌋', lceil: '⌈', rceil: '⌉', vert: '|', Vert: '‖' }[dn]) ||
+          (SYM[dn] || dn);
+      }
+      i++;
+      return c === '.' ? '' : c;
     }
     function readBracket() {
       skip();
@@ -265,20 +329,30 @@
       if (/^(hat|bar|vec|tilde|dot|ddot|overline|underline|widehat)$/.test(name)) {
         return { html: accentHtml(name, readArg()) };
       }
-      if (name === 'left' || name === 'right' || name === 'big' || name === 'Big' ||
-          name === 'bigg' || name === 'Bigg' || name === 'displaystyle' ||
-          name === 'textstyle' || name === 'scriptstyle' || name === 'limits' || name === 'nolimits') {
-        skip();
-        if ((name === 'left' || name === 'right' || /^big/i.test(name)) && i < s.length) {
-          var d = s[i]; i++;
-          if (d === '\\') {
-            var dn = '';
-            while (i < s.length && /[A-Za-z]/.test(s[i])) { dn += s[i]; i++; }
-            d = SYM[dn] || ({ lbrace: '{', rbrace: '}', lvert: '|', rvert: '|',
-              langle: '⟨', rangle: '⟩' }[dn] || dn);
-          }
-          return { html: '<span class="zb-delim">' + esc(d) + '</span>' };
+      if (name === 'left') {
+        var open = readDelim();
+        var cap = { close: '' };
+        rightStack.push(cap);
+        var innerBody = parseSeq(null);
+        rightStack.pop();
+        return { html: fenceHtml(open, cap.close, innerBody) };
+      }
+      if (name === 'right') {
+        if (rightStack.length) {
+          rightStack[rightStack.length - 1].close = readDelim();
+          return null;   /* 结束 \left 打开的序列，由外层 command 包上括号 */
         }
+        readDelim();
+        return { html: '' };
+      }
+      if (name === 'big' || name === 'Big' || name === 'bigg' || name === 'Bigg') {
+        var bd = readDelim();
+        var bsz = { big: 1.28, Big: 1.55, bigg: 1.95, Bigg: 2.45 }[name];
+        return { html: bd ? '<span class="zb-delim" style="font-size:' + bsz + 'em">' +
+          esc(bd) + '</span>' : '' };
+      }
+      if (name === 'displaystyle' || name === 'textstyle' || name === 'scriptstyle' ||
+          name === 'limits' || name === 'nolimits') {
         return { html: '' };
       }
       if (name === 'begin' || name === 'end') {
@@ -553,14 +627,88 @@
     if (!k) return '';
     return LANG_NAMES[k] || (k.charAt(0).toUpperCase() + k.slice(1));
   }
-  function codeHtml(lang, code, hl, noTag, ln) {
+  /* ---------------- 制表符图案（空格与制表符排出的框图） ----------------
+     框图靠等宽网格对齐，但普通代码字体在不同设备上会回退到不同中文/符号字体：
+     中文与制表符的步进一旦不是拉丁字的整数倍，框线就断成虚线、竖线对不上角。
+     这里对有制表符的 text 围栏按「格」输出：
+       · 拉丁与空格走随站等宽（0.6em / 格）；
+       · 中文、全角字符包 .zb-cw（1.2em 字号，一个宽字正好 2 格）；
+       · ─ │ ┌ ┐… 包 .zb-b，用整格背景线画出来，上下左右与邻格严丝合缝；
+       · 箭头、三角等符号包 .zb-u1，1 格宽，走随站符号子集 ZB Art。 */
+  var ART_LANGS = { text: 1, txt: 1, plain: 1, plaintext: 1, ascii: 1, art: 1, diagram: 1 };
+  var ART_BOX = {
+    '─': 'h', '│': 'v', '┌': 'rd', '┐': 'ld', '└': 'ru', '┘': 'lu',
+    '├': 'vr', '┤': 'vl', '┬': 'hd', '┴': 'hu', '┼': 'hv'
+  };
+  function artWide(cp) {
+    return (cp >= 0x1100 && cp <= 0x115F) || (cp >= 0x2E80 && cp <= 0x303E) ||
+      (cp >= 0x3041 && cp <= 0x33FF) || (cp >= 0x3400 && cp <= 0x4DBF) ||
+      (cp >= 0x4E00 && cp <= 0x9FFF) || (cp >= 0xA000 && cp <= 0xA4CF) ||
+      (cp >= 0xAC00 && cp <= 0xD7A3) || (cp >= 0xF900 && cp <= 0xFAFF) ||
+      (cp >= 0xFE30 && cp <= 0xFE4F) || (cp >= 0xFF00 && cp <= 0xFF60) ||
+      (cp >= 0xFFE0 && cp <= 0xFFE6) || (cp >= 0x1F300 && cp <= 0x1FAFF) ||
+      (cp >= 0x20000 && cp <= 0x3FFFD);
+  }
+  function artHasBox(code) { return /[\u2500-\u257f]/.test(String(code || '')); }
+  function isArtBlock(lang, code) {
+    var l = String(lang || '').toLowerCase();
+    if (l && !ART_LANGS[l]) return false;
+    return artHasBox(code);
+  }
+  /* 制表符按 4 格的制表位展开成空格（宽字算 2 格），顺便清掉行尾多余空格 */
+  function expandArtTabs(text) {
+    return String(text).split('\n').map(function (ln) {
+      var out = '', col = 0, i = 0;
+      while (i < ln.length) {
+        var cp = ln.codePointAt(i), step = cp > 0xFFFF ? 2 : 1, ch = ln.substr(i, step);
+        if (ch === '\t') {
+          var next = (Math.floor(col / 4) + 1) * 4;
+          out += new Array(next - col + 1).join(' ');
+          col = next;
+        } else {
+          out += ch;
+          col += artWide(cp) ? 2 : 1;
+        }
+        i += step;
+      }
+      return out.replace(/[ \u3000]+$/, '');
+    }).join('\n');
+  }
+  function artHtml(code) {
+    var src = expandArtTabs(String(code).replace(/\r\n?/g, '\n').replace(/\n$/, ''));
+    var out = '', i = 0;
+    while (i < src.length) {
+      var cp = src.codePointAt(i), step = cp > 0xFFFF ? 2 : 1, ch = src.substr(i, step);
+      if (ch === '\n') { out += '\n'; i++; continue; }
+      if (ART_BOX[ch]) { out += '<span class="zb-b zb-' + ART_BOX[ch] + '"></span>'; i++; continue; }
+      if (artWide(cp)) {
+        var run = '';
+        while (i < src.length) {
+          var c2 = src.codePointAt(i), s2 = c2 > 0xFFFF ? 2 : 1;
+          var ch2 = src.substr(i, s2);
+          if (ch2 === '\n' || !artWide(c2)) break;
+          run += ch2; i += s2;
+        }
+        out += '<span class="zb-cw">' + esc(run) + '</span>';
+        continue;
+      }
+      if (cp <= 0x7F) { out += esc(ch); i++; continue; }
+      out += '<span class="zb-u1">' + esc(ch) + '</span>';
+      i += step;
+    }
+    return out;
+  }
+  function codeHtml(lang, code, hl, noTag, ln, fold) {
     var text = String(code).replace(/\n$/, '');
     var lines = text.split('\n');
     var tag = (lang && !noTag) ? '<span class="zb-lang">' + esc(langLabel(lang)) + '</span>' : '';
+    var art = isArtBlock(lang, text);
     var body;
     /* l=a-b 指定行高亮：此时逐行分词包裹，跨行字符串与块注释的
        上色会有损失（内容仍逐字保留），用来换取任意行精确高亮。 */
-    if (hl && hl[0] >= 1 && hl[0] <= hl[1]) {
+    if (art) {
+      body = artHtml(text);
+    } else if (hl && hl[0] >= 1 && hl[0] <= hl[1]) {
       body = lines.map(function (ln2, n) {
         var cls = (n + 1 >= hl[0] && n + 1 <= hl[1]) ? ' zb-cline-hl' : '';
         return '<span class="zb-cline' + cls + '">' + (highlightCode(ln2, lang) || '&nbsp;') + '</span>';
@@ -573,25 +721,46 @@
       lines.map(function (_, n) { return n + 1; }).join('\n') + '</span>' : '';
     var langAttrs = lang ? ' data-lang="' + esc(langLabel(lang)) +
       '" data-code-lang="' + esc(String(lang).toLowerCase()) + '"' : '';
-    return '<pre class="zb-code"' + langAttrs + '>' +
+    var pre = '<pre class="zb-code' + (art ? ' zb-art' : '') + '"' + langAttrs + '>' +
       tag + gutter +
       '<code>' + body + '</code>' +
       '<button class="copy-btn" type="button">复制</button></pre>';
+    /* 折叠：仅当给出 {fold}/{1} 且内容超过 5 行时才套外壳，默认折起；
+       未给标记或 {0} 的块保持原样，与现有代码段完全一致 */
+    if (!(fold && lines.length > 5)) return pre;
+    var label = '展开全部（' + lines.length + ' 行）';
+    return '<div class="zb-codewrap is-collapsed" data-more="' + esc(label) + '" data-less="收起">' +
+      pre + '<button class="zb-code-toggle" type="button" aria-expanded="false">' +
+      esc(label) + '</button></div>';
   }
 
   /* 多语言代码标签组：块组上方一排语言标签（C / C++ / Python…），点击切换对应代码。
      第一块默认可见，其余 hidden；切换由 bindCodeTabs 的文档级委托完成，
      构建沙箱里没有 DOM，会自动跳过绑定。 */
-  function codeTabsHtml(blocks) {
+  function codeTabsHtml(blocks, fold) {
     var bar = blocks.map(function (b, i) {
       return '<button class="zb-tab' + (i ? '' : ' on') + '" type="button" data-zbtab="' + i + '">' +
         esc(langLabel(b.lang)) + '</button>';
     }).join('');
     var pres = blocks.map(function (b, i) {
-      return codeHtml(b.lang, b.code, b.hl, true, b.ln).replace('<pre class="zb-code"',
-        '<pre class="zb-code" data-zbpre="' + i + '"' + (i ? ' hidden' : ''));
+      return codeHtml(b.lang, b.code, b.hl, true, b.ln).replace('<pre class="zb-code',
+        '<pre data-zbpre="' + i + '"' + (i ? ' hidden' : '') + ' class="zb-code');
     }).join('');
-    return '<div class="zb-code-tabs"><div class="zb-tab-bar">' + bar + '</div>' + pres + '</div>';
+    /* 多语言组只在第一行围栏写 {fold}/{1}：折叠状态作用于整组，
+       切换标签页每段都只看前 5 行，展开/收起按钮只在组底部出现一次 */
+    var maxLines = 0, anyLong = false;
+    blocks.forEach(function (b) {
+      var n = String(b.code).replace(/\n$/, '').split('\n').length;
+      if (n > maxLines) maxLines = n;
+      if (n > 5) anyLong = true;
+    });
+    var canFold = !!fold && anyLong;
+    var label = '展开全部（' + maxLines + ' 行）';
+    return '<div class="zb-code-tabs' + (canFold ? ' is-collapsed' : '') + '"' +
+      (canFold ? ' data-more="' + esc(label) + '" data-less="收起"' : '') + '>' +
+      '<div class="zb-tab-bar">' + bar + '</div>' + pres +
+      (canFold ? '<button class="zb-code-toggle" type="button" aria-expanded="false">' +
+        esc(label) + '</button>' : '') + '</div>';
   }
   function bindCodeTabs() {
     if (typeof document === 'undefined' || !document.addEventListener ||
@@ -600,6 +769,17 @@
     document.addEventListener('click', function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
+      /* 长代码折叠：点一次展开全部 / 再点收起 */
+      var tg = t.closest('.zb-code-toggle');
+      if (tg) {
+        var wrap = tg.closest('.zb-codewrap, .zb-code-tabs');
+        if (!wrap) return;
+        var collapsed = wrap.classList.toggle('is-collapsed');
+        tg.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        tg.textContent = collapsed ? (wrap.getAttribute('data-more') || '展开全部')
+          : (wrap.getAttribute('data-less') || '收起');
+        return;
+      }
       var tab = t.closest('.zb-tab');
       if (!tab) return;
       var bar = tab.parentNode, box = bar && bar.parentNode;
@@ -659,13 +839,22 @@
   /* 开栏参数：语言名 + lnum（显示行号列）+ l=a-b（高亮第 a 到 b 行）。
      lnum 与 l=a-b 彼此独立，只写 l=a-b 也能高亮，只是不显示行号列；
      line-numbers / lines=a-b 是旧写法，保留兼容。 */
+  /* 代码块折叠：语言标识符后接 {fold} / {1} 默认折叠，接 {0} 或不写默认展开。
+     只认这三个取值；花括号在解析语言名与行号参数前摘掉。 */
+  function fenceFold(m) {
+    var f = String(m || '').match(/\{\s*(fold|0|1)\s*\}/i);
+    return !!f && f[1].toLowerCase() !== '0';
+  }
   function parseFenceMeta(meta) {
-    var m = String(meta || '').trim();
+    var raw = String(meta || '').trim();
+    var fold = fenceFold(raw);
+    var m = raw.replace(/\{\s*(?:fold|0|1)\s*\}/ig, ' ').replace(/\s+/g, ' ').trim();
     var hm = m.match(/\bl=(\d+)-(\d+)\b/) || m.match(/\blines=(\d+)-(\d+)\b/);
     return {
       lang: m.split(/\s+/)[0] || '',
       hl: hm ? [Number(hm[1]), Number(hm[2])] : null,
-      ln: /\blnum\b|\bline-numbers\b/.test(m)
+      ln: /\blnum\b|\bline-numbers\b/.test(m),
+      fold: fold
     };
   }
   function fenceInfo(line) {
@@ -678,7 +867,7 @@
     var pipes = meta.indexOf('|') >= 0
       ? meta.split('|').map(parseFenceMeta) : null;
     return { ch: m[1][0], n: m[1].length, meta: meta,
-      lang: info.lang, hl: info.hl, ln: info.ln,
+      lang: info.lang, hl: info.hl, ln: info.ln, fold: info.fold,
       pipes: pipes && pipes.length > 1 ? pipes : null };
   }
   function fenceClose(line, ch, n) {
@@ -1132,8 +1321,8 @@
           if (i < lines.length) i++;
           group.push({ lang: f.lang, code: buf.join('\n'), hl: f.hl, ln: f.ln });
         }
-        out.push(group.length > 1 ? codeTabsHtml(group)
-          : codeHtml(f.lang, group[0].code, group[0].hl, undefined, group[0].ln));
+        out.push(group.length > 1 ? codeTabsHtml(group, f.fold)
+          : codeHtml(f.lang, group[0].code, group[0].hl, undefined, group[0].ln, f.fold));
         continue;
       }
 
@@ -1487,12 +1676,18 @@
     function flushFence() {
       if (!fenceBuf.length) { fenceBuf = []; return; }
       var buf = stripBaseIndent(fenceBuf, fenceBase);
-      /* 被拍平成顶格的 C 系代码（旧逻辑粘贴第二段语言时就是这么丢的缩进）：
-         先按括号把层级装回去，再走统一的缩进归一；本来就有缩进的块不进这一步。 */
-      if (indentN && C_LANGS[fenceCode] && isFlatBlock(buf)) {
-        buf = autoIndentBraces(buf.join('\n'), indentN).split('\n');
+      /* 制表符图案（text 围栏里的框图）：空格与回车就是坐标，不能按代码缩进重排；
+         只展开制表符、清掉行尾空白，其余字符一个不动，图案保持原样 */
+      if (isArtBlock(fenceCode, buf.join('\n'))) {
+        buf = expandArtTabs(buf.join('\n')).split('\n');
+      } else {
+        /* 被拍平成顶格的 C 系代码（旧逻辑粘贴第二段语言时就是这么丢的缩进）：
+           先按括号把层级装回去，再走统一的缩进归一；本来就有缩进的块不进这一步。 */
+        if (indentN && C_LANGS[fenceCode] && isFlatBlock(buf)) {
+          buf = autoIndentBraces(buf.join('\n'), indentN).split('\n');
+        }
+        if (indentN) buf = normalizeIndent(buf.join('\n'), indentN).split('\n');
       }
-      if (indentN) buf = normalizeIndent(buf.join('\n'), indentN).split('\n');
       for (var j = 0; j < buf.length; j++) out.push(buf[j]);
       fenceBuf = [];
     }
@@ -1507,7 +1702,7 @@
              后面的代码行会掉进正文清洗里被抹掉缩进，而且再往后的围栏
              全部错位一格（正文被当成代码、代码被当成正文）。 */
           var seg = fenceDecl ? fenceLeft > 1
-            : (fenceLang && nf && /^[A-Za-z][\w+#.-]*(\s|$)/.test(nf.meta || ''));
+            : (fenceLang && nf && /^[A-Za-z][\w+#.-]*(\s|\{|$)/.test(nf.meta || ''));
           if (seg) {
             flushFence();
             if (nf) fenceBase = leadWidth(nf.lead);
@@ -1602,5 +1797,5 @@
            /* 页面注册「双链指向别处」的解析器：名字 → { href, name, outer }；
               传 null 取消注册。构建静态镜像时换成 /posts/<slug>.html 即可。 */
            setWikiResolver: function (fn) { wikiResolver = (typeof fn === 'function') ? fn : null; },
-           highlight: highlightCode, highlightMulti: highlightMulti, langLabel: langLabel, version: '2.0.0' };
+           highlight: highlightCode, highlightMulti: highlightMulti, langLabel: langLabel, version: '2.1.0' };
 });
