@@ -715,8 +715,8 @@ t8 = t2.<span class="tk-fn">long</span>()     <span class="tk-cm"># int64</span>
 <details class="zb-co zb-co-green zb-co-t-success" data-callout="success"><summary class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="zb-co-title">参考答案要点</span></summary><div class="zb-co-body"><ol><li>小写按数据创建且可指定 dtype；大写可按形状创建但不能指定 dtype。</li><li>前者返回元素类型（如 <code>torch.float32</code>），后者返回张量对象类型。</li><li><code>tensor([0,2,4,6,8])</code>；<code>tensor([1.,4.,7.,10.])</code>。</li><li>因为偏置 <span class="zb-math zb-math-inline"><i class="zb-var">b</i></span> 常初始化为 0。</li><li>4、8、2 字节。</li><li><code>int64</code>、<code>float32</code>。</li><li>设置一次后，影响后续所有随机操作。</li><li><code>t.type(torch.int16)</code> 或 <code>t.short()</code>。</li></ol></div></details>
 <h2 id="h-附录-完整示例代码">附录：完整示例代码</h2>
 <div class="zb-co zb-co-blue zb-co-t-info" data-callout="info"><div class="zb-co-head"><span class="zb-co-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="zb-co-title">四个文件的组织方式</span></div><div class="zb-co-body"><table><thead><tr><th style="text-align:left">文件</th><th style="text-align:left">对应内容</th></tr></thead><tbody><tr><td style="text-align:left"><code>01_张量的基本创建方式.py</code></td><td style="text-align:left"><code>tensor</code> / <code>Tensor</code> / <code>IntTensor</code></td></tr><tr><td style="text-align:left"><code>02_创建线性和随机张量.py</code></td><td style="text-align:left"><code>arange</code> / <code>linspace</code> / <code>rand</code> / <code>randn</code> / <code>randint</code></td></tr><tr><td style="text-align:left"><code>03_创建全0_全1_指定值张量.py</code></td><td style="text-align:left"><code>ones</code> / <code>zeros</code> / <code>full</code></td></tr><tr><td style="text-align:left"><code>04_张量元素类型转换.py</code></td><td style="text-align:left"><code>dtype</code> / <code>type()</code> / 专用转换函数</td></tr></tbody></table></div></div>
-<h3 id="h-a-基本创建">A. 基本创建</h3>
-<pre class="zb-code" data-lang="Python" data-code-lang="python"><span class="zb-lang">Python</span><code><span class="tk-st">&quot;&quot;&quot;  
+<h3 id="h-01_张量的基本创建方式-py">01_张量的基本创建方式.py</h3>
+<div class="zb-codewrap is-collapsed" data-more="展开全部（114 行）" data-less="收起"><pre class="zb-code" data-lang="Python" data-code-lang="python"><span class="zb-lang">Python</span><code><span class="tk-st">&quot;&quot;&quot;  
 案例:  
     演示张量的基本创建方式.  
   
@@ -829,9 +829,9 @@ t8 = t2.<span class="tk-fn">long</span>()     <span class="tk-cm"># int64</span>
 <span class="tk-kw">if</span> __name__ == <span class="tk-st">&quot;__main__&quot;</span>:  
     <span class="tk-fn">dm01</span>()  <span class="tk-cm"># 掌握  </span>
     <span class="tk-cm"># dm02()  </span>
-    <span class="tk-cm"># dm03()</span></code><button class="copy-btn" type="button">复制</button></pre>
-<h3 id="h-b-线性与随机">B. 线性与随机</h3>
-<pre class="zb-code" data-lang="Python" data-code-lang="python"><span class="zb-lang">Python</span><code><span class="tk-st">&quot;&quot;&quot;  
+    <span class="tk-cm"># dm03()</span></code><button class="copy-btn" type="button">复制</button></pre><button class="zb-code-toggle" type="button" aria-expanded="false">展开全部（114 行）</button></div>
+<h3 id="h-02_创建线性和随机张量-py">02_创建线性和随机张量.py</h3>
+<div class="zb-codewrap is-collapsed" data-more="展开全部（58 行）" data-less="收起"><pre class="zb-code" data-lang="Python" data-code-lang="python"><span class="zb-lang">Python</span><code><span class="tk-st">&quot;&quot;&quot;  
 案例:  
     演示PyTorch中如何创建线性和随机张量  
   
@@ -888,9 +888,9 @@ t8 = t2.<span class="tk-fn">long</span>()     <span class="tk-cm"># int64</span>
 <span class="tk-cm"># 3. 测试函数  </span>
 <span class="tk-kw">if</span> __name__ == <span class="tk-st">&#39;__main__&#39;</span>:  
     <span class="tk-cm"># dm01()  </span>
-    <span class="tk-fn">dm02</span>()</code><button class="copy-btn" type="button">复制</button></pre>
-<h3 id="h-c-全-0-全-1-指定值">C. 全 0 / 全 1 / 指定值</h3>
-<pre class="zb-code" data-lang="Python" data-code-lang="python"><span class="zb-lang">Python</span><code><span class="tk-st">&quot;&quot;&quot;  
+    <span class="tk-fn">dm02</span>()</code><button class="copy-btn" type="button">复制</button></pre><button class="zb-code-toggle" type="button" aria-expanded="false">展开全部（58 行）</button></div>
+<h3 id="h-03_创建全0_全1_指定值张量-py">03<em>创建全0</em>全1_指定值张量.py</h3>
+<div class="zb-codewrap is-collapsed" data-more="展开全部（59 行）" data-less="收起"><pre class="zb-code" data-lang="Python" data-code-lang="python"><span class="zb-lang">Python</span><code><span class="tk-st">&quot;&quot;&quot;  
  案例:  
     演示如何创建全0, 全1, 指定值的张量.  
   
@@ -948,9 +948,9 @@ t2 = torch.<span class="tk-fn">tensor</span>([[<span class="tk-nu">1</span>, <sp
 <span class="tk-cm"># t3: -&gt; 基于t2的形状，创建全255张量.  </span>
 t3 = torch.<span class="tk-fn">full_like</span>(t2, fill_value=<span class="tk-nu">255</span>)  
 <span class="tk-fn">print</span>(f<span class="tk-st">&#39;t3:{t3}, type:{type(t3)}&#39;</span>)  <span class="tk-cm"># 3行2列 -&gt; 全255矩阵  </span>
-<span class="tk-fn">print</span>(<span class="tk-st">&#39;*&#39;</span> * <span class="tk-nu">30</span>)</code><button class="copy-btn" type="button">复制</button></pre>
-<h3 id="h-d-类型转换">D. 类型转换</h3>
-<pre class="zb-code" data-lang="Python" data-code-lang="python"><span class="zb-lang">Python</span><code><span class="tk-st">&quot;&quot;&quot;  
+<span class="tk-fn">print</span>(<span class="tk-st">&#39;*&#39;</span> * <span class="tk-nu">30</span>)</code><button class="copy-btn" type="button">复制</button></pre><button class="zb-code-toggle" type="button" aria-expanded="false">展开全部（59 行）</button></div>
+<h3 id="h-04_张量元素类型转换-py">04_张量元素类型转换.py</h3>
+<div class="zb-codewrap is-collapsed" data-more="展开全部（31 行）" data-less="收起"><pre class="zb-code" data-lang="Python" data-code-lang="python"><span class="zb-lang">Python</span><code><span class="tk-st">&quot;&quot;&quot;  
 案例：  
     创建指定类型的张量.  
   
@@ -980,7 +980,7 @@ t2 = t1.<span class="tk-fn">type</span>(torch.<span class="tk-pr">int16</span>)
 <span class="tk-fn">print</span>(t2.<span class="tk-fn">double</span>())  <span class="tk-cm"># float64  </span>
 <span class="tk-fn">print</span>(t2.<span class="tk-fn">short</span>())  <span class="tk-cm"># int16  </span>
 <span class="tk-fn">print</span>(t2.<span class="tk-fn">int</span>())  <span class="tk-cm"># int32  </span>
-<span class="tk-fn">print</span>(t2.<span class="tk-fn">long</span>())  <span class="tk-cm"># int64, 默认</span></code><button class="copy-btn" type="button">复制</button></pre></div>
+<span class="tk-fn">print</span>(t2.<span class="tk-fn">long</span>())  <span class="tk-cm"># int64, 默认</span></code><button class="copy-btn" type="button">复制</button></pre><button class="zb-code-toggle" type="button" aria-expanded="false">展开全部（31 行）</button></div></div>
 <section class="interactions" aria-label="互动区">
 <div class="interactions-head"><span class="interactions-star" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M 44.3 14.0 Q 50.0 6.0 55.7 14.0 L 61.1 21.5 Q 65.9 28.2 73.7 30.6 L 82.5 33.4 Q 91.8 36.4 86.0 44.3 L 80.5 51.8 Q 75.7 58.3 75.7 66.5 L 75.8 75.8 Q 75.9 85.6 66.6 82.5 L 57.8 79.6 Q 50.0 77.0 42.2 79.6 L 33.4 82.5 Q 24.1 85.6 24.2 75.8 L 24.3 66.5 Q 24.3 58.3 19.5 51.8 L 14.0 44.3 Q 8.2 36.4 17.5 33.4 L 26.3 30.6 Q 34.1 28.2 38.9 21.5 Z"/></svg></span><div>
 <h2>留言</h2><p>留言直接显示在这里，写在页面上、用 GitHub 账号确认发布；👍 点赞、在 Issue 下回复，留言会长期存档到本站仓库；无广告、无追踪。</p></div></div>
