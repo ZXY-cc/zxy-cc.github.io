@@ -408,17 +408,17 @@ pre, pre > code, .article :not(pre) > code, .desk-preview :not(pre) > code {
 <pre class="zb-code" data-lang="Text" data-code-lang="text"><span class="zb-lang">Text</span><code>                      前向传播（绿色路径）────────────────────────────▶
 
    x ──────────▶ ┌────────┐      ┌────────┐
-   （特征）       │  × w   │─────▶│  + b   │─────▶ z = x·w + b   （预测值）
+   （特征）      │  × w   │─────▶│  + b   │─────▶ z = x·w + b   （预测值）
                  └────────┘      └────────┘            │
                         ▲                              │
                         │                              ▼
                         │                    ┌──────────────────────┐
    y ───────────────────┼───────────────────▶│  <span class="tk-cls">Loss</span> = <span class="tk-fn">loss</span>(z, y)   │
-   （真实值）            │                    └──────────────────────┘
+   （真实值）           │                    └──────────────────────┘
                         │                              │
                         │                              ▼
                         │                    ┌──────────────────────┐
-                        │                    │ 自动微分模块 autograd  │
+                        │                    │ 自动微分模块 autograd│
                         │                    │   ∂<span class="tk-cls">L</span>/∂w,  ∂<span class="tk-cls">L</span>/∂b      │
                         │                    └──────────────────────┘
                         │                              │
