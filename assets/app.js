@@ -2898,12 +2898,20 @@
       else nekoFrameLoad(false);
     }
     neko.mount = mount;
-    if (window.requestIdleCallback) {
-      window.requestIdleCallback(mount, { timeout: 2600 });
-    } else {
-      window.addEventListener('load', function () { setTimeout(mount, 1200); });
-      if (document.readyState === 'complete') setTimeout(mount, 900);
+    /* 首屏优先：等页面 load 完、再让出空闲，才去拉花信那 3MB 多的部件。
+       以前是页面一进来就 idle(2600ms)，首屏的 LCP 图还在下，52 个部件请求就先发了。 */
+    var nekoScheduled = false;
+    function nekoScheduleMount() {
+      if (nekoScheduled) return;
+      nekoScheduled = true;
+      var go = function () {
+        if (window.requestIdleCallback) window.requestIdleCallback(mount, { timeout: 1500 });
+        else setTimeout(mount, 700);
+      };
+      if (document.readyState === 'complete') go();
+      else window.addEventListener('load', go, { once: true });
     }
+    nekoScheduleMount();
 
     /* ---- 视线跟随：全页鼠标 → 换算成 iframe 内坐标 ---- */
     var px = 0, py = 0, hasPointer = false, gazeTick = 0;
@@ -4874,5 +4882,9 @@
   initNavPill();
   initStackWheel();
   route();
+  /* 首帧（正文/导航/页脚）已经按最终版式画完，撤掉启动遮罩；外面再兜一层超时防脚本异常。
+     构建脚本的 documentElement 桩没有 classList，这里必须容错（只在浏览器里生效）。 */
+  try { document.documentElement.classList.remove('zb-boot'); } catch (e) {}
+  window.setTimeout(function () { try { document.documentElement.classList.remove('zb-boot'); } catch (e) {} }, 5000);
   initNekoPet();
 })();
